@@ -337,6 +337,16 @@ gh repo create AMR-LitMap --public --source=. --remote=origin --push
 # then enable Pages in Settings -> Pages (Source: Deploy from a branch, main / root)
 ```
 
-The dashboard is static and self-contained (`reports/PHASEB_dashboard.html`, no
-external assets), so GitHub Pages is the simplest deployment target. Its URL will
-be recorded here only after the site is actually live and verified.
+The current public dashboard is `index.html`, backed by `dashboard/data.json`. It queries NCBI E-utilities (Gene, Protein, PubMed) and UniProt live, uses a CORS proxy for Europe PMC, and keeps local genome evidence and literature separate. It is not self-contained: it loads `dashboard/data.json` and calls public APIs, so it must be served over HTTP(S), not opened as a file.
+
+Deployment status at 2026-12-27: committed locally but not pushed or verified. The live GitHub Pages URL must be checked before any deployment claim. See reports/FINAL_PROJECT_REPORT.md, reports/VALIDATION_SUMMARY.md and reports/DATABASES_AND_API_LIMITATIONS.md.
+
+
+## Current dashboard status (2026-12-27)
+
+- Entry point: `index.html` + `dashboard/data.json` (13 candidates, 113 literature records, 0 confirmed, mecA UNRESOLVED).
+- Live external search: NCBI Gene, NCBI Protein, PubMed (with abstracts for up to 3 IDs) and UniProt; Europe PMC through `proxy_epmc.py` when configured.
+- Separate genome evidence and comparison views; CSV exports; pagination; loading/error/empty states.
+- Tests: mecA, blaZ, vanA, tetM and Staphylococcus aureus each returned 8 records per live source (5 cards per page, HTTP 200). Validator passes with 0 errors.
+- The internal UNRES-001..012 register is not shown publicly; it is in reports/internal_qa_register.md.
+- Deployment: not verified. Push requires gh authentication or a credential; after pushing, check the live URL.
