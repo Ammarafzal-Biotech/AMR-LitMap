@@ -1737,5 +1737,1071 @@
   "self_hit_rule": "A self-hit is the query protein matching the local proteome; it is never treated as evidence of resistance.",
   "mecA": "No reference-database search was run, so mecA presence and absence are both undetermined.",
   "network": "The derived network has one edge; no topology metrics are meaningful."
- }
+ },
+ "datasets": [
+  {
+   "path": "data/exports/phase24/AMR_All_CDS_Annotation.csv",
+   "type": "CSV",
+   "bytes": 1006652,
+   "rows": 2734,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/incomplete_evidence_review.csv",
+   "type": "CSV",
+   "bytes": 158633,
+   "rows": 112,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_2_all_recovery_targets.csv",
+   "type": "CSV",
+   "bytes": 157108,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/processed/metadata_complete_v2.csv",
+   "type": "CSV",
+   "bytes": 156505,
+   "rows": 113,
+   "description": "Metadata for 113 PMIDs (title, year, journal, abstract)",
+   "viewable": true
+  },
+  {
+   "path": "results/submission_package/data/metadata_complete_v2.csv",
+   "type": "CSV",
+   "bytes": 156505,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/processed/metadata_complete.csv",
+   "type": "CSV",
+   "bytes": 154672,
+   "rows": 100,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase13_abstract_screening.csv",
+   "type": "CSV",
+   "bytes": 53834,
+   "rows": 17,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_9_abstract_evidence_review.csv",
+   "type": "CSV",
+   "bytes": 52828,
+   "rows": 17,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_2_abstract_evidence_candidates.csv",
+   "type": "CSV",
+   "bytes": 46114,
+   "rows": 90,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21F_recovered_review_queue.csv",
+   "type": "CSV",
+   "bytes": 42732,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21C_pubmed_source_audit.csv",
+   "type": "CSV",
+   "bytes": 39431,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_4_manual_adjudication.csv",
+   "type": "CSV",
+   "bytes": 35640,
+   "rows": 63,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase17_association_validation.csv",
+   "type": "CSV",
+   "bytes": 33500,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase15_AMR_evidence_master.csv",
+   "type": "CSV",
+   "bytes": 33226,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase16_recovered_candidates.csv",
+   "type": "CSV",
+   "bytes": 32618,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase14_publication_adjudication.csv",
+   "type": "CSV",
+   "bytes": 31919,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_1_evidence_recovery_targets.csv",
+   "type": "CSV",
+   "bytes": 31379,
+   "rows": 18,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_6_verification_queue.csv",
+   "type": "CSV",
+   "bytes": 29390,
+   "rows": 36,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_5_PMID_evidence_matrix.csv",
+   "type": "CSV",
+   "bytes": 27645,
+   "rows": 36,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_8_species_gene_review.csv",
+   "type": "CSV",
+   "bytes": 18690,
+   "rows": 17,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/mecA_CORRECTED_182_RECORD_AUDIT.csv",
+   "type": "CSV",
+   "bytes": 17006,
+   "rows": 182,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_record_classification.csv",
+   "type": "CSV",
+   "bytes": 12094,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/mecA_sensitive_audit.csv",
+   "type": "CSV",
+   "bytes": 12075,
+   "rows": 182,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21E_manual_review_queue.csv",
+   "type": "CSV",
+   "bytes": 10078,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/PMID_annotation_audit.csv",
+   "type": "CSV",
+   "bytes": 9430,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase19_dashboard_validation_audit.csv",
+   "type": "CSV",
+   "bytes": 9170,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21D_species_gene_evidence.csv",
+   "type": "CSV",
+   "bytes": 8715,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_QC_Audit.csv",
+   "type": "CSV",
+   "bytes": 8697,
+   "rows": 13,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Extraction.csv",
+   "type": "CSV",
+   "bytes": 8038,
+   "rows": 13,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/reviewed_species_gene_evidence.csv",
+   "type": "CSV",
+   "bytes": 6498,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21I_evidence_adjudication.csv",
+   "type": "CSV",
+   "bytes": 6147,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/network_ready_evidence_reviewed.csv",
+   "type": "CSV",
+   "bytes": 5899,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/evidence/evidence_extracted_v3.csv",
+   "type": "CSV",
+   "bytes": 5876,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/submission_package/data/evidence_extracted_v3.csv",
+   "type": "CSV",
+   "bytes": 5876,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/evidence/evidence_extracted_v4_normalized.csv",
+   "type": "CSV",
+   "bytes": 5871,
+   "rows": 113,
+   "description": "Normalised evidence rows (113 PMIDs, bladder removed, case-folded)",
+   "viewable": true
+  },
+  {
+   "path": "data/evidence/evidence_extracted.csv",
+   "type": "CSV",
+   "bytes": 5796,
+   "rows": 100,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/network_ready_evidence.csv",
+   "type": "CSV",
+   "bytes": 5738,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/evidence/evidence_extracted_v2.csv",
+   "type": "CSV",
+   "bytes": 5512,
+   "rows": 113,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21M_priority_audit/phase21M_article_followup.csv",
+   "type": "CSV",
+   "bytes": 5391,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21L_fulltext_adjudication/phase21L_re_adjudicated_evidence.csv",
+   "type": "CSV",
+   "bytes": 4872,
+   "rows": 8,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_BLASTP_All_Hits_Audit.csv",
+   "type": "CSV",
+   "bytes": 4744,
+   "rows": 37,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21K_automated_screen/phase21K_species_gene_evidence.csv",
+   "type": "CSV",
+   "bytes": 4606,
+   "rows": 6,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21G_biological_evidence.csv",
+   "type": "CSV",
+   "bytes": 4482,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21L_fulltext_adjudication/phase21L_article_fulltext_audit.csv",
+   "type": "CSV",
+   "bytes": 4070,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_FINAL_INTEGRATED_MASTER.csv",
+   "type": "CSV",
+   "bytes": 3992,
+   "rows": 13,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21K_automated_screen/phase21K_retrieval_audit.csv",
+   "type": "CSV",
+   "bytes": 3948,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Grading_PHASEB.csv",
+   "type": "CSV",
+   "bytes": 3653,
+   "rows": 13,
+   "description": "Phase B reference-independent grading of the 13 candidates",
+   "viewable": true
+  },
+  {
+   "path": "data/processed/metadata_pilot.csv",
+   "type": "CSV",
+   "bytes": 3417,
+   "rows": 100,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/phase23_genomic_locations.csv",
+   "type": "CSV",
+   "bytes": 3390,
+   "rows": 19,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase22/phase22_batch_verification.csv",
+   "type": "CSV",
+   "bytes": 3282,
+   "rows": 20,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase22/phase22_species_gene_matches.csv",
+   "type": "CSV",
+   "bytes": 3282,
+   "rows": 20,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Verification_PHASEA.csv",
+   "type": "CSV",
+   "bytes": 3142,
+   "rows": 13,
+   "description": "Per-candidate verification against the proteome and FASTA",
+   "viewable": true
+  },
+  {
+   "path": "reports/PHASEB_unresolved_issues.csv",
+   "type": "CSV",
+   "bytes": 2766,
+   "rows": 12,
+   "description": "The 12-item unresolved-issues register",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/PHASEA_empty_outputs_register.csv",
+   "type": "CSV",
+   "bytes": 2552,
+   "rows": 15,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Evidence_Classification.csv",
+   "type": "CSV",
+   "bytes": 2139,
+   "rows": 12,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/species_gene_edges.csv",
+   "type": "CSV",
+   "bytes": 2047,
+   "rows": 100,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/mech_abx_edges.csv",
+   "type": "CSV",
+   "bytes": 2043,
+   "rows": 100,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_7_P1_manual_review.csv",
+   "type": "CSV",
+   "bytes": 2017,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/gene_mech_edges.csv",
+   "type": "CSV",
+   "bytes": 1890,
+   "rows": 100,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_BLASTP_Best_Hits.csv",
+   "type": "CSV",
+   "bytes": 1778,
+   "rows": 13,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/annotated_evidence_audit.csv",
+   "type": "CSV",
+   "bytes": 1725,
+   "rows": 27,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase19C_reconciled_master.csv",
+   "type": "CSV",
+   "bytes": 1695,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21B_cross_phase_reconciliation.csv",
+   "type": "CSV",
+   "bytes": 1423,
+   "rows": 16,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21O/ncbi_species_gene_audit.csv",
+   "type": "CSV",
+   "bytes": 1412,
+   "rows": 20,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Gene_Master_FIXED.csv",
+   "type": "CSV",
+   "bytes": 1252,
+   "rows": 12,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Gene_Master_PHASEA_13.csv",
+   "type": "CSV",
+   "bytes": 1180,
+   "rows": 13,
+   "description": "13-candidate master with Phase A recovery note",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21N_repository_recovery/phase21N_repository_article_audit.csv",
+   "type": "CSV",
+   "bytes": 1113,
+   "rows": 2,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Annotation_Audit.csv",
+   "type": "CSV",
+   "bytes": 967,
+   "rows": 8,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Gene_Master.csv",
+   "type": "CSV",
+   "bytes": 914,
+   "rows": 12,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21J_fulltext_review_queue.csv",
+   "type": "CSV",
+   "bytes": 740,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/phase23_gene_annotation_audit.csv",
+   "type": "CSV",
+   "bytes": 687,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/mecA_EVIDENCE_CLASSIFICATION.csv",
+   "type": "CSV",
+   "bytes": 668,
+   "rows": 12,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/PHASEB_AKJ18246_1_discrepancy.csv",
+   "type": "CSV",
+   "bytes": 641,
+   "rows": 4,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21M_priority_audit/phase21M_species_gene_priority.csv",
+   "type": "CSV",
+   "bytes": 626,
+   "rows": 3,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase18_network_edges.csv",
+   "type": "CSV",
+   "bytes": 605,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/phase23_manual_verification.csv",
+   "type": "CSV",
+   "bytes": 427,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_review_associations.csv",
+   "type": "CSV",
+   "bytes": 404,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21O/phase21O_validated_candidates.csv",
+   "type": "CSV",
+   "bytes": 349,
+   "rows": 2,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Evidence_Summary.csv",
+   "type": "CSV",
+   "bytes": 318,
+   "rows": 7,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase19C_candidates_for_review.csv",
+   "type": "CSV",
+   "bytes": 304,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21N_repository_recovery/phase21N_retry/phase21N_retry_audit.csv",
+   "type": "CSV",
+   "bytes": 287,
+   "rows": 2,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_FINAL_CATEGORY_SUMMARY.csv",
+   "type": "CSV",
+   "bytes": 286,
+   "rows": 7,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase7/network_centrality.csv",
+   "type": "CSV",
+   "bytes": 280,
+   "rows": 14,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/phase23_missing_locations.csv",
+   "type": "CSV",
+   "bytes": 252,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Evidence_Summary_PHASEA.csv",
+   "type": "CSV",
+   "bytes": 251,
+   "rows": 7,
+   "description": "Reconciled evidence summary (sum of 13 candidates)",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_FINAL_CATEGORY_SUMMARY_PHASEA.csv",
+   "type": "CSV",
+   "bytes": 251,
+   "rows": 7,
+   "description": "Category summary reconciled to 13 candidates",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/phase23_missing_gene_accessions.csv",
+   "type": "CSV",
+   "bytes": 243,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_primary_network_candidates.csv",
+   "type": "CSV",
+   "bytes": 207,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase19C_validated_edges.csv",
+   "type": "CSV",
+   "bytes": 192,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_classification_summary.csv",
+   "type": "CSV",
+   "bytes": 144,
+   "rows": 5,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase12_dataset_audit.csv",
+   "type": "CSV",
+   "bytes": 138,
+   "rows": 4,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase9/Publication_Readiness_Scorecard.csv",
+   "type": "CSV",
+   "bytes": 135,
+   "rows": 3,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase7/antibiotics_freq.csv",
+   "type": "CSV",
+   "bytes": 119,
+   "rows": 7,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase8/supplementary/table_antibiotics.csv",
+   "type": "CSV",
+   "bytes": 119,
+   "rows": 7,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase7/species_freq.csv",
+   "type": "CSV",
+   "bytes": 112,
+   "rows": 4,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase8/supplementary/table_species.csv",
+   "type": "CSV",
+   "bytes": 112,
+   "rows": 4,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/Agent_Scientist_Evidence_Log_Template.csv",
+   "type": "CSV",
+   "bytes": 102,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase18_network_nodes.csv",
+   "type": "CSV",
+   "bytes": 100,
+   "rows": 2,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "reports/audit_summary.csv",
+   "type": "CSV",
+   "bytes": 99,
+   "rows": 3,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase7/genes_freq.csv",
+   "type": "CSV",
+   "bytes": 96,
+   "rows": 9,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase8/supplementary/table_genes.csv",
+   "type": "CSV",
+   "bytes": 96,
+   "rows": 9,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase9/Statistical_Audit.csv",
+   "type": "CSV",
+   "bytes": 90,
+   "rows": 3,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/species_gene_evidence.csv",
+   "type": "CSV",
+   "bytes": 79,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21N_repository_recovery/phase21N_supplementary_links.csv",
+   "type": "CSV",
+   "bytes": 72,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase5/species_freq.csv",
+   "type": "CSV",
+   "bytes": 60,
+   "rows": 2,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/bacterial_species_summary.csv",
+   "type": "CSV",
+   "bytes": 57,
+   "rows": 2,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase5/antibiotics_freq.csv",
+   "type": "CSV",
+   "bytes": 49,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/antibiotic_class_summary.csv",
+   "type": "CSV",
+   "bytes": 42,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase7/mechanisms_freq.csv",
+   "type": "CSV",
+   "bytes": 39,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase8/supplementary/table_mechanisms.csv",
+   "type": "CSV",
+   "bytes": 39,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase5/genes_freq.csv",
+   "type": "CSV",
+   "bytes": 38,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/resistance_gene_summary.csv",
+   "type": "CSV",
+   "bytes": 37,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/gene_mech_metrics.csv",
+   "type": "CSV",
+   "bytes": 37,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/mech_abx_metrics.csv",
+   "type": "CSV",
+   "bytes": 37,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/species_gene_metrics.csv",
+   "type": "CSV",
+   "bytes": 37,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase5/mechanisms_freq.csv",
+   "type": "CSV",
+   "bytes": 33,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/resistance_mechanism_summary.csv",
+   "type": "CSV",
+   "bytes": 27,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21N_repository_recovery/phase21N_retrieval_errors.csv",
+   "type": "CSV",
+   "bytes": 21,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/network_analysis/integrated_metrics.csv",
+   "type": "CSV",
+   "bytes": 21,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "results/phase5/species_gene_matrix.csv",
+   "type": "CSV",
+   "bytes": 9,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21O/ncbi_gene_record_review.csv",
+   "type": "CSV",
+   "bytes": 3,
+   "rows": -1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase21O/ncbi_gene_verified_batch.csv",
+   "type": "CSV",
+   "bytes": 3,
+   "rows": -1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/mecA_blastn_results.csv",
+   "type": "CSV",
+   "bytes": 3,
+   "rows": -1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase16_species_gene_candidates.csv",
+   "type": "CSV",
+   "bytes": 2,
+   "rows": 0,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/DSM20231_chromosome_plasmid_combined.fasta",
+   "type": "FASTA",
+   "bytes": 2862236,
+   "rows": 2,
+   "description": "",
+   "viewable": false
+  },
+  {
+   "path": "data/exports/phase23/DSM20231_chromosome.fasta",
+   "type": "FASTA",
+   "bytes": 2794509,
+   "rows": 1,
+   "description": "",
+   "viewable": false
+  },
+  {
+   "path": "data/exports/phase24/DSM20231_proteins.fasta",
+   "type": "FASTA",
+   "bytes": 946313,
+   "rows": 2734,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/DSM20231_plasmid.fasta",
+   "type": "FASTA",
+   "bytes": 27971,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Candidate_Proteins.fasta",
+   "type": "FASTA",
+   "bytes": 7791,
+   "rows": 13,
+   "description": "13 candidate protein sequences",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase23/mecA_resistance_reference.fasta",
+   "type": "FASTA",
+   "bytes": 2393,
+   "rows": 1,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/mecA_sensitive_search.tsv",
+   "type": "TSV",
+   "bytes": 13898,
+   "rows": 181,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/AMR_Local_BLASTP.tsv",
+   "type": "TSV",
+   "bytes": 3879,
+   "rows": 36,
+   "description": "",
+   "viewable": true
+  },
+  {
+   "path": "data/exports/phase24/mecA_sensitive_final.tsv",
+   "type": "TSV",
+   "bytes": 1667,
+   "rows": 20,
+   "description": "",
+   "viewable": true
+  }
+ ]
 }

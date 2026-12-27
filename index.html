@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AMR-LitMap — searchable research dashboard</title>
-<meta name="description" content="Searchable, filterable view of 13 curated AMR candidates and 113 literature records from the AMR-LitMap pipeline. Candidates are annotation/paralog evidence only; none is confirmed.">
+<meta name="description" content="Searchable dashboard for 13 curated AMR candidates and 113 literature records from the AMR-LitMap pipeline. Annotation and paralog evidence only; no candidate is confirmed.">
 <style>
   :root{
     --bg:#0f1720; --card:#182430; --card2:#111c26; --line:#26333f;
@@ -15,42 +15,54 @@
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--txt);
        font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{padding:22px 20px 18px;border-bottom:1px solid var(--line);
+  header{padding:20px 20px 14px;border-bottom:1px solid var(--line);
          background:linear-gradient(180deg,#14202b,#0f1720)}
   .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-  h1{margin:0;font-size:22px;letter-spacing:.2px}
+  h1{margin:0;font-size:21px;letter-spacing:.2px}
   h1 small{color:var(--acc);font-weight:600}
-  .sub{color:var(--dim);font-size:13px;margin-top:6px}
-  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .badge{font-size:12px;padding:4px 10px;border:1px solid var(--line);
+  .sub{color:var(--dim);font-size:13px;margin-top:4px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .badge{font-size:12px;padding:3px 9px;border:1px solid var(--line);
          border-radius:999px;background:var(--card2);color:var(--dim)}
   .badge.acc{color:var(--acc);border-color:#1d4a63}
   .badge.warn{color:var(--warn);border-color:#5a4415}
   .badge.bad{color:var(--bad);border-color:#5a1d1d}
-  main{padding:20px 0 60px}
+
+  /* prominent sticky search bar */
+  .searchbar{position:sticky;top:0;z-index:50;background:rgba(15,23,32,.96);
+             backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
+             padding:12px 0 12px;margin-top:12px}
+  .searchrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  #q{flex:1 1 320px;font-size:16px;padding:12px 14px;border-radius:10px;
+     background:var(--card2);color:var(--txt);border:1px solid #2b5b7d}
+  #dim{font-size:14px;padding:12px 10px;border-radius:10px;max-width:220px}
+  #q:focus,#dim:focus{outline:2px solid var(--acc);outline-offset:1px}
+  .searchhint{color:var(--dim);font-size:12px;margin-top:6px}
+
+  main{padding:16px 0 60px}
   .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-  .card,.scroll{min-width:0}
   @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .card,.scroll,.grid>*{min-width:0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
         padding:16px;margin-bottom:16px}
   .card h2{margin:0 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
   .card .hint{color:var(--dim);font-size:12px;margin-bottom:12px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  input[type=search],select,input[type=text]{
+  select,input[type=text]{
     background:var(--card2);color:var(--txt);border:1px solid var(--line);
     border-radius:8px;padding:9px 11px;font-size:14px;min-width:0}
-  input[type=search]{flex:1 1 260px}
-  select{flex:0 1 auto}
   label.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  thead th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px 8px;
+  table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+  td,th{overflow-wrap:anywhere}
+  thead th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px;
            color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);z-index:1}
   tbody td{padding:7px 8px;border-bottom:1px solid #1e2b36;vertical-align:top}
   tbody tr:hover{background:#1b2834}
-  .scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px}
+  .scroll{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:8px}
   .muted{color:var(--dim)}
   .tiny{font-size:12px}
-  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);white-space:nowrap}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;
+        border:1px solid var(--line);white-space:nowrap}
   .g1{color:var(--warn);border-color:#5a4415}
   .g2{color:var(--acc);border-color:#1d4a63}
   .g3{color:var(--dim);border-color:#33414d}
@@ -59,13 +71,20 @@
          padding:9px 12px;font-size:13px;cursor:pointer}
   button:hover{background:#24506e}
   button.secondary{background:var(--card2);border-color:var(--line)}
-  .alert{border:1px solid #5a4415;background:#1d1a12;border-radius:10px;padding:12px;margin-top:12px;font-size:13px}
+  button.small{padding:4px 8px;font-size:12px}
+  .alert{border:1px solid #5a4415;background:#1d1a12;border-radius:10px;padding:12px;margin-top:10px;font-size:13px}
   .alert.crit{border-color:#5a1d1d;background:#1d1212}
   code,.path{font-family:ui-monospace,Segoe UI Mono,Consolas,monospace;font-size:12px;color:#bfe3f5}
   details{margin-top:10px}
   summary{cursor:pointer;color:var(--acc);font-size:13px}
   pre{margin:8px 0 0;padding:12px;background:var(--card2);border:1px solid var(--line);
-      border-radius:8px;overflow:auto;font-size:12px}
+      border-radius:8px;overflow:auto;font-size:12px;max-height:320px}
+  .dbtable{width:100%;border-collapse:collapse;font-size:13px}
+  .dbtable td{padding:8px;border-bottom:1px solid #1e2b36;vertical-align:top}
+  .dbtable tr:hover{background:#1b2834}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .ext::after{content:" \2197";font-size:11px}
   footer{padding:24px 0 48px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -80,20 +99,30 @@
   </div>
 </header>
 
-<main class="wrap">
-  <div class="card">
-    <h2>Search and filters</h2>
-    <div class="hint">Search genes, proteins, organisms and literature. Filters apply to the matching panel.
-      Downloads export exactly what is currently filtered.</div>
-    <div class="row" style="margin-bottom:10px">
-      <input id="q" type="search" placeholder="Search gene, protein, locus tag, species, PMID, title, abstract…" aria-label="Search">
-      <select id="scope" aria-label="Search scope">
-        <option value="all">All results</option>
-        <option value="candidates">Candidates / genes</option>
-        <option value="literature">Literature</option>
+<div class="searchbar">
+  <div class="wrap">
+    <div class="searchrow">
+      <select id="dim" aria-label="Search dimension">
+        <option value="all">Everything</option>
+        <option value="gene">Gene</option>
+        <option value="protein">Protein ID</option>
+        <option value="organism">Organism</option>
+        <option value="class">Resistance class</option>
+        <option value="literature">Literature keyword</option>
       </select>
+      <input id="q" type="search" autocomplete="off"
+             placeholder="Search gene, protein ID, organism, resistance class, or literature keyword…"
+             aria-label="Search">
       <button id="clear" class="secondary">Clear</button>
     </div>
+    <div class="searchhint" id="searchhint">Type to search. Choose a dimension to limit where the term is looked for.</div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="card">
+    <h2>Filters</h2>
+    <div class="hint">Refine the current result set. Downloads export exactly what is filtered.</div>
     <div class="row" id="filters"></div>
     <div class="hint tiny" id="filterHint" style="margin-top:8px"></div>
     <div class="row" style="margin-top:10px">
@@ -132,6 +161,67 @@
   </div>
 
   <div class="card">
+    <h2>Explore Databases</h2>
+    <div class="hint">External resources for independent verification. None of these was queried for this dashboard.</div>
+    <table class="dbtable">
+      <thead><tr><th style="width:22%">Resource</th><th style="width:14%">Link</th><th>What it is for</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>NCBI</b></td>
+          <td><a class="ext" href="https://www.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">ncbi.nlm.nih.gov</a></td>
+          <td class="tiny">Primary sequence and literature archive: GenBank/RefSeq, BLAST, PubMed links, genomes.</td>
+        </tr>
+        <tr>
+          <td><b>CARD</b></td>
+          <td><a class="ext" href="https://card.mcmaster.ca/" target="_blank" rel="noopener noreferrer">card.mcmaster.ca</a></td>
+          <td class="tiny">Comprehensive Antibiotic Resistance Database: curated resistance genes, ARO ontology, RGI identification.</td>
+        </tr>
+        <tr>
+          <td><b>NCBI AMRFinderPlus</b></td>
+          <td><a class="ext" href="https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/" target="_blank" rel="noopener noreferrer">NCBI AMRFinderPlus</a></td>
+          <td class="tiny">NCBI tool that identifies AMR genes, resistance-associated point mutations and other gene classes from protein or assembled nucleotide sequence.</td>
+        </tr>
+        <tr>
+          <td><b>PubMed</b></td>
+          <td><a class="ext" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">pubmed.ncbi.nlm.nih.gov</a></td>
+          <td class="tiny">Literature search for PMID verification and citation context.</td>
+        </tr>
+        <tr>
+          <td><b>UniProt</b></td>
+          <td><a class="ext" href="https://www.uniprot.org/" target="_blank" rel="noopener noreferrer">uniprot.org</a></td>
+          <td class="tiny">Protein function and annotation lookup, including reviewed entries and cross-references.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="hint tiny" style="margin-top:8px">Links open in a new tab. This dashboard does not claim to have queried any of these services.</div>
+  </div>
+
+  <div class="card">
+    <h2>Open Dataset</h2>
+    <div class="hint" id="dsSummary"></div>
+    <div class="row" style="margin-bottom:10px">
+      <input id="dsq" type="search" placeholder="Filter datasets by name or path…" aria-label="Filter datasets"
+             style="flex:1 1 280px">
+      <select id="dsType" aria-label="Filter by type">
+        <option value="all">All types</option>
+        <option value="CSV">CSV</option>
+        <option value="FASTA">FASTA</option>
+        <option value="TSV">TSV</option>
+      </select>
+    </div>
+    <div class="scroll" style="max-height:520px">
+      <table class="dbtable">
+        <thead><tr>
+          <th style="width:14%">Type</th><th style="width:9%">Rows</th>
+          <th style="width:11%">Size</th><th>File</th><th style="width:22%">Actions</th>
+        </tr></thead>
+        <tbody id="dsBody"></tbody>
+      </table>
+    </div>
+    <div id="preview" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
     <h2>Evidence status and limitations</h2>
     <div class="alert crit" id="mecA"></div>
     <div class="alert" id="network"></div>
@@ -148,7 +238,7 @@
   <div class="card">
     <h2>Methodology</h2>
     <div class="hint">What was done, what was not, and how to read every number on this page.</div>
-    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
       <div>
         <h3 style="font-size:14px;margin:0 0 6px">Data sources</h3>
         <ul class="tiny" style="color:var(--dim);padding-left:18px;margin:0">
@@ -156,6 +246,7 @@
           <li>113 literature records: <code>data/processed/metadata_complete_v2.csv</code> + <code>data/evidence/evidence_extracted_v4_normalized.csv</code></li>
           <li>12 unresolved issues: <code>reports/PHASEB_unresolved_issues.csv</code></li>
           <li>Genome: <code>CP011526.1</code> (2,755,072 bp, 2,705 CDS) and <code>CP011527.1</code> (27,490 bp, 29 CDS) = 2,734 proteins.</li>
+          <li>Dataset manifest: <code>dashboard/data.json</code> (generated 2026-12-27).</li>
         </ul>
         <h3 style="font-size:14px;margin:14px 0 6px">Grading rules (reference-independent)</h3>
         <ul class="tiny" style="color:var(--dim);padding-left:18px;margin:0">
@@ -177,8 +268,7 @@
         <h3 style="font-size:14px;margin:14px 0 6px">Reproduce</h3>
         <p class="tiny" style="color:var(--dim);margin:0">
           <code>python scripts/run_all.py --stage all</code> then
-          <code>python scripts/validate_repo.py</code>. Data file:
-          <code>dashboard/data.json</code> (generated 2026-12-27).</p>
+          <code>python scripts/validate_repo.py</code>. Dataset files are listed under Open Dataset.</p>
       </div>
     </div>
   </div>
@@ -186,13 +276,13 @@
 
 <footer>
   <div class="wrap">
-    <div>AMR-LitMap · research and analysis project. Dashboard is a view over verified local data only;
+    <div>AMR-LitMap · research and analysis project. The dashboard is a view over verified local data only;
       it does not add evidence.</div>
     <div style="margin-top:8px">
-      <a href="reports/PHASEB_FINAL_REPORT.md" style="color:var(--acc)">Final report</a> ·
-      <a href="reports/PHASEB_unresolved_issues.csv" style="color:var(--acc)">Unresolved register</a> ·
-      <a href="dashboard/data.json" style="color:var(--acc)">data.json</a> ·
-      <a href="reports/PHASEB_dashboard.html" style="color:var(--acc)">Phase B summary dashboard</a>
+      <a href="reports/PHASEB_FINAL_REPORT.md">Final report</a> ·
+      <a href="reports/PHASEB_unresolved_issues.csv">Unresolved register</a> ·
+      <a href="dashboard/data.json">data.json</a> ·
+      <a href="reports/PHASEB_dashboard.html">Phase B summary dashboard</a>
     </div>
   </div>
 </footer>
@@ -209,44 +299,51 @@ function esc(s){
 function norm(s){ return String(s == null ? "" : s).toLowerCase(); }
 function isNA(v){ return ["", "na", "nan", "none", "null"].includes(norm(v)); }
 function show(v){ return isNA(v) ? '<span class="muted">—</span>' : esc(v); }
+function fmtBytes(n){
+  if (n == null) return "—";
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return (n / 1024).toFixed(1) + " KB";
+  return n + " B";
+}
 
 let DATA = null;
-const state = { query:"", scope:"all", grade:"all", conf:"all",
+const state = { query:"", scope:"all", dim:"all", grade:"all", conf:"all",
                species:"all", mechanism:"all", antibiotic:"all" };
 
-const candidateFields = (c) =>
+const candFields = (c) =>
   [c.ProteinID, c.LocusTag, c.Product, c.Category, c.Grade, c.BestNonSelfHit,
    c.BestNonSelfIdentity, c.BestNonSelfCoverage, c.GradingBasis];
-const literatureFields = (l) =>
+const litFields = (l) =>
   [l.pmid, l.title, l.year, l.journal, l.species, l.genes, l.mechanisms, l.antibiotics, l.abstract];
+const geneFields = (l) => [l.genes, l.mechanisms, l.species];
 
-function matches(c, q){
-  if (!q) return true;
-  return candidateFields(c).some(v => norm(v).includes(q));
-}
-function matchesLit(l, q){
-  if (!q) return true;
-  return literatureFields(l).some(v => norm(v).includes(q));
-}
+function matchesAny(vals, q){ return vals.some(v => norm(v).includes(q)); }
 
 function filteredCandidates(){
   if (state.scope === "literature") return [];
+  if (state.dim === "organism" || state.dim === "literature") return [];
   const q = norm(state.query);
   return DATA.candidates.filter(c => {
     if (state.grade !== "all" && !String(c.Grade).startsWith(state.grade)) return false;
     if (state.conf !== "all" && c.ConfirmationStatus !== state.conf) return false;
-    return matches(c, q);
+    if (!q) return true;
+    if (state.dim === "protein") return matchesAny([c.ProteinID, c.BestNonSelfHit], q);
+    if (state.dim === "class") return matchesAny([c.Category, c.Product], q);
+    return matchesAny(candFields(c), q);
   });
 }
 function filteredLiterature(){
   if (state.scope === "candidates") return [];
+  if (state.dim === "protein" || state.dim === "class") return [];
   const q = norm(state.query);
   return DATA.literature.filter(l => {
     if (state.species !== "all" && l.species !== state.species) return false;
     if (state.mechanism !== "all" && l.mechanisms !== state.mechanism) return false;
     if (state.antibiotic !== "all" && l.antibiotics !== state.antibiotic) return false;
-    if (state.scope === "candidates") return false;
-    return matchesLit(l, q);
+    if (!q) return true;
+    if (state.dim === "organism") return matchesAny([l.species, l.title, l.abstract], q);
+    if (state.dim === "gene") return matchesAny(geneFields(l), q);
+    return matchesAny(litFields(l), q);
   });
 }
 
@@ -324,8 +421,123 @@ function render(){
 
   $("#counts").textContent =
     `Showing ${cands.length} / ${DATA.candidates.length} candidates and ${lits.length} / ${DATA.literature.length} literature records.`;
+
+  const dimLabel = { all:"Everything", gene:"Gene", protein:"Protein ID", organism:"Organism",
+                     class:"Resistance class", literature:"Literature keyword" }[state.dim] || "Everything";
+  $("#searchhint").textContent = qHint(state.query, dimLabel);
 }
 
+function qHint(q, dimLabel){
+  if (!q) return "Type to search. Choose a dimension to limit where the term is looked for.";
+  return `Searching ${dimLabel} for “${q}”.`;
+}
+
+/* ---------------- dataset explorer ---------------- */
+function parseDelimited(text, delim){
+  const rows = []; let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (inQuotes){
+      if (ch === '"'){
+        if (text[i+1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === delim) { row.push(field); field = ""; }
+      else if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (ch !== "\r") field += ch;
+    }
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function renderPreview(rows, delim, name){
+  const cap = 200;
+  if (!rows.length){ $("#preview").innerHTML = '<div class="muted tiny">Empty file.</div>'; return; }
+  const header = rows[0];
+  const body = rows.slice(1, cap + 1);
+  const trs = body.slice(0, 50).map(r => "<tr>" + r.slice(0, 8).map((c, i) =>
+    `<td title="${esc(c)}">${esc(c.length > 120 ? c.slice(0, 120) + "…" : c)}</td>`).join("") + "</tr>").join("");
+  $("#preview").innerHTML =
+    `<div class="alert"><b>${esc(name)}</b> — ${rows.length - 1} data rows, ${header.length} columns.
+       Showing first ${body.length} data rows (max ${cap}).</div>
+     <div class="scroll" style="max-height:340px;margin-top:8px"><table>
+       <thead><tr>${header.slice(0, 8).map((h, i) => `<th title="${esc(h)}">${esc(h.length > 60 ? h.slice(0, 60) + "…" : h)}</th>`).join("")}</tr></thead>
+       <tbody>${trs || '<tr><td class="muted">No data rows</td></tr>'}</tbody>
+     </table></div>`;
+}
+
+async function viewDataset(path, type, name){
+  const box = $("#preview");
+  box.innerHTML = '<div class="hint">Loading preview…</div>';
+  try{
+    const text = await (await fetch(path, {cache:"no-store"})).text();
+    if (type === "FASTA"){
+      const recs = text.split(/>\s*/).filter(Boolean);
+      const heads = recs.slice(0, 5).map(r => {
+        const lines = r.split("\n");
+        return { header: lines[0].slice(0, 120), len: lines.slice(1).join("").replace(/\s/g, "").length };
+      });
+      box.innerHTML = `<div class="alert"><b>${esc(name)}</b> — ${recs.length} FASTA records.
+        <div class="tiny" style="margin-top:6px">${heads.map(h =>
+          `<div><code>${esc(h.header)}</code> — ${h.len.toLocaleString()} nt</div>`).join("")}</div>
+        <div class="tiny muted" style="margin-top:6px">Preview only; use Download for the full file.</div></div>`;
+      return;
+    }
+    const delim = type === "TSV" ? "\t" : ",";
+    const rows = parseDelimited(text, delim);
+    renderPreview(rows, delim, name);
+  } catch(e){
+    box.innerHTML = `<div class="alert crit">Could not preview ${esc(name)}: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderDatasets(){
+  const list = DATA.datasets || [];
+  $("#dsSummary").textContent =
+    `${list.length} files: ${list.filter(d => d.type === "CSV").length} CSV, ` +
+    `${list.filter(d => d.type === "FASTA").length} FASTA, ` +
+    `${list.filter(d => d.type === "TSV").length} TSV. ` +
+    `Download any file directly; use View for an in-browser preview (files up to 1.5 MB).`;
+  $("#dsBody").innerHTML = list.map(d => `<tr>
+      <td><span class="pill">${esc(d.type)}</span></td>
+      <td>${d.rows == null ? "—" : d.rows.toLocaleString()}</td>
+      <td>${fmtBytes(d.bytes)}</td>
+      <td><code>${esc(d.path)}</code>${d.description ? `<div class="tiny muted">${esc(d.description)}</div>` : ""}</td>
+      <td>
+        <button class="small secondary" data-view="${esc(d.path)}" data-type="${esc(d.type)}" data-name="${esc(d.path.split("/").pop())}">View</button>
+        <a class="button small secondary" href="${esc(d.path)}" download style="display:inline-block;padding:4px 8px;text-decoration:none">Download</a>
+      </td>
+    </tr>`).join("");
+  $("#dsBody").querySelectorAll("button[data-view]").forEach(b =>
+    b.addEventListener("click", () => viewDataset(b.dataset.view, b.dataset.type, b.dataset.name)));
+}
+
+function applyDatasetFilters(){
+  if (!DATA) return;
+  const q = norm($("#dsq").value);
+  const t = $("#dsType").value;
+  const rows = (DATA.datasets || []).filter(d =>
+    (t === "all" || d.type === t) &&
+    (!q || norm(d.path).includes(q) || norm(d.description || "").includes(q)));
+  $("#dsBody").innerHTML = rows.map(d => `<tr>
+      <td><span class="pill">${esc(d.type)}</span></td>
+      <td>${d.rows == null ? "—" : d.rows.toLocaleString()}</td>
+      <td>${fmtBytes(d.bytes)}</td>
+      <td><code>${esc(d.path)}</code>${d.description ? `<div class="tiny muted">${esc(d.description)}</div>` : ""}</td>
+      <td>
+        <button class="small secondary" data-view="${esc(d.path)}" data-type="${esc(d.type)}" data-name="${esc(d.path.split("/").pop())}">View</button>
+        <a class="button small secondary" href="${esc(d.path)}" download style="display:inline-block;padding:4px 8px;text-decoration:none">Download</a>
+      </td>
+    </tr>`).join("");
+  $("#dsBody").querySelectorAll("button[data-view]").forEach(b =>
+    b.addEventListener("click", () => viewDataset(b.dataset.view, b.dataset.type, b.dataset.name)));
+  if (!rows.length) $("#dsBody").innerHTML = '<tr><td colspan="5" class="muted">No datasets match that filter.</td></tr>';
+}
+
+/* ---------------- exports ---------------- */
 function csvCell(v){
   const s = String(v == null ? "" : v);
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -400,33 +612,46 @@ async function init(){
     $("#counts").textContent = "Data load failed.";
     return;
   }
-  renderBadges(); renderAlerts(); buildFilters(); render();
+  renderBadges(); renderAlerts(); buildFilters(); render(); renderDatasets();
 
-  $("#q").addEventListener("input", e => { state.query = norm(e.target.value); render(); });
-  $("#scope").addEventListener("change", e => {
-    state.scope = e.target.value;
-    if (state.scope === "candidates") $("#q").placeholder = "Search gene, protein, locus tag or product…";
-    else if (state.scope === "literature") $("#q").placeholder = "Search PMID, title, abstract, organism, gene, mechanism or antibiotic…";
-    else $("#q").placeholder = "Search gene, protein, locus tag, species, PMID, title, abstract…";
+  $("#q").addEventListener("input", e => { state.query = e.target.value; render(); });
+  $("#dim").addEventListener("change", e => {
+    state.dim = e.target.value;
+    $("#q").placeholder = state.dim === "protein"
+      ? "Search a protein ID (e.g. AKJ16765.1)…"
+      : state.dim === "organism"
+        ? "Search an organism (e.g. Staphylococcus aureus)…"
+        : state.dim === "class"
+          ? "Search a resistance class or product (e.g. beta-lactamase)…"
+          : state.dim === "gene"
+            ? "Search a gene or gene family…"
+            : state.dim === "literature"
+              ? "Search literature (title, abstract, organism, gene, mechanism, antibiotic)…"
+              : "Search gene, protein ID, organism, resistance class, or literature keyword…";
     render();
   });
   $("#clear").addEventListener("click", () => {
     state.query = ""; state.grade = "all"; state.conf = "all";
-    state.species = "all"; state.mechanism = "all"; state.antibiotic = "all"; state.scope = "all";
-    $("#q").value = ""; $("#scope").value = "all";
+    state.species = "all"; state.mechanism = "all"; state.antibiotic = "all";
+    state.scope = "all"; state.dim = "all";
+    $("#q").value = ""; $("#dim").value = "all";
+    $("#q").placeholder = "Search gene, protein ID, organism, resistance class, or literature keyword…";
     ["fGrade","fConf","fSpecies","fMech","fAb"].forEach(id => { const el = $("#" + id); if (el) el.value = "all"; });
     render();
   });
   bind("fGrade","grade"); bind("fConf","conf");
   bind("fSpecies","species"); bind("fMech","mechanism"); bind("fAb","antibiotic");
 
-  // test/debug hook (read-only helpers used by the local test suite)
+  $("#dsq").addEventListener("input", applyDatasetFilters);
+  $("#dsType").addEventListener("change", applyDatasetFilters);
+
   window.AMR = {
     get state(){ return state; },
     candidates: filteredCandidates,
     literature: filteredLiterature,
     csvCandidates: () => csvRows(filteredCandidates(), ["ProteinID","LocusTag","Product","Grade","ConfirmationStatus"]),
     csvLiterature: () => csvRows(filteredLiterature(), ["pmid","title","species"]),
+    datasetCount: () => (DATA.datasets || []).length,
   };
 }
 init();
