@@ -41,6 +41,19 @@ Versioning: Semantic Versioning.
 - `boltzmann_test.py` contains a placeholder API-key literal (replace with an
   environment variable before public push).
 
+### Added (Phase A, 2026-12-27)
+- `reports/PHASEA_REPORT.md`, `reports/PHASEA_mecA_reference_repair_attempt.json`
+- `data/exports/phase24/AMR_Candidate_Gene_Master_PHASEA_13.csv` (13 rows; AKJ18188.1 restored)
+- `data/exports/phase24/AMR_Evidence_Summary_PHASEA.csv` and `AMR_FINAL_CATEGORY_SUMMARY_PHASEA.csv` (identical, generated from the 13-row master, sum to 13)
+- `data/exports/phase24/AMR_Candidate_Verification_PHASEA.csv` (13/13 verified against the proteome FASTA)
+- `data/evidence/evidence_extracted_v4_normalized.csv` (bladder removed, case-folded, de-duplicated)
+- `data/exports/PHASEA_empty_outputs_register.csv` (15 entries)
+- `Backups/phaseA_20261227/MANIFEST.json` (SHA-256 snapshots, verified)
+- `scripts/validate_repo.py`: `check_phasea()` (PA-xxx checks)
+
+### Blocked
+- mecA reference repair from NCBI: no outbound network (getaddrinfo failed). Original untouched; recorded in `reports/PHASEA_mecA_reference_repair_attempt.json`.
+
 ### Fixed
 - `.gitignore`: removed BOM, removed duplicate blocks, no longer excludes
   curated CSVs/figures/GenBank/FASTA sources, added regenerable BLAST-index

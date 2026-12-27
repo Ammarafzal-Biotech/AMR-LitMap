@@ -1,0 +1,16 @@
+path,kind,explanation,expected_producer,phaseA_action,blocks_qa,phase
+data/exports/phase24/AMR_All_CDS.fna,zero-byte,Nucleotide CDS extraction not executed; protein extraction was,extract_amr_genomes.py / new CDS extractor,Regenerate from CP011526.1/CP011527.1; needed for coordinate/variant work,Y,Phase B
+data/exports/phase24/AMR_Candidate_CDS.fna,zero-byte,"Same as above, restricted to the 13 candidates",same,Regenerate once the extractor exists,Y,Phase B
+data/exports/phase24/AMR_Candidate_Proteins.faa,zero-byte,Duplicate name; the populated file is AMR_Candidate_Proteins.fasta (13 records),pipeline naming,Unify filename via pipeline; do not delete either original,N,Phase A/F
+data/exports/phase24/mecA_blastn_raw.tsv,zero-byte,No BLAST+ search was run against a reference database,Phase B,Run after reference repair; empty is not evidence of absence,N,Phase B
+data/exports/phase24/mecA_final_audit.tsv,zero-byte,No independent verification performed,Phase B,Run after reference repair,N,Phase B
+data/exports/phase24/mecA_independent_verification.tsv,zero-byte,No independent verification performed,Phase B,Run after reference repair,N,Phase B
+data/exports/phase24/mecA_megablast_validation.tsv,zero-byte,No independent verification performed,Phase B,Run after reference repair,N,Phase B
+data/exports/phase24/mecA_strict_verification.tsv,zero-byte,No independent verification performed,Phase B,Run after reference repair,N,Phase B
+data/exports/phase24/mecA_tblastx_results.tsv,zero-byte,No translation search performed,Phase B,Run after reference repair,N,Phase B
+data/exports/phase24/mecA_translated_verification.tsv,zero-byte,No translated search performed,Phase B,Run after reference repair,N,Phase B
+data/exports/phase12_primary_network_candidates.csv,header-only,No records met that stage's candidate threshold,phase12 pipeline,Keep; document that zero is a valid outcome,N,historical
+data/exports/phase19C_validated_edges.csv,header-only,Deliberate zero: phase21M summary reports validated_edges=0,phase19 adjudication,Add a rationale note; keep zero until grading is applied,N,Phase A
+data/exports/phase21N_repository_recovery/phase21N_retrieval_errors.csv,header-only,No retrieval errors recorded in that run,phase21N run,Keep,N,historical
+data/exports/phase21N_repository_recovery/phase21N_supplementary_links.csv,header-only,No supplementary links found,phase21N run,Keep,N,historical
+data/exports/phase24/Agent_Scientist_Evidence_Log_Template.csv,header-only,Blank template by design,template,Keep as template,N,n/a

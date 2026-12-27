@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-27",
+ "phase": "A",
+ "attempts": [
+  {
+   "accession": "NG_047938.1",
+   "purpose": "mecA/PBP2a CDS reference",
+   "result": "BLOCKED_BY_NETWORK",
+   "error": "urlopen error [Errno 11002] getaddrinfo failed",
+   "original_file_untouched": "data/exports/phase23/mecA_resistance_reference.fasta",
+   "verified_fasta": null,
+   "next_step": "Run scripts/fetch_reference_data.py when outbound network is available; it verifies CDS (len%3==0, single ORF, starts with M, no internal stops) and refuses to replace on failure"
+  }
+ ]
+}

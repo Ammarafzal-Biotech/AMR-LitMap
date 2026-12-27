@@ -254,7 +254,7 @@ def check_literature() -> None:
         if hits:
             _add("WARN", "LIT-021",
                  f"false-positive token(s) present in the raw '{f}' column: {hits}",
-                 "the filter lives only in app/dashboard_core.py; exports will re-include it")
+                 "source preserved; normalized copy is data/evidence/evidence_extracted_v4_normalized.csv")
     _add("INFO", "LIT-022", "annotated records per field", str(counts))
 
     total_annotated = sum(
@@ -303,7 +303,7 @@ def check_candidates() -> None:
         if dropped:
             _add("WARN", "CAN-006",
                  f"{len(dropped)} candidate(s) in the master are absent from the FIXED gene master",
-                 f"dropped: {', '.join(dropped)}")
+                 f"dropped: {', '.join(dropped)} (superseded by AMR_Candidate_Gene_Master_PHASEA_13.csv)")
         if len(fixed) != EXPECTED_CANDIDATE_MASTER_FIXED:
             _add("WARN", "CAN-007", f"FIXED master has {len(fixed)} rows, expected {EXPECTED_CANDIDATE_MASTER_FIXED}")
 
@@ -320,12 +320,13 @@ def check_candidates() -> None:
                  f"only-in-summary={sorted(set(amap)-set(bmap))} "
                  f"only-in-final={sorted(set(bmap)-set(amap))} "
                  f"count-mismatches="
-                 f"{ {k: (amap.get(k), bmap.get(k)) for k in set(amap) & set(bmap) if amap[k] != bmap[k]} }")
+                 f"{ {k: (amap.get(k), bmap.get(k)) for k in set(amap) & set(bmap) if amap[k] != bmap[k]} } "
+                 "(superseded by the *_PHASEA.csv pair, which agree and sum to 13)")
         if sum(amap.values()) != len(master):
             _add("WARN", "CAN-009",
                  f"KNOWN DEFECT (Phase A): category counts sum to {sum(amap.values())} "
                  f"but the master has {len(master)} rows",
-                 "one candidate is unaccounted for in the summary; regenerate both summaries from one query")
+                 "superseded by AMR_Evidence_Summary_PHASEA.csv / AMR_FINAL_CATEGORY_SUMMARY_PHASEA.csv, which are generated from the 13-row master and sum to 13")
 
     # mecA 182-row audit
     audit_p = ROOT / "data/exports/phase24/mecA_CORRECTED_182_RECORD_AUDIT.csv"
@@ -590,6 +591,90 @@ def check_docs() -> None:
         _add("WARN", "DOC-002", "CHANGELOG.md has no Unreleased section")
 
 
+
+# -----------------------------------------------------------------------------
+# Phase A artifacts (recovered candidate, reconciled summaries, verification,
+# normalized evidence, empty-output register, blocked reference repair)
+# -----------------------------------------------------------------------------
+def check_phasea() -> None:
+    base = ROOT / "data/exports/phase24"
+    rec_p = base / "AMR_Candidate_Gene_Master_PHASEA_13.csv"
+    ver_p = base / "AMR_Candidate_Verification_PHASEA.csv"
+    s1 = base / "AMR_Evidence_Summary_PHASEA.csv"
+    s2 = base / "AMR_FINAL_CATEGORY_SUMMARY_PHASEA.csv"
+    ev4 = ROOT / "data/evidence/evidence_extracted_v4_normalized.csv"
+    reg = ROOT / "data/exports/PHASEA_empty_outputs_register.csv"
+    attempt = ROOT / "reports/PHASEA_mecA_reference_repair_attempt.json"
+
+    rec = _read_csv(rec_p)
+    if len(rec) != 13:
+        _add("WARN", "PA-001", f"Phase A recovered master has {len(rec)} rows, expected 13")
+    elif "AKJ18188.1" not in {r.get("ProteinID","") for r in rec}:
+        _add("ERROR", "PA-002", "AKJ18188.1 is not present in the Phase A recovered master")
+    else:
+        _add("INFO", "PA-003", "Phase A recovered master", "13 rows including AKJ18188.1")
+
+    a, b = _read_csv(s1), _read_csv(s2)
+    if a and b:
+        if a != b:
+            _add("ERROR", "PA-004", "Phase A summary files still disagree")
+        elif sum(int(r["Count"]) for r in a) != 13:
+            _add("ERROR", "PA-005", "Phase A summary counts do not sum to 13")
+        else:
+            _add("INFO", "PA-006", "Phase A summaries", "identical and sum to 13")
+
+    ver = _read_csv(ver_p)
+    if len(ver) != 13:
+        _add("WARN", "PA-007", f"Phase A verification table has {len(ver)} rows, expected 13")
+    else:
+        bad = [r["ProteinID"] for r in ver
+               if any(r[k] != "yes" for k in ("InCandidateFASTA","InProteomeFASTA",
+                                             "LengthMatches","CoordinatesValid"))]
+        if bad:
+            _add("ERROR", "PA-008", "Phase A verification failures", ", ".join(bad))
+        else:
+            _add("INFO", "PA-009", "Phase A verification", "13/13 present, lengths and coordinates consistent")
+        mismatch = [r["ProteinID"] for r in ver if r["MasterBestHitMatchesBLASTPTbl"] != "yes"]
+        if mismatch:
+            _add("WARN", "PA-010",
+                 "Phase A: master BestHit differs from the BLAST table for " + ", ".join(mismatch),
+                 "master reports a self-hit while the BLAST table reports a paralog "
+                 "(cosmetic circularity in the master column; not re-annotated in Phase A)")
+
+    e4 = _read_csv(ev4)
+    if e4:
+        if len(e4) != 113:
+            _add("WARN", "PA-011", f"normalized evidence has {len(e4)} rows, expected 113")
+        if any("bladder" in str(r.get("genes","")).lower() for r in e4):
+            _add("ERROR", "PA-012", "normalized evidence still contains 'bladder'")
+        else:
+            _add("INFO", "PA-013", "normalized evidence",
+                 f"{len(e4)} rows, 'bladder' removed; populated="
+                 f"{ {f: sum(1 for r in e4 if r[f]!='NA') for f in ('species','genes','mechanisms','antibiotics')} }")
+    else:
+        _add("ERROR", "PA-014", "normalized evidence file missing or empty")
+
+    if reg.exists() and len(_read_csv(reg)) >= 15:
+        _add("INFO", "PA-015", "empty-output register", f"{len(_read_csv(reg))} entries accounted for")
+    else:
+        _add("WARN", "PA-016", "empty-output register missing or short")
+
+    if attempt.exists():
+        try:
+            d = json.loads(attempt.read_text(encoding="utf-8"))
+            res = d["attempts"][0]["result"] if d.get("attempts") else "UNKNOWN"
+            if res == "BLOCKED_BY_NETWORK":
+                _add("WARN", "PA-017",
+                     "mecA reference repair BLOCKED (no outbound network); original left untouched",
+                     "re-run scripts/fetch_reference_data.py when network is available; "
+                     "scripts/validate_repo.py --strict will keep failing until then")
+            else:
+                _add("INFO", "PA-018", "mecA reference repair", res)
+        except Exception as exc:  # noqa: BLE001
+            _add("ERROR", "PA-019", f"repair attempt file unreadable: {exc}")
+    else:
+        _add("WARN", "PA-020", "mecA reference repair attempt not recorded")
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="AMR-LitMap repository integrity gate")
     ap.add_argument("--strict", action="store_true",
@@ -598,7 +683,8 @@ def main() -> int:
     args = ap.parse_args()
 
     for fn in [check_hygiene, check_literature, check_candidates, check_validation,
-               check_network, check_empty_outputs, check_reproducibility, check_docs]:
+               check_network, check_empty_outputs, check_reproducibility, check_docs,
+               check_phasea]:
         try:
             fn()
         except Exception as exc:  # noqa: BLE001
