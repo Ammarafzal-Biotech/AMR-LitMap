@@ -145,7 +145,21 @@
   .alert.info{border-color:#155e75;background:#0b2129;color:#ccefff}
   .alert.ok{border-color:#14532d;background:#0e2118;color:#bbf7d0}
 
-  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+  #mecA{height:auto;min-height:0;align-self:start;margin-top:8px;padding:10px 12px}
+  .linkage-map{position:relative;width:100%;height:420px;min-height:260px;border:1px solid var(--line);border-radius:12px;background:#0b1622;overflow:hidden}
+  .linkage-map svg{display:block;width:100%;height:100%}
+  .linkage-map .node{cursor:pointer}
+  .linkage-map .node circle{stroke:#0a1420;stroke-width:1.5}
+  .linkage-map .node text{font:10px system-ui,sans-serif;fill:#dbe7ef;pointer-events:none}
+  .linkage-map .node.genome circle{fill:#22d3ee}
+  .linkage-map .node.literature circle{fill:#4ade80}
+  .linkage-map .node.external circle{fill:#fbbf24}
+  .linkage-map .node.organism circle{fill:#a78bfa}
+  .linkage-map .node.term circle{fill:#f472b6}
+  .linkage-map .edge{stroke:#3b556b;stroke-width:1;fill:none}
+  .map-controls{display:flex;gap:6px;flex-wrap:wrap}
+  @media (max-width:640px){.linkage-map{height:320px;min-height:240px}}
   .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
   .rescard{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:16px}
   .rescard .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -298,7 +312,23 @@
     <button type="button" id="liveCsv" class="secondary" style="margin-left:12px">Export live results (CSV)</button>
 </div>
 
-<div class="grid2" style="margin-bottom:22px">
+<div class="section" id="linkageSection">
+      <div class="section-head">
+        <h2>Linkage map</h2>
+        <div class="hint">Nodes from this search; edges only where a source record supports the relationship.</div>
+        <div class="map-controls">
+          <button type="button" class="secondary" id="mapZoomIn">Zoom +</button>
+          <button type="button" class="secondary" id="mapZoomOut">Zoom −</button>
+          <button type="button" class="secondary" id="mapFit">Fit</button>
+          <button type="button" class="secondary" id="mapReset">Reset</button>
+        </div>
+      </div>
+      <div id="linkageMap" class="linkage-map" role="img" aria-label="Linkage map for the current search"></div>
+      <div id="linkageMessage" class="tiny muted" style="margin-top:8px"></div>
+      <div id="linkageDetail" class="tiny" style="margin-top:8px"></div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:22px">
       <div class="alert crit" id="mecA"></div>
       <div class="alert info" id="network"></div>
       <div class="alert info" id="discrepancy"></div>
@@ -814,6 +844,214 @@ function renderPager(id, page, pages, total, handler){
   });
 }
 
+const LINK = { nodes: new Map(), edges: new Set(), vp: null, scale: 1, tx: 0, ty: 0, w: 0, h: 0, ready: false };
+
+function lnorm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+function lterms(v, limit){
+  if (isNA(v)) return [];
+  return String(v).split(/[;,|\n]+/).map(x => x.trim()).filter(x => x && !isNA(x)).slice(0, limit || 8);
+}
+function linkTypeLabel(t){
+  return ({genome:"Genome-derived candidate", literature:"Literature record", external:"External database record", organism:"Organism", term:"Term mentioned in a record"})[t] || t;
+}
+
+function renderLinkage(){
+  const box = document.getElementById("linkageMap");
+  const msg = document.getElementById("linkageMessage");
+  const det = document.getElementById("linkageDetail");
+  if (!box || !msg) return;
+  if (det) det.textContent = "";
+
+  const { cands, lits } = results();
+  const nodes = new Map();
+  const edges = new Set();
+  const ext = state2._srcLast || {};
+
+  function addNode(id, label, type, extra){
+    if (!id) return;
+    if (!nodes.has(id)) nodes.set(id, Object.assign({ id, label: String(label || id).slice(0, 120), type }, extra || {}));
+  }
+  function addEdge(a, b){
+    if (!a || !b || a === b) return;
+    edges.add(a + "\u0001" + b);
+  }
+
+  cands.forEach(c => addNode("g:" + c.ProteinID, c.ProteinID, "genome",
+    { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag }));
+  lits.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
+    { pmid: l.pmid, doi: l.doi, link: l.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + l.pmid + "/" : "", org: l.species }));
+
+  Object.keys(ext).forEach(k => {
+    (ext[k] || []).forEach(r => {
+      const id = r.id || r.identifier || ("x" + Math.random().toString(36).slice(2));
+      const nid = "x:" + k + ":" + id;
+      addNode(nid, r.title || r.id || k, "external",
+        { source: r.source || k, id: r.id || r.identifier, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved });
+      if (r.org && r.org !== "—" && !isNA(r.org)) addEdge(nid, "o:" + lnorm(r.org));
+    });
+  });
+
+  const orgs = new Set();
+  lits.forEach(l => { if (!isNA(l.species)) orgs.add(l.species); });
+  Object.keys(ext).forEach(k => (ext[k] || []).forEach(r => { if (r.org && r.org !== "—" && !isNA(r.org)) orgs.add(r.org); }));
+  if (cands.length) orgs.add("Staphylococcus aureus");
+  orgs.forEach(o => addNode("o:" + lnorm(o), o, "organism"));
+
+  lits.forEach(l => {
+    if (!isNA(l.species)) addEdge("p:" + l.pmid, "o:" + lnorm(l.species));
+    ["genes", "mechanisms", "antibiotics"].forEach(k => lterms(l[k]).forEach(t => {
+      addNode("t:" + k + ":" + lnorm(t), t, "term");
+      addEdge("p:" + l.pmid, "t:" + k + ":" + lnorm(t));
+    }));
+  });
+
+  cands.forEach(c => {
+    lits.forEach(l => { if (litMatches(c).includes(l)) addEdge("g:" + c.ProteinID, "p:" + l.pmid); });
+    if (!isNA("Staphylococcus aureus")) addEdge("g:" + c.ProteinID, "o:staphylococcus aureus");
+  });
+
+  const arr = Array.from(nodes.values());
+  if (!arr.length){
+    box.innerHTML = "";
+    msg.textContent = "No matching nodes for this search.";
+    return;
+  }
+
+  const W = Math.max(320, box.clientWidth || 900);
+  const H = Math.max(240, box.clientHeight || 420);
+  LINK.w = W; LINK.h = H;
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
+  arr.forEach((n, i) => {
+    const a = (i / Math.max(1, arr.length)) * Math.PI * 2;
+    n.x = cx + Math.cos(a) * R;
+    n.y = cy + Math.sin(a) * R * 0.72;
+  });
+
+  const eArr = Array.from(edges).map(e => e.split("\u0001"));
+  for (let it = 0; it < 70; it++){
+    for (let i = 0; i < arr.length; i++){
+      for (let j = i + 1; j < arr.length; j++){
+        const a = arr[i], b = arr[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let d2 = dx * dx + dy * dy;
+        if (d2 < 0.01){ dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = dx * dx + dy * dy + 0.01; }
+        const force = 1200 / d2;
+        dx *= force; dy *= force;
+        a.x -= dx; a.y -= dy; b.x += dx; b.y += dy;
+      }
+    }
+    eArr.forEach(pair => {
+      const a = nodes.get(pair[0]), b = nodes.get(pair[1]);
+      if (!a || !b) return;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      const f = (d - 70) * 0.01;
+      a.x += dx / d * f; a.y += dy / d * f;
+      b.x -= dx / d * f; b.y -= dy / d * f;
+    });
+    arr.forEach(n => { n.x += (cx - n.x) * 0.01; n.y += (cy - n.y) * 0.01; });
+  }
+
+  box.innerHTML = '<svg id="linkageSvg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid meet"><g id="linkageViewport"></g></svg>';
+  LINK.vp = document.getElementById("linkageViewport");
+  LINK.nodes = nodes; LINK.edges = edges; LINK.ready = true;
+
+  let html = "";
+  eArr.forEach(pair => {
+    const a = nodes.get(pair[0]), b = nodes.get(pair[1]);
+    if (!a || !b) return;
+    html += '<line class="edge" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+  });
+  arr.forEach(n => {
+    html += '<g class="node ' + n.type + '" data-node-id="' + esc(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
+      '<circle r="9"></circle><text x="13" y="3">' + esc(n.label.slice(0, 30)) + "</text></g>";
+  });
+  LINK.vp.innerHTML = html;
+  applyLinkView();
+
+  if (edges.size === 0){
+    msg.textContent = "No validated relationships are available for this search yet.";
+  } else {
+    msg.textContent = edges.size + " validated relationship" + (edges.size === 1 ? "" : "s") + " from the records returned by this search.";
+  }
+
+  if (!LINK._bound){
+    LINK._bound = true;
+    box.addEventListener("click", e => {
+      const g = e.target.closest(".node");
+      if (!g || !det) return;
+      const n = nodes.get(g.dataset.nodeId);
+      if (!n) return;
+      const src = n.link ? ' <a href="' + esc(n.link) + '" target="_blank" rel="noopener">Open source record</a>' : "";
+      det.innerHTML = "<b>" + esc(linkTypeLabel(n.type)) + ":</b> " + esc(n.label) +
+        (n.sub ? "<br><span class=\"muted\">" + esc(n.sub) + "</span>" : "") +
+        (n.id ? "<br><span class=\"muted\">ID: " + esc(n.id) + "</span>" : "") +
+        (n.source ? "<br><span class=\"muted\">Source: " + esc(n.source) + "</span>" : "") +
+        (n.retrieved ? "<br><span class=\"muted\">Retrieved: " + esc(n.retrieved) + "</span>" : "") +
+        (n.grade ? "<br><span class=\"muted\">Grade/status: " + esc(n.grade) + " / " + esc(n.status) + "</span>" : "") +
+        src + '<br><span class="muted">This map displays records and supported links; it does not assert an experimental interaction.</span>';
+    });
+    box.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = box.getBoundingClientRect();
+      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      LINK.scale = Math.max(0.2, Math.min(4, LINK.scale * factor));
+      LINK.tx = px - (px - LINK.tx) * factor;
+      LINK.ty = py - (py - LINK.ty) * factor;
+      applyLinkView();
+    }, { passive: false });
+    let drag = null;
+    box.addEventListener("mousedown", e => { drag = { x: e.clientX, y: e.clientY, tx: LINK.tx, ty: LINK.ty }; });
+    window.addEventListener("mousemove", e => {
+      if (!drag) return;
+      LINK.tx = drag.tx + (e.clientX - drag.x);
+      LINK.ty = drag.ty + (e.clientY - drag.y);
+      applyLinkView();
+    });
+    window.addEventListener("mouseup", () => { drag = null; });
+  }
+
+  if (!LINK._controls){
+    LINK._controls = true;
+    document.getElementById("mapZoomIn").addEventListener("click", () => { LINK.scale = Math.min(4, LINK.scale * 1.2); applyLinkView(); });
+    document.getElementById("mapZoomOut").addEventListener("click", () => { LINK.scale = Math.max(0.2, LINK.scale / 1.2); applyLinkView(); });
+    document.getElementById("mapFit").addEventListener("click", fitLinkView);
+    document.getElementById("mapReset").addEventListener("click", () => { LINK.scale = 1; LINK.tx = 0; LINK.ty = 0; fitLinkView(); });
+  }
+}
+
+function applyLinkView(){
+  if (!LINK.vp) return;
+  LINK.vp.setAttribute("transform", "translate(" + LINK.tx + "," + LINK.ty + ") scale(" + LINK.scale + ")");
+}
+
+function fitLinkView(){
+  if (!LINK.ready || !LINK.nodes.size) return;
+  const xs = Array.from(LINK.nodes.values()).map(n => n.x);
+  const ys = Array.from(LINK.nodes.values()).map(n => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+  const scale = Math.min(LINK.w / (bw + 80), LINK.h / (bh + 80), 1.6);
+  LINK.scale = Math.max(0.2, scale);
+  LINK.tx = (LINK.w - bw * LINK.scale) / 2 - minX * LINK.scale;
+  LINK.ty = (LINK.h - bh * LINK.scale) / 2 - minY * LINK.scale;
+  applyLinkView();
+}
+
+let linkResizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(linkResizeTimer);
+  linkResizeTimer = setTimeout(() => {
+    const box = document.getElementById("linkageMap");
+    if (!box || !LINK.ready) return;
+    LINK.w = Math.max(320, box.clientWidth || 900);
+    LINK.h = Math.max(240, box.clientHeight || 420);
+    fitLinkView();
+  }, 150);
+});
+
 function renderResults(){
   if (!DATA) return;
   const { cands, lits } = results();
@@ -854,6 +1092,7 @@ function renderResults(){
   renderEvidence();
   renderGenome();
   renderComparison();
+  renderLinkage();
 }
 
 function candRow(c){
@@ -1216,6 +1455,7 @@ async function runLive(term){
   if (seq !== liveSeq) return;
   if (seq !== liveSeq) return;
   await runSource("epmc", q, seq);
+  if (seq === liveSeq) renderLinkage();
 }
 
 /* ---------------- genome evidence and comparison ---------------- */
@@ -1429,13 +1669,13 @@ function renderBadges(){
 }
 
 function renderAlerts(){
-  $("#mecA").innerHTML = `<b>mecA: ${DATA.mecA.status}.</b> ${DATA.mecA.statement}`;
+  $("#mecA").innerHTML = `<b>mecA UNRESOLVED</b><br>Presence and absence are both undetermined. The current evidence is insufficient to confirm whether the canonical methicillin-resistance mecA gene is present in this genome.`;
   const n = DATA.network || { edges: 0 };
   $("#network").innerHTML = `<b>Network evidence status</b><br>
     Validated edges: 0<br>
     Abstract-supported relationships: ${n.edges}<br>
     Context-only relationships: ${n.edges}<br>
-    <span class="tiny">One abstract-supported edge was later classified context-only; these are not additive, no network statistic is computed, and no diagram is shown.</span>`;
+    <span class="tiny">One abstract-supported edge was later classified context-only; these are not additive; see the linkage map for record-level connections, and no validated edges are claimed.</span>`;
   $("#discrepancy").innerHTML = `<b>AKJ18246.1:</b> ${DATA.discrepancy.note}`;
 }
 

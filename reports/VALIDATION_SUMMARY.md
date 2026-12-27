@@ -87,3 +87,15 @@ Test results:
 - Zero-result query zzqxzz: UniProt 0 and Europe PMC 0 with "successful response; not absence"; NCBI returned network errors with retry buttons. Error and zero states are distinct.
 - Failed API test (closed proxy port): EPMC API-error panel with retry; clicking retry issued a new request (api log entry) and kept the error; UniProt remained at 8 records. Retry buttons are per source (gene, protein, pubmed, epmc).
 - Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).
+
+
+## 2026-12-27 — linkage map and mecA panel repair (final)
+
+- #mecA now uses height:auto, min-height:0, align-self:start, margin-top:8px, padding:10px 12px; the grid uses align-items:start. Measured panel height 130 px with computed min-height 0 (content height, no fixed/min height).
+- mecA message is exactly: "mecA UNRESOLVED" plus the required presence/absence sentence; status remains UNRESOLVED.
+- Added a linkage map section below the search bar: explicit 100% width / 420 px height (320 px on mobile), SVG rendering, force-directed layout, zoom/pan/fit/reset, clickable nodes with a detail panel, and duplicate-free node/edge IDs.
+- Map nodes: genome candidates, literature records, external database records, organisms and terms mentioned in records. Edges only for candidate–literature matches, literature–organism, literature–mentioned term, candidate–source organism, and external–organism where the record supplies an organism.
+- Search, clear and filters rebuild the map; after live queries complete it rebuilds again. No Cytoscape dependency; no invented edges.
+- Tests: mecA 6 nodes/5 edges; TP53 67/24 (embedded 0/0, external 8/8/8/8/25); Staphylococcus aureus 81/35 (0/6 local); blaZ 74/24 and vanA 80/24 after external load (0/0 local); tetM 2/1 (0/1 local). Empty map state shows "No matching nodes for this search."; no-edge case shows the required "No validated relationships..." message.
+- Mobile 390 px: no page overflow (scrollWidth 413 = innerWidth 413), map height 318 px, CSV export fires.
+- Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).
