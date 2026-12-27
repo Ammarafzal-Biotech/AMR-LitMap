@@ -61,3 +61,19 @@ Not pushed or verified. Push is blocked without gh/credentials. After deployment
 - Latest browser run: NCBI E-utilities returned ERR (DNS failure from this environment) while UniProt 8 and Europe PMC 25 succeeded. An earlier run returned 8/8/8 for NCBI Gene/Protein/PubMed. This is an API availability error, not a fabricated result.
 - Empty query zzzqqqnomatch: 0 candidates/0 literature, external 0 with explicit no-result handling.
 - Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).
+
+
+## 2026-12-27 — API error handling and resilience (final QA)
+
+- fetchJSON now defaults to a 10 s timeout and throws a clear timeout error instead of an opaque abort. HTTP 429, non-2xx, network/DNS and timeout are distinct messages.
+- renderSource distinguishes: successful zero hits ("0 records (successful response; not absence)"), API error/network failure with source-specific message and a Retry button, and success with record counts.
+- Clearing the search now runs the invalid-query path and resets local results to 13 candidates / 113 literature records, instead of leaving stale external results.
+- One provider failure no longer blocks others: NCBI Gene/Protein/PubMed/UniProt run sequentially with 700 ms spacing, then Europe PMC; each has its own status and retry.
+- EPMC errors from runSource are passed through friendlyError; a closed proxy port shows "Network or DNS failure..." with a retry button while the other four sources remain at 8 records each.
+
+Test results:
+- mecA, blaZ, vanA, tetM and Staphylococcus aureus with EPMC proxy: NCBI Gene 8, NCBI Protein 8, PubMed 8, UniProt 8, Europe PMC 25, 5 cards per source, HTTP 200.
+- Closed EPMC proxy: EPMC "API error — Network or DNS failure (Failed to fetch)" with 1 retry button; Gene and UniProt still 8 records.
+- Empty query: "Invalid query: enter a gene, protein accession or organism." and local 13/113.
+- Mobile 390 px: no page overflow (scrollWidth 413 = innerWidth 413); CSV export fires; counts return to 1/2 for mecA.
+- Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).

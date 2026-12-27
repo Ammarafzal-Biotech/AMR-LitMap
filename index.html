@@ -227,6 +227,7 @@
   .class-literature{color:#e9d5ff;border-color:#4c1d95;background:#1b1230}
   .class-experimental{color:#bae6fd;border-color:#075985;background:#0b2230}
   .class-unresolved{color:#fecaca;border-color:#7f1d1d;background:#2b1214}
+.note.error{color:#b00020;background:#fff1f2;border:1px solid #ffc9cf}
 </style>
 </head>
 <body>
@@ -922,9 +923,10 @@ let liveSeq = 0;
 
 window.__apiLog = window.__apiLog || [];
 
-async function fetchJSON(url, ms = 12000){
+async function fetchJSON(url, ms = 10000){
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), ms);
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
   try{
     const r = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
     if (r.status === 429) throw new Error("Rate limited by the source (HTTP 429). Wait a moment and retry.");
@@ -932,6 +934,11 @@ async function fetchJSON(url, ms = 12000){
     window.__apiLog.push({ host: new URL(url).host, status: r.status, ok: true, at: new Date().toISOString() });
     return await r.json();
   } catch (e) {
+    if (timedOut) {
+      const msg = `Timed out after ${ms} ms (network or slow provider); this is not a zero-record result.`;
+      window.__apiLog.push({ host: new URL(url).host, status: "ERR", ok: false, at: new Date().toISOString(), msg });
+      throw new Error(msg);
+    }
     window.__apiLog.push({ host: new URL(url).host, status: "ERR", ok: false, at: new Date().toISOString(), msg: String(e.message || e) });
     throw e;
   } finally {
@@ -1111,10 +1118,16 @@ function renderSource(name, items, errors){
   state2._srcLast[name] = items;
 
   if (!items.length){
-    box.innerHTML = '<div class="note">No records returned' +
-      (errors ? ": " + esc(errors) : " for this term. This is not evidence that the term is absent from the database.") + '</div>';
-    status.className = "note";
-    status.textContent = `${name}: 0 records.`;
+    if (errors){
+      box.innerHTML = '<div class="note error"><b>API error or network failure.</b> ' + esc(errors) +
+        '<br><button type="button" class="secondary" data-retry="' + name + '">Retry this source</button></div>';
+      status.className = "note error";
+      status.textContent = `${name}: API error — ${String(errors).slice(0, 220)}`;
+    } else {
+      box.innerHTML = '<div class="note"><b>0 records</b> (successful response with zero hits). This is not evidence that the term is absent from the database.</div>';
+      status.className = "note";
+      status.textContent = `${name}: 0 records (successful response; not absence).`;
+    }
     if (pager) pager.style.display = "none";
     return;
   }
@@ -1124,7 +1137,7 @@ function renderSource(name, items, errors){
   box.innerHTML = slice.map(extCard).join("") +
     (errors ? `<div class="note" style="margin-top:10px">Partial result: ${esc(errors)}</div>` : "");
   status.className = "note";
-  status.textContent = `${name}: ${items.length} record(s) returned.`;
+  status.textContent = `${name}: ${items.length} record(s) returned (HTTP 200 / successful response).`;
   if (pager){
     pager.style.display = "flex";
     pager.innerHTML =
@@ -1139,9 +1152,46 @@ function renderSource(name, items, errors){
   }
 }
 
+const SRC_JOBS = { gene: geneSearch, protein: proteinSearch, pubmed: pubmedSearch, uniprot: uniprotSearch, epmc: epmcSearch };
+
+function friendlyError(e){
+  const m = String((e && e.message) || e || "Unknown error");
+  if (/Failed to fetch/i.test(m)) return "Network or DNS failure (Failed to fetch). The provider could not be reached; this is not a zero-record result.";
+  if (/429|rate limit|Rate limited/i.test(m)) return "HTTP 429 rate limit. Wait a moment and retry; NCBI allows roughly 3 requests per second without a key.";
+  if (/HTTP 5/i.test(m)) return `Server error: ${m}`;
+  if (/HTTP 4/i.test(m)) return `Client error: ${m}`;
+  return m;
+}
+
+async function runSource(k, term, seq){
+  const ui = SRC_UI[k];
+  const st = document.getElementById(ui.status);
+  if (st){ st.className = "note"; st.innerHTML = '<div class="loading"><span class="spinner"></span> Querying ' + k + '…</div>'; }
+  try{
+    const res = await SRC_JOBS[k](term);
+    if (seq !== undefined && seq !== liveSeq) return;
+    const rows = Array.isArray(res) ? res : (res.rows || []);
+    const err = Array.isArray(res) ? null : (res.error || null);
+    renderSource(k, rows, err);
+  }catch(e){
+    if (seq !== undefined && seq !== liveSeq) return;
+    renderSource(k, [], friendlyError(e));
+  }
+}
+
 async function runLive(term){
   const q = term.trim();
-  if (!q) return;
+  if (!q){
+    Object.keys(SRC_UI).forEach(k => {
+      const st = document.getElementById(SRC_UI[k].status);
+      if (st){ st.className = "note"; st.textContent = "Invalid query: enter a gene, protein accession or organism."; }
+      const box = document.getElementById(SRC_UI[k].box);
+      if (box) box.innerHTML = '<div class="note">No query run. Enter a gene, protein ID, accession or organism.</div>';
+      const pg = document.getElementById(SRC_UI[k].pager);
+      if (pg) pg.style.display = "none";
+    });
+    return;
+  }
   const seq = ++liveSeq;
   Object.keys(SRC_UI).forEach(k => {
     const st = document.getElementById(SRC_UI[k].status);
@@ -1149,48 +1199,17 @@ async function runLive(term){
   });
 
   // Sequential NCBI calls avoid parallel esearch throttling; UniProt runs last.
-  const jobs = [
-    ["gene", geneSearch],
-    ["protein", proteinSearch],
-    ["pubmed", pubmedSearch],
-    ["uniprot", uniprotSearch]
-  ];
-  for (const [k, fn] of jobs){
+  // One provider failing never stops the others; each source has its own retry.
+  const jobs = ["gene", "protein", "pubmed", "uniprot"];
+  for (const k of jobs){
     if (seq !== liveSeq) return;
-    try{
-      let res = await fn(q);
-      let attempts = 1;
-      for (let i = 0; i < 2; i++){
-        const rows0 = Array.isArray(res) ? res : (res.rows || []);
-        if (res.error || rows0.length) break;
-        await new Promise(r => setTimeout(r, 2000));
-        res = await fn(q);
-        attempts++;
-      }
-      if (seq !== liveSeq) return;
-      const rows = Array.isArray(res) ? res : (res.rows || []);
-      let err = Array.isArray(res) ? null : (res.error || null);
-      if (!rows.length && !err && attempts >= 3){
-        err = `No records returned after ${attempts} attempts (possible rate limit or empty result set). Retry or wait a moment; this is not proof the term is absent.`;
-      }
-      renderSource(k, rows, err);
-    }catch(e){
-      if (seq === liveSeq) renderSource(k, [], e && e.message ? e.message : String(e));
-    }
+    await runSource(k, q, seq);
     await new Promise(r => setTimeout(r, 700));
   }
 
   if (seq !== liveSeq) return;
-  if (EPMC_PROXY){
-    try{
-      const r = await epmcSearch(q);
-      if (seq === liveSeq) renderSource("epmc", r.rows, r.error);
-    }catch(e){
-      if (seq === liveSeq) renderSource("epmc", [], e && e.message ? e.message : String(e));
-    }
-  } else if (seq === liveSeq){
-    renderSource("epmc", [], "Europe PMC proxy not configured (EPMC_PROXY is empty).");
-  }
+  if (seq !== liveSeq) return;
+  await runSource("epmc", q, seq);
 }
 
 /* ---------------- genome evidence and comparison ---------------- */
@@ -1635,7 +1654,8 @@ function scheduleExternal(){
   clearTimeout(_extTimer);
   _extTimer = setTimeout(() => {
     const q = state.q.trim();
-    if (!q || !$("#extToggle").checked) return;
+    if (!q){ runLive(""); return; }
+    if (!$("#extToggle").checked) return;
     if (q.toLowerCase() === _extLast) return;
     _extLast = q.toLowerCase();
     runLive(q);
@@ -1700,6 +1720,13 @@ async function init(){
 }
 let HIT = null;
 fetch("dashboard/hit_metrics.json").then(r => r.ok ? r.json() : null).then(m => { HIT = m; renderResults(); }).catch(() => { HIT = null; });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-retry]");
+  if (!b) return;
+  liveSeq++;
+  runSource(b.dataset.retry, state.q, liveSeq);
+});
+
 init();
 </script>
 
