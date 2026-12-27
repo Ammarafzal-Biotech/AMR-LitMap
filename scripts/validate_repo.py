@@ -750,6 +750,41 @@ def check_phaseb() -> None:
     else:
         _add("WARN", "PB-019", "presentation HTML missing")
 
+
+# -----------------------------------------------------------------------------
+# Public dashboard: index.html + dashboard/data.json (static, Pages-ready)
+# -----------------------------------------------------------------------------
+def check_dashboard() -> None:
+    idx = ROOT / "index.html"
+    dat = ROOT / "dashboard/data.json"
+    if not idx.exists():
+        _add("WARN", "DB-001", "index.html dashboard missing")
+        return
+    html = idx.read_text(encoding="utf-8", errors="replace")
+    for needle, code in [("Search and filters", "DB-002"), ("Methodology", "DB-003"),
+                        ("Candidates CSV", "DB-004"), ("dashboard/data.json", "DB-005")]:
+        if needle not in html:
+            _add("WARN", code, f"index.html missing expected element: {needle!r}")
+    if "https://" in html or "http://" in html:
+        _add("WARN", "DB-006", "index.html contains an external reference (should be self-contained)")
+    if not dat.exists():
+        _add("WARN", "DB-007", "dashboard/data.json missing")
+        return
+    try:
+        d = json.loads(dat.read_text(encoding="utf-8"))
+        n_c = len(d.get("candidates", []))
+        n_l = len(d.get("literature", []))
+        conf = d.get("counts", {}).get("confirmed", -1)
+        if (n_c, n_l, conf) != (13, 113, 0):
+            _add("ERROR", "DB-008",
+                 f"dashboard data mismatch: {n_c} candidates, {n_l} literature, {conf} confirmed (expected 13, 113, 0)")
+        else:
+            _add("INFO", "DB-009", "dashboard data",
+                 "13 candidates, 113 literature, 0 confirmed")
+        if any(c.get("ConfirmationStatus") == "CONFIRMED" for c in d.get("candidates", [])):
+            _add("ERROR", "DB-010", "a candidate is marked CONFIRMED without a reference search")
+    except Exception as exc:  # noqa: BLE001
+        _add("ERROR", "DB-011", f"dashboard/data.json unreadable: {exc}")
 def main() -> int:
     ap = argparse.ArgumentParser(description="AMR-LitMap repository integrity gate")
     ap.add_argument("--strict", action="store_true",
@@ -759,7 +794,7 @@ def main() -> int:
 
     for fn in [check_hygiene, check_literature, check_candidates, check_validation,
                check_network, check_empty_outputs, check_reproducibility, check_docs,
-               check_phasea, check_phaseb]:
+               check_phasea, check_phaseb, check_dashboard]:
         try:
             fn()
         except Exception as exc:  # noqa: BLE001

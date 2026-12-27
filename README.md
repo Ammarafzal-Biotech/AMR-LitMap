@@ -315,6 +315,16 @@ Completed with existing verified local data only: no downloads, no push.
 
 Gate: non-strict PASS; strict FAIL while OPEN_BLOCKED items remain (by design).
 
+## Searchable research dashboard (static, GitHub Pages ready)
+
+`index.html` is a self-contained searchable dashboard: gene/protein/locus search,
+organism and literature search, grade/confirmation/organism/mechanism/antibiotic
+filters, CSV export of filtered results, and a methodology section. It reads only
+`dashboard/data.json` (derived from existing verified data) and has no external
+assets or build step. Verified locally with a headless browser: 13/13 candidate rows,
+113/113 literature rows, search and filters behave, all three CSV exports trigger,
+mobile width has no horizontal overflow. Nothing is confirmed as an AMR gene.
+
 ## Deployment status (2026-12-27): NOT DEPLOYED
 
 Repository creation, push, and Pages deployment require GitHub authentication,
