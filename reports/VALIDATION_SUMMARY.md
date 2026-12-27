@@ -46,3 +46,18 @@ Each source returned 5 cards on page 1 of 2. All API calls in the log returned H
 ## Deployment
 
 Not pushed or verified. Push is blocked without gh/credentials. After deployment, re-run the mecA test and check section order and absence of UNRES text.
+
+
+## 2026-12-27 — self-hit verification, EPMC proxy and UI fixes
+
+- scripts/derive_hit_metrics.py parses data/exports/phase24/AMR_BLASTP_All_Hits_Audit.csv and writes dashboard/hit_metrics.json (13 queries, 37 hit rows). No displayed BLAST value is hardcoded.
+- AKJ18246.1: FASTA length 416; self row 100% identity, 416/416, 100% coverage, E=0.0, bitscore 837; best non-self AKJ17109.1 60.591% identity, 406 alignment, 98% query coverage, 98.07% subject coverage, E=0.0, bitscore 516.
+- AKJ17109.1: FASTA length 414; self row 100% identity, 414/414, 100% coverage, E=0.0, bitscore 801; best non-self AKJ18246.1 60.591% identity, 406 alignment, 98% query coverage, 97.6% subject coverage, E=2.26e-173, bitscore 487.
+- Genome panel now has separate non-self and self-QC columns with identity, alignment length, query coverage, subject coverage, E-value and bitscore; self-hit is labelled QC and excluded from independent evidence.
+- Network card replaced by a "Network evidence status" panel: validated 0, abstract-supported 1, context-only 1, explicitly non-additive, no statistic or diagram.
+- Badge replaced with "13 candidates + 113 literature records · 133 dataset files indexed".
+- Footer no longer links the internal unresolved register or the legacy Phase B dashboard.
+- Europe PMC is wired to proxy_epmc.py (25 records, 5 cards for mecA) when ?epmc=<proxy base> is supplied; the static build shows "not configured" rather than a false zero.
+- Latest browser run: NCBI E-utilities returned ERR (DNS failure from this environment) while UniProt 8 and Europe PMC 25 succeeded. An earlier run returned 8/8/8 for NCBI Gene/Protein/PubMed. This is an API availability error, not a fabricated result.
+- Empty query zzzqqqnomatch: 0 candidates/0 literature, external 0 with explicit no-result handling.
+- Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).

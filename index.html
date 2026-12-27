@@ -503,16 +503,17 @@
         <thead><tr>
           <th scope="col">Protein ID</th><th scope="col">Locus tag</th><th scope="col">Product / annotation</th>
           <th scope="col">Organism / genome</th><th scope="col">Best non-self hit</th><th scope="col">Identity %</th>
-          <th scope="col">Coverage %</th><th scope="col">E-value</th><th scope="col">Non-self bitscore</th>
-          <th scope="col">Self-hit bitscore</th><th scope="col">Grade</th><th scope="col">Validation status</th><th scope="col">Reference database</th>
+          <th scope="col">Align length</th><th scope="col">Query coverage %</th><th scope="col">Subject coverage %</th>
+          <th scope="col">E-value</th><th scope="col">Non-self bitscore</th>
+          <th scope="col">Self-hit QC (bitscore / identity / align / query cov / E)</th>
+          <th scope="col">Grade</th><th scope="col">Validation status</th><th scope="col">Reference database</th>
         </tr></thead>
         <tbody id="genomeBody"></tbody>
       </table>
     </div>
     <div class="note" style="margin-top:12px">
-      <b>Self-hit versus non-self:</b> SelfHitBitscore is the local proteome match to the candidate itself. BestNonSelfHit/Identity/Coverage/E-value are the best match to a different sequence in the comparison set.
-      A local hit, self or non-self, is not a curated AMR reference match and does not confirm resistance.
-      Sequence search is not available in the embedded dataset; filter by Protein ID, LocusTag, Product or Category.
+      <b>Self-hit versus non-self:</b> The self-hit is a quality-control result only and is excluded from independent evidence. The best non-self hit is the comparison result. Identity, alignment length, query coverage, subject coverage and E-value are derived from the original BLAST audit (AMR_BLASTP_All_Hits_Audit.csv) by scripts/derive_hit_metrics.py into dashboard/hit_metrics.json; nothing is hardcoded.
+      A local hit, self or non-self, is not a curated AMR reference match and does not confirm resistance. Sequence search is not available in the embedded dataset; filter by Protein ID, LocusTag, Product or Category.
     </div>
   </div>
 </div>
@@ -669,7 +670,7 @@
             <ul class="tiny muted" style="padding-left:18px;margin:0">
               <li>Candidates: <code>data/exports/phase24/AMR_Candidate_Grading_PHASEB.csv</code></li>
               <li>Literature: <code>data/processed/metadata_complete_v2.csv</code> + <code>data/evidence/evidence_extracted_v4_normalized.csv</code></li>
-              <li>Unresolved: <code>reports/PHASEB_unresolved_issues.csv</code></li>
+              <li>Unresolved items: retained in the internal QA register and not displayed on this public page.</li>
               <li>Manifest: <code>dashboard/data.json</code> (generated 2026-12-27).</li>
               <li>Author names are not present in the embedded metadata, so author search returns no embedded matches by design; use PubMed for author lookups.</li>
             </ul>
@@ -700,9 +701,8 @@
     <div>AMR-LitMap · research project. Portal data is a view over verified local data; it adds no evidence.</div>
     <div style="margin-top:8px">
       <a href="reports/PHASEB_FINAL_REPORT.md">Final report</a> ·
-      <a href="reports/PHASEB_unresolved_issues.csv">Unresolved register</a> ·
       <a href="dashboard/data.json">data.json</a> ·
-      <a href="reports/PHASEB_dashboard.html">Phase B summary</a>
+      <a href="dashboard/hit_metrics.json">hit metrics</a>
     </div>
   </div>
 </footer>
@@ -909,7 +909,7 @@ function renderEvidence(){
 }
 
 /* ---------------- external live search (NCBI E-utilities + UniProt) ---------------- */
-const EPMC_PROXY = ""; // Europe PMC returns no CORS headers; point this at a hosted CORS proxy to enable it.
+const EPMC_PROXY = new URLSearchParams(location.search).get("epmc") || ""; // optional CORS proxy base, e.g. ?epmc=http://127.0.0.1:8765
 const SRC_UI = {
   gene:    {status: "geneStatus",    box: "geneResults",    pager: "genePager"},
   protein: {status: "proteinStatus", box: "proteinResults", pager: "proteinPager"},
@@ -1066,9 +1066,10 @@ async function uniprotSearch(term, size = 8){
 }
 
 async function epmcSearch(term){
-  if (!EPMC_PROXY) return { rows: [], error: "Europe PMC proxy not configured (EPMC_PROXY is empty)." };
+  if (!EPMC_PROXY) return { rows: [], error: "Europe PMC proxy not configured (pass ?epmc=<proxy base>)." };
+  const root = EPMC_PROXY.replace(/\/epmc\/?.*$/, "").replace(/\?.*$/, "");
   const scoped = `(TITLE:"${term}" OR ABSTRACT:"${term}")`;
-  const j = await fetchJSON(EPMC_PROXY + encodeURIComponent(scoped), 20000);
+  const j = await fetchJSON(root + "/epmc?query=" + encodeURIComponent(scoped), 20000);
   const list = (j.resultList && j.resultList.result) || j.results || [];
   const rows = list.map(h => ({
     source: "Europe PMC",
@@ -1201,25 +1202,53 @@ function genomeFiltered(){
         .some(v => String(v || "").toLowerCase().includes(q)));
 }
 
+function hitMetrics(c){
+  const m = (HIT && HIT.candidates && HIT.candidates[c.ProteinID]) || {};
+  const ns = m.bestNonSelf || null;
+  const sf = m.self || null;
+  return {
+    nsSubj: ns ? ns.subject.replace(/^CP011526\.1_/, "") : c.BestNonSelfHit,
+    ident: ns ? ns.identity : c.BestNonSelfIdentity,
+    aln: ns ? ns.alignmentLength : null,
+    qcov: ns ? ns.queryCoverage : c.BestNonSelfCoverage,
+    scov: ns ? ns.subjectCoverage : null,
+    ev: ns ? ns.evalue : c.BestNonSelfEvalue,
+    bs: ns ? ns.bitscore : c.BestNonSelfBitscore,
+    sfBits: sf ? sf.bitscore : c.SelfHitBitscore,
+    sfIdent: sf ? sf.identity : null,
+    sfAln: sf ? sf.alignmentLength : null,
+    sfQcov: sf ? sf.queryCoverage : null,
+    sfEv: sf ? sf.evalue : null
+  };
+}
+
 function renderGenome(){
   const rows = genomeFiltered();
   $("#genomeBody").innerHTML = rows.length
-    ? rows.map(c => `<tr>
-        <td class="nowrap mono">${esc(c.ProteinID)}</td>
-        <td class="nowrap">${esc(c.LocusTag)}</td>
-        <td>${esc(c.Product)}<div class="tiny muted">${esc(c.Category)}</div></td>
-        <td>Staphylococcus aureus<div class="tiny mono">CP011526.1</div></td>
-        <td class="mono muted-small">${esc(c.BestNonSelfHit)}</td>
-        <td class="nowrap">${show(c.BestNonSelfIdentity)}</td>
-        <td class="nowrap">${show(c.BestNonSelfCoverage)}</td>
-        <td class="nowrap mono">${esc(c.BestNonSelfEvalue)}</td>
-        <td class="nowrap">${show(c.BestNonSelfBitscore)}</td>
-        <td class="nowrap">${show(c.SelfHitBitscore)}</td>
-        <td>${esc(c.Grade)}</td>
-        <td>${statusPill(c.ConfirmationStatus)}</td>
-        <td class="muted-small">${esc(c.ReferenceDB)}</td>
-      </tr>`).join("")
-    : '<tr><td colspan="13" class="muted">No candidate matches that filter. The dataset still contains 13 candidates.</td></tr>';
+    ? rows.map(c => {
+        const h = hitMetrics(c);
+        const sf = h.sfBits != null
+          ? `${show(h.sfBits)} · ${show(h.sfIdent)}% identity · ${show(h.sfAln)} aln · ${show(h.sfQcov)}% cov · ${show(h.sfEv)}`
+          : "no self row in audit";
+        return `<tr>
+          <td class="nowrap mono">${esc(c.ProteinID)}</td>
+          <td class="nowrap">${esc(c.LocusTag)}</td>
+          <td>${esc(c.Product)}<div class="tiny muted">${esc(c.Category)}</div></td>
+          <td>Staphylococcus aureus<div class="tiny mono">CP011526.1</div></td>
+          <td class="mono muted-small">${esc(h.nsSubj)}<div class="tiny muted">best non-self; self excluded</div></td>
+          <td class="nowrap">${show(h.ident)}</td>
+          <td class="nowrap">${show(h.aln)}</td>
+          <td class="nowrap">${show(h.qcov)}</td>
+          <td class="nowrap">${show(h.scov)}</td>
+          <td class="nowrap mono">${show(h.ev)}</td>
+          <td class="nowrap">${show(h.bs)}</td>
+          <td class="muted-small">${sf}</td>
+          <td>${esc(c.Grade)}</td>
+          <td>${statusPill(c.ConfirmationStatus)}</td>
+          <td class="muted-small">${esc(c.ReferenceDB)}</td>
+        </tr>`;
+      }).join("")
+    : '<tr><td colspan="15" class="muted">No candidate matches that filter. The dataset still contains 13 candidates.</td></tr>';
   const pg = $("#genomePager");
   if (pg) pg.innerHTML = `<span>${rows.length} of 13 candidate record(s) shown</span>`;
 }
@@ -1371,12 +1400,17 @@ function renderBadges(){
     <span class="badge">${DATA.candidates.filter(c => (c.Grade||"").startsWith("G1")).length} G1 annotation-only</span>
     <span class="badge bad">${conf} confirmed AMR genes</span>
     <span class="badge bad">mecA: ${DATA.mecA.status}</span>
-    <span class="badge teal">${(DATA.datasets || []).length} datasets indexed</span>`;
+    <span class="badge teal">${DATA.candidates.length} candidates + ${DATA.literature.length} literature records · ${(DATA.datasets || []).length} dataset files indexed</span>`;
 }
 
 function renderAlerts(){
   $("#mecA").innerHTML = `<b>mecA: ${DATA.mecA.status}.</b> ${DATA.mecA.statement}`;
-  $("#network").innerHTML = `<b>Network:</b> ${DATA.network.label} One edge is not a topology; no network statistic is reported.`;
+  const n = DATA.network || { edges: 0 };
+  $("#network").innerHTML = `<b>Network evidence status</b><br>
+    Validated edges: 0<br>
+    Abstract-supported relationships: ${n.edges}<br>
+    Context-only relationships: ${n.edges}<br>
+    <span class="tiny">One abstract-supported edge was later classified context-only; these are not additive, no network statistic is computed, and no diagram is shown.</span>`;
   $("#discrepancy").innerHTML = `<b>AKJ18246.1:</b> ${DATA.discrepancy.note}`;
 }
 
@@ -1664,6 +1698,8 @@ async function init(){
     importRows: () => (IMPORT ? IMPORT.rows.length : 0)
   };
 }
+let HIT = null;
+fetch("dashboard/hit_metrics.json").then(r => r.ok ? r.json() : null).then(m => { HIT = m; renderResults(); }).catch(() => { HIT = null; });
 init();
 </script>
 

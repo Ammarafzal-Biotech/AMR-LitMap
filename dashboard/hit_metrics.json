@@ -1,0 +1,313 @@
+{
+  "generatedFrom": "data/exports/phase24/AMR_BLASTP_All_Hits_Audit.csv",
+  "definition": "self = subject matches the query; bestNonSelf = highest-bit-score row whose subject is not the query",
+  "candidates": {
+    "AKJ16765.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ16765.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 185,
+        "queryLength": 185,
+        "subjectLength": 185,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "1.96e-121",
+        "bitscore": 337.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ17705.1",
+        "isSelf": false,
+        "identity": 37.306,
+        "alignmentLength": 193,
+        "queryLength": 185,
+        "subjectLength": 188,
+        "queryCoverage": 99.0,
+        "subjectCoverage": 102.66,
+        "evalue": "3.59e-24",
+        "bitscore": 90.5
+      },
+      "queryHitRows": 2
+    },
+    "AKJ16851.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ16851.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 239,
+        "queryLength": 239,
+        "subjectLength": 239,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "0.0",
+        "bitscore": 492.0
+      },
+      "bestNonSelf": null,
+      "queryHitRows": 1
+    },
+    "AKJ16910.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ16910.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 397,
+        "queryLength": 397,
+        "subjectLength": 397,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "0.0",
+        "bitscore": 774.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ18284.1",
+        "isSelf": false,
+        "identity": 32.512,
+        "alignmentLength": 203,
+        "queryLength": 397,
+        "subjectLength": 498,
+        "queryCoverage": 47.0,
+        "subjectCoverage": 40.76,
+        "evalue": "2.31e-22",
+        "bitscore": 94.7
+      },
+      "queryHitRows": 2
+    },
+    "AKJ17040.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ17040.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 683,
+        "queryLength": 744,
+        "subjectLength": 744,
+        "queryCoverage": 92.0,
+        "subjectCoverage": 91.8,
+        "evalue": "0.0",
+        "bitscore": 1405.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ17436.1",
+        "isSelf": false,
+        "identity": 25.942,
+        "alignmentLength": 451,
+        "queryLength": 744,
+        "subjectLength": 691,
+        "queryCoverage": 53.0,
+        "subjectCoverage": 65.27,
+        "evalue": "3.76e-11",
+        "bitscore": 62.4
+      },
+      "queryHitRows": 2
+    },
+    "AKJ17109.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ17109.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 414,
+        "queryLength": 414,
+        "subjectLength": 414,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "0.0",
+        "bitscore": 801.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ18246.1",
+        "isSelf": false,
+        "identity": 60.591,
+        "alignmentLength": 406,
+        "queryLength": 414,
+        "subjectLength": 416,
+        "queryCoverage": 98.0,
+        "subjectCoverage": 97.6,
+        "evalue": "2.26e-173",
+        "bitscore": 487.0
+      },
+      "queryHitRows": 5
+    },
+    "AKJ17436.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ17436.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 681,
+        "queryLength": 691,
+        "subjectLength": 691,
+        "queryCoverage": 99.0,
+        "subjectCoverage": 98.55,
+        "evalue": "0.0",
+        "bitscore": 1350.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ17040.1",
+        "isSelf": false,
+        "identity": 25.499,
+        "alignmentLength": 451,
+        "queryLength": 691,
+        "subjectLength": 744,
+        "queryCoverage": 63.0,
+        "subjectCoverage": 60.62,
+        "evalue": "2.87e-11",
+        "bitscore": 62.8
+      },
+      "queryHitRows": 2
+    },
+    "AKJ17705.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ17705.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 188,
+        "queryLength": 188,
+        "subjectLength": 188,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "6.12e-91",
+        "bitscore": 260.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ16765.1",
+        "isSelf": false,
+        "identity": 34.343,
+        "alignmentLength": 99,
+        "queryLength": 188,
+        "subjectLength": 185,
+        "queryCoverage": 52.0,
+        "subjectCoverage": 53.51,
+        "evalue": "4.10e-09",
+        "bitscore": 50.1
+      },
+      "queryHitRows": 2
+    },
+    "AKJ17985.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ17985.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 2304,
+        "queryLength": 2478,
+        "subjectLength": 2478,
+        "queryCoverage": 94.0,
+        "subjectCoverage": 92.98,
+        "evalue": "0.0",
+        "bitscore": 3873.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ17640.1",
+        "isSelf": false,
+        "identity": 34.149,
+        "alignmentLength": 1716,
+        "queryLength": 2478,
+        "subjectLength": 2186,
+        "queryCoverage": 77.0,
+        "subjectCoverage": 78.5,
+        "evalue": "1.13e-177",
+        "bitscore": 599.0
+      },
+      "queryHitRows": 11
+    },
+    "AKJ17994.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ17994.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 157,
+        "queryLength": 157,
+        "subjectLength": 157,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "8.04e-89",
+        "bitscore": 252.0
+      },
+      "bestNonSelf": null,
+      "queryHitRows": 1
+    },
+    "AKJ18188.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ18188.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 215,
+        "queryLength": 215,
+        "subjectLength": 215,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "3.20e-143",
+        "bitscore": 395.0
+      },
+      "bestNonSelf": null,
+      "queryHitRows": 1
+    },
+    "AKJ18246.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ18246.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 416,
+        "queryLength": 416,
+        "subjectLength": 416,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "0.0",
+        "bitscore": 837.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ17109.1",
+        "isSelf": false,
+        "identity": 60.591,
+        "alignmentLength": 406,
+        "queryLength": 416,
+        "subjectLength": 414,
+        "queryCoverage": 98.0,
+        "subjectCoverage": 98.07,
+        "evalue": "0.0",
+        "bitscore": 516.0
+      },
+      "queryHitRows": 5
+    },
+    "AKJ18284.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ18284.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 498,
+        "queryLength": 498,
+        "subjectLength": 498,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "0.0",
+        "bitscore": 868.0
+      },
+      "bestNonSelf": {
+        "subject": "CP011526.1_AKJ16910.1",
+        "isSelf": false,
+        "identity": 30.603,
+        "alignmentLength": 232,
+        "queryLength": 498,
+        "subjectLength": 397,
+        "queryCoverage": 45.0,
+        "subjectCoverage": 58.44,
+        "evalue": "1.10e-22",
+        "bitscore": 96.3
+      },
+      "queryHitRows": 2
+    },
+    "AKJ18469.1": {
+      "self": {
+        "subject": "CP011526.1_AKJ18469.1",
+        "isSelf": true,
+        "identity": 100.0,
+        "alignmentLength": 228,
+        "queryLength": 228,
+        "subjectLength": 228,
+        "queryCoverage": 100.0,
+        "subjectCoverage": 100.0,
+        "evalue": "6.34e-174",
+        "bitscore": 473.0
+      },
+      "bestNonSelf": null,
+      "queryHitRows": 1
+    }
+  }
+}
