@@ -27,3 +27,13 @@ Europe PMC's public REST service does not return Access-Control-Allow-Origin, so
 - A zero-result state means no records were returned by that query, not that the term is absent from the world.
 - Local self-hits and paralog hits are not curated reference matches.
 - The embedded dataset has no sequence strings, so genome filtering is by ID/locus/annotation.
+
+
+## Public deployment note (2026-12-27)
+
+GitHub Pages is static and cannot run proxy_epmc.py. No public HTTPS proxy endpoint is configured for this project, so the live site reports Europe PMC as unavailable rather than pretending the integration is live. The local proxy is for development only:
+
+    python proxy_epmc.py --port 8765
+    # then append ?epmc=http://127.0.0.1:8765 while developing locally
+
+Do not use localhost as a public API endpoint. A production deployment would need a hosted HTTPS CORS proxy that only forwards Europe PMC search queries, with no secrets in the frontend.

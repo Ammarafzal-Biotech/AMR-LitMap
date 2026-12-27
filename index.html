@@ -228,6 +228,7 @@
   .class-experimental{color:#bae6fd;border-color:#075985;background:#0b2230}
   .class-unresolved{color:#fecaca;border-color:#7f1d1d;background:#2b1214}
 .note.error{color:#b00020;background:#fff1f2;border:1px solid #ffc9cf}
+.note.warn{color:#92400e;background:#fffbeb;border:1px solid #fde68a}
 </style>
 </head>
 <body>
@@ -436,7 +437,7 @@
 
   <div class="subhead">Europe PMC (via proxy)</div>
   <div class="card">
-    <div id="epmcStatus" class="note">Europe PMC is not configured. Direct browser calls are blocked by CORS; set EPMC_PROXY to a hosted CORS proxy to enable it.</div>
+    <div id="epmcStatus" class="note">Europe PMC unavailable: no public HTTPS proxy is configured. Direct browser calls are blocked by CORS. For local development only: run <code>python proxy_epmc.py --port 8765</code> and add <code>?epmc=http://127.0.0.1:8765</code>; do not use localhost as a public endpoint.</div>
     <div id="epmcResults"></div>
     <div class="pager" id="epmcPager" style="display:none"></div>
   </div>
@@ -830,8 +831,9 @@ function renderResults(){
 
   $("#counts").textContent =
     `Showing ${cands.length} candidate and ${lits.length} literature record(s) — ${total} total of ${DATA.candidates.length} + ${DATA.literature.length}.`;
-  $("#modeNote").textContent = `Category: ${CATEGORY_LABEL[state.cat] || "All records"}` +
-    (state.q.trim() ? ` · query: “${state.q.trim()}”` : "");
+  $("#modeNote").textContent = `Embedded dataset search (13 candidates + 113 literature records)` +
+    (state.q.trim() ? ` · query: “${state.q.trim()}”` : "") +
+    ` · Category: ${CATEGORY_LABEL[state.cat] || "All records"} · External NCBI/PubMed/UniProt/Europe PMC searches run separately.`;
 
   const nr = $("#noResults");
   if (total === 0){
@@ -1073,7 +1075,7 @@ async function uniprotSearch(term, size = 8){
 }
 
 async function epmcSearch(term){
-  if (!EPMC_PROXY) return { rows: [], error: "Europe PMC proxy not configured (pass ?epmc=<proxy base>)." };
+  if (!EPMC_PROXY) return { rows: [], error: "no public HTTPS proxy is configured. Run locally with python proxy_epmc.py --port 8765 for development; localhost is not a production endpoint." };
   const root = EPMC_PROXY.replace(/\/epmc\/?.*$/, "").replace(/\?.*$/, "");
   const scoped = `(TITLE:"${term}" OR ABSTRACT:"${term}")`;
   const j = await fetchJSON(root + "/epmc?query=" + encodeURIComponent(scoped), 20000);
@@ -1118,11 +1120,15 @@ function renderSource(name, items, errors){
   state2._srcLast[name] = items;
 
   if (!items.length){
-    if (errors){
+    if (errors && /no public HTTPS proxy is configured/i.test(errors)){
+      box.innerHTML = '<div class="note warn"><b>Europe PMC unavailable.</b> ' + esc(errors) + '</div>';
+      status.className = "note warn";
+      status.textContent = "Europe PMC: unavailable (no public HTTPS proxy).";
+    } else if (errors){
       box.innerHTML = '<div class="note error"><b>API error or network failure.</b> ' + esc(errors) +
         '<br><button type="button" class="secondary" data-retry="' + name + '">Retry this source</button></div>';
       status.className = "note error";
-      status.textContent = `${name}: API error — ${String(errors).slice(0, 220)}`;
+      status.textContent = `${name}: API error — details in the panel below.`;
     } else {
       box.innerHTML = '<div class="note"><b>0 records</b> (successful response with zero hits). This is not evidence that the term is absent from the database.</div>';
       status.className = "note";

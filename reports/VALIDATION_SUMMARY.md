@@ -77,3 +77,13 @@ Test results:
 - Empty query: "Invalid query: enter a gene, protein accession or organism." and local 13/113.
 - Mobile 390 px: no page overflow (scrollWidth 413 = innerWidth 413); CSV export fires; counts return to 1/2 for mecA.
 - Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).
+
+
+## 2026-12-27 — production fixes (EPMC unavailable, search wording, error panels)
+
+- With no public proxy configured, Europe PMC shows one "Europe PMC unavailable" panel (no duplicate text, no retry) and status "Europe PMC: unavailable (no public HTTPS proxy)"; local development instructions are shown, and localhost is never presented as a public endpoint.
+- modeNote now states: "Embedded dataset search (13 candidates + 113 literature records) ... External NCBI/PubMed/UniProt/Europe PMC searches run separately."
+- TP53: embedded 0 candidates / 0 literature; UniProt 8 records; Europe PMC 25 records; NCBI Gene/Protein/PubMed returned API errors (network/rate-limit at that moment), not zero records. The embedded zero result is not presented as absence from the literature.
+- Zero-result query zzqxzz: UniProt 0 and Europe PMC 0 with "successful response; not absence"; NCBI returned network errors with retry buttons. Error and zero states are distinct.
+- Failed API test (closed proxy port): EPMC API-error panel with retry; clicking retry issued a new request (api log entry) and kept the error; UniProt remained at 8 records. Retry buttons are per source (gene, protein, pubmed, epmc).
+- Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).
