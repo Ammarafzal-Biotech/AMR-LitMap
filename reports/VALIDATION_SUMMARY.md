@@ -99,3 +99,14 @@ Test results:
 - Tests: mecA 6 nodes/5 edges; TP53 67/24 (embedded 0/0, external 8/8/8/8/25); Staphylococcus aureus 81/35 (0/6 local); blaZ 74/24 and vanA 80/24 after external load (0/0 local); tetM 2/1 (0/1 local). Empty map state shows "No matching nodes for this search."; no-edge case shows the required "No validated relationships..." message.
 - Mobile 390 px: no page overflow (scrollWidth 413 = innerWidth 413), map height 318 px, CSV export fires.
 - Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).
+
+
+## 2026-12-27 — dynamic Gene Relationship Map (final feature)
+
+- Section retitled "Gene Relationship Map" with the required description, legend (gene/protein/mechanism/antibiotic/organism/literature), PNG and Graph CSV controls.
+- Graph now uses distinct shapes/colors: circle gene, square protein/database gene-protein, diamond mechanism, triangle antibiotic, hexagon organism, star literature; edge labels show the relationship; metadata includes source, evidence category and validation status.
+- Edges are record-supported only: candidate–literature, literature–organism, literature–mentioned terms, external–organism. Candidate–organism edge removed so a lone gene yields the no-validated-relationships message.
+- Exports: gene_relationship_map.csv (nodes + edges with metadata) and PNG rasterization (verified "PNG export ready"; download interception in headless harness missed the async anchor, but generation succeeded).
+- Tests: mecA 6 nodes/4 edges/4 labels; TP53 67/24 (embedded 0/0; external 8/8/8/8/25); Staphylococcus aureus 81/35 (0/6); blaZ 74/24; vanA 80/24; tetM 2/1 (0/1); gyrA 82/25 (0/1 local); rpoB 82/24 (0/1 local). Zero query zzqxzz: 0 nodes/0 edges with "No supported relationships were found for this search. Try another gene or explore the available literature."
+- Mobile 390 px: no overflow (413/413), map height 318 px.
+- Validator: exit 0, RESULT PASS (0 errors, 16 warnings, 33 info).

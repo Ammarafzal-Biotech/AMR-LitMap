@@ -159,6 +159,15 @@
   .linkage-map .node.term circle{fill:#f472b6}
   .linkage-map .edge{stroke:#3b556b;stroke-width:1;fill:none}
   .map-controls{display:flex;gap:6px;flex-wrap:wrap}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .lg{display:inline-block;width:10px;height:10px;flex:none}
+  .lg.genome{background:#22d3ee;border-radius:50%}
+  .lg.protein{background:#fbbf24;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+  .lg.mech{background:#f472b6;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .lg.ab{background:#fbbf24;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .lg.org{background:#a78bfa;clip-path:polygon(50% 0%,61% 25%,61% 75%,50% 100%,39% 75%,39% 25%)}
+  .lg.lit{background:#4ade80;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
   @media (max-width:640px){.linkage-map{height:320px;min-height:240px}}
   .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
   .rescard{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -314,21 +323,29 @@
 
 <div class="section" id="linkageSection">
       <div class="section-head">
-        <h2>Linkage map</h2>
-        <div class="hint">Nodes from this search; edges only where a source record supports the relationship.</div>
+        <h2>Gene Relationship Map</h2>
+        <div class="hint">Explore how this gene connects to proteins, biological functions, resistance mechanisms, antibiotics and scientific evidence.</div>
         <div class="map-controls">
           <button type="button" class="secondary" id="mapZoomIn">Zoom +</button>
           <button type="button" class="secondary" id="mapZoomOut">Zoom −</button>
           <button type="button" class="secondary" id="mapFit">Fit</button>
           <button type="button" class="secondary" id="mapReset">Reset</button>
+          <button type="button" class="secondary" id="mapPng">PNG</button>
+          <button type="button" class="secondary" id="mapCsv">Graph CSV</button>
         </div>
       </div>
-      <div id="linkageMap" class="linkage-map" role="img" aria-label="Linkage map for the current search"></div>
+      <div id="linkageMap" class="linkage-map" role="img" aria-label="Gene relationship map for the current search"></div>
       <div id="linkageMessage" class="tiny muted" style="margin-top:8px"></div>
+      <div id="linkageLegend" class="legend">
+        <span><i class="lg gene"></i>Gene / candidate</span>
+        <span><i class="lg protein"></i>Protein / database record</span>
+        <span><i class="lg mech"></i>Mechanism</span>
+        <span><i class="lg ab"></i>Antibiotic</span>
+        <span><i class="lg org"></i>Organism</span>
+        <span><i class="lg lit"></i>Literature / publication</span>
+      </div>
       <div id="linkageDetail" class="tiny" style="margin-top:8px"></div>
-    </div>
-
-    <div class="grid2" style="margin-bottom:22px">
+    </div>    <div class="grid2" style="margin-bottom:22px">
       <div class="alert crit" id="mecA"></div>
       <div class="alert info" id="network"></div>
       <div class="alert info" id="discrepancy"></div>
@@ -864,16 +881,17 @@ function renderLinkage(){
 
   const { cands, lits } = results();
   const nodes = new Map();
-  const edges = new Set();
+  const edges = new Map();
   const ext = state2._srcLast || {};
 
   function addNode(id, label, type, extra){
     if (!id) return;
     if (!nodes.has(id)) nodes.set(id, Object.assign({ id, label: String(label || id).slice(0, 120), type }, extra || {}));
   }
-  function addEdge(a, b){
+  function addEdge(a, b, rel, source, category, validation){
     if (!a || !b || a === b) return;
-    edges.add(a + "\u0001" + b);
+    const key = [a, b].sort().join("\u0001");
+    if (!edges.has(key)) edges.set(key, { a, b, rel: rel || "association", source: source || "", category: category || "Record-supported", validation: validation || "Unvalidated" });
   }
 
   cands.forEach(c => addNode("g:" + c.ProteinID, c.ProteinID, "genome",
@@ -886,34 +904,32 @@ function renderLinkage(){
       const id = r.id || r.identifier || ("x" + Math.random().toString(36).slice(2));
       const nid = "x:" + k + ":" + id;
       addNode(nid, r.title || r.id || k, "external",
-        { source: r.source || k, id: r.id || r.identifier, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved });
-      if (r.org && r.org !== "—" && !isNA(r.org)) addEdge(nid, "o:" + lnorm(r.org));
+        { source: r.source || k, id: r.id || r.identifier, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
+      if (r.org && r.org !== "—" && !isNA(r.org)) addEdge(nid, "o:" + lnorm(r.org), "organism association", r.source || k, "Curated database evidence", "Record-reported");
     });
   });
 
   const orgs = new Set();
   lits.forEach(l => { if (!isNA(l.species)) orgs.add(l.species); });
   Object.keys(ext).forEach(k => (ext[k] || []).forEach(r => { if (r.org && r.org !== "—" && !isNA(r.org)) orgs.add(r.org); }));
-  if (cands.length) orgs.add("Staphylococcus aureus");
   orgs.forEach(o => addNode("o:" + lnorm(o), o, "organism"));
 
   lits.forEach(l => {
-    if (!isNA(l.species)) addEdge("p:" + l.pmid, "o:" + lnorm(l.species));
+    if (!isNA(l.species)) addEdge("p:" + l.pmid, "o:" + lnorm(l.species), "organism association", "Embedded literature", "Literature-supported", "Not experimentally validated");
     ["genes", "mechanisms", "antibiotics"].forEach(k => lterms(l[k]).forEach(t => {
-      addNode("t:" + k + ":" + lnorm(t), t, "term");
-      addEdge("p:" + l.pmid, "t:" + k + ":" + lnorm(t));
+      addNode("t:" + k + ":" + lnorm(t), t, "term", { kind: k });
+      addEdge("p:" + l.pmid, "t:" + k + ":" + lnorm(t), "mentions term", "Embedded literature", "Literature-supported", "Not experimentally validated");
     }));
   });
 
   cands.forEach(c => {
-    lits.forEach(l => { if (litMatches(c).includes(l)) addEdge("g:" + c.ProteinID, "p:" + l.pmid); });
-    if (!isNA("Staphylococcus aureus")) addEdge("g:" + c.ProteinID, "o:staphylococcus aureus");
+    lits.forEach(l => { if (litMatches(c).includes(l)) addEdge("g:" + c.ProteinID, "p:" + l.pmid, "literature association", "Embedded literature", "Literature-supported", "Not experimentally validated"); });
   });
 
   const arr = Array.from(nodes.values());
   if (!arr.length){
     box.innerHTML = "";
-    msg.textContent = "No matching nodes for this search.";
+    msg.textContent = "No supported relationships were found for this search. Try another gene or explore the available literature.";
     return;
   }
 
@@ -927,7 +943,7 @@ function renderLinkage(){
     n.y = cy + Math.sin(a) * R * 0.72;
   });
 
-  const eArr = Array.from(edges).map(e => e.split("\u0001"));
+  const eArr = Array.from(edges.values());
   for (let it = 0; it < 70; it++){
     for (let i = 0; i < arr.length; i++){
       for (let j = i + 1; j < arr.length; j++){
@@ -940,8 +956,8 @@ function renderLinkage(){
         a.x -= dx; a.y -= dy; b.x += dx; b.y += dy;
       }
     }
-    eArr.forEach(pair => {
-      const a = nodes.get(pair[0]), b = nodes.get(pair[1]);
+    eArr.forEach(e => {
+      const a = nodes.get(e.a), b = nodes.get(e.b);
       if (!a || !b) return;
       const dx = b.x - a.x, dy = b.y - a.y;
       const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
@@ -956,15 +972,49 @@ function renderLinkage(){
   LINK.vp = document.getElementById("linkageViewport");
   LINK.nodes = nodes; LINK.edges = edges; LINK.ready = true;
 
+  const color = { genome: "#22d3ee", literature: "#4ade80", external: "#fbbf24", organism: "#a78bfa", term: "#f472b6" };
+  function shapeFor(n){
+    const t = n.type, k = n.kind || "";
+    if (t === "literature") return "star";
+    if (t === "organism") return "hex";
+    if (t === "term") return k === "mechanisms" ? "diamond" : k === "antibiotics" ? "triangle" : k === "genes" ? "square" : "circle";
+    if (t === "external") return /gene|protein/i.test(n.source || "") ? "square" : "circle";
+    return "circle";
+  }
+  function shapeEl(n, fill){
+    const sh = shapeFor(n);
+    const common = 'fill="' + fill + '" stroke="#0a1420" stroke-width="1.5"';
+    if (sh === "square") return '<rect x="-9" y="-9" width="18" height="18" rx="2" ' + common + '/>';
+    if (sh === "diamond") return '<polygon points="10,0 0,10 -10,0 0,-10" ' + common + '/>';
+    if (sh === "triangle") return '<polygon points="0,-10 9,8 -9,8" ' + common + '/>';
+    if (sh === "hex") return '<polygon points="10,0 5,8.7 -5,8.7 -10,0 -5,-8.7 5,-8.7" ' + common + '/>';
+    if (sh === "star"){
+      let pts = [];
+      for (let i = 0; i < 10; i++){
+        const r = i % 2 ? 4.2 : 10;
+        const ang = -Math.PI / 2 + i * Math.PI / 5;
+        pts.push((Math.cos(ang) * r).toFixed(2) + "," + (Math.sin(ang) * r).toFixed(2));
+      }
+      return '<polygon points="' + pts.join(" ") + '" ' + common + '/>';
+    }
+    return '<circle r="10" ' + common + '/>';
+  }
+
+  const showEdgeLabels = edges.size <= 80;
   let html = "";
-  eArr.forEach(pair => {
-    const a = nodes.get(pair[0]), b = nodes.get(pair[1]);
+  eArr.forEach(e => {
+    const a = nodes.get(e.a), b = nodes.get(e.b);
     if (!a || !b) return;
-    html += '<line class="edge" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+    html += '<line class="edge" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#3b556b" stroke-width="1"/>';
+    if (showEdgeLabels){
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      html += '<text class="edge-label" x="' + mx + '" y="' + my + '" text-anchor="middle" font-size="9" fill="#9fb3c2" stroke="#0b1622" stroke-width="3" paint-order="stroke">' + esc(e.rel) + "</text>";
+    }
   });
   arr.forEach(n => {
     html += '<g class="node ' + n.type + '" data-node-id="' + esc(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
-      '<circle r="9"></circle><text x="13" y="3">' + esc(n.label.slice(0, 30)) + "</text></g>";
+      shapeEl(n, color[n.type] || "#22d3ee") +
+      '<text x="14" y="3" font-size="10" fill="#dbe7ef">' + esc(n.label.slice(0, 34)) + "</text></g>";
   });
   LINK.vp.innerHTML = html;
   applyLinkView();
@@ -972,7 +1022,7 @@ function renderLinkage(){
   if (edges.size === 0){
     msg.textContent = "No validated relationships are available for this search yet.";
   } else {
-    msg.textContent = edges.size + " validated relationship" + (edges.size === 1 ? "" : "s") + " from the records returned by this search.";
+    msg.textContent = edges.size + " relationship" + (edges.size === 1 ? "" : "s") + " supported by the records returned by this search.";
   }
 
   if (!LINK._bound){
@@ -985,11 +1035,12 @@ function renderLinkage(){
       const src = n.link ? ' <a href="' + esc(n.link) + '" target="_blank" rel="noopener">Open source record</a>' : "";
       det.innerHTML = "<b>" + esc(linkTypeLabel(n.type)) + ":</b> " + esc(n.label) +
         (n.sub ? "<br><span class=\"muted\">" + esc(n.sub) + "</span>" : "") +
+        (n.kind ? "<br><span class=\"muted\">Term type: " + esc(n.kind) + "</span>" : "") +
         (n.id ? "<br><span class=\"muted\">ID: " + esc(n.id) + "</span>" : "") +
         (n.source ? "<br><span class=\"muted\">Source: " + esc(n.source) + "</span>" : "") +
         (n.retrieved ? "<br><span class=\"muted\">Retrieved: " + esc(n.retrieved) + "</span>" : "") +
         (n.grade ? "<br><span class=\"muted\">Grade/status: " + esc(n.grade) + " / " + esc(n.status) + "</span>" : "") +
-        src + '<br><span class="muted">This map displays records and supported links; it does not assert an experimental interaction.</span>';
+        src + '<br><span class="muted">Edges show record-supported relationships; they do not assert experimental validation.</span>';
     });
     box.addEventListener("wheel", e => {
       e.preventDefault();
@@ -1018,7 +1069,60 @@ function renderLinkage(){
     document.getElementById("mapZoomOut").addEventListener("click", () => { LINK.scale = Math.max(0.2, LINK.scale / 1.2); applyLinkView(); });
     document.getElementById("mapFit").addEventListener("click", fitLinkView);
     document.getElementById("mapReset").addEventListener("click", () => { LINK.scale = 1; LINK.tx = 0; LINK.ty = 0; fitLinkView(); });
+    document.getElementById("mapPng").addEventListener("click", exportLinkPNG);
+    document.getElementById("mapCsv").addEventListener("click", exportLinkCSV);
   }
+}
+
+function exportLinkPNG(){
+  try {
+  const svg = document.getElementById("linkageSvg");
+  if (!svg) return;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", LINK.w * 2);
+  clone.setAttribute("height", LINK.h * 2);
+  const data = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  const status = document.getElementById("linkageDetail");
+  if (status) status.textContent = "Preparing PNG export…";
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    c.width = LINK.w * 2; c.height = LINK.h * 2;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0b1622"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => {
+      if (!b) { if (status) status.textContent = "PNG export failed: empty image."; return; }
+      if (status) status.textContent = "PNG export ready.";
+      const u = URL.createObjectURL(b);
+      const a = document.createElement("a");
+      a.href = u; a.download = "gene_relationship_map.png"; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    }, "image/png");
+  };
+  img.onerror = () => { const d = document.getElementById("linkageDetail"); if (d) d.textContent = "PNG export failed: the map could not be rasterized."; };
+  img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(data)));
+  } catch (e) {
+    const d = document.getElementById("linkageDetail");
+    if (d) d.textContent = "PNG export failed: " + (e && e.message ? e.message : e);
+  }
+}
+
+function exportLinkCSV(){
+  if (!LINK.nodes || !LINK.edges.size) return;
+  const rows = [];
+  LINK.nodes.forEach(n => rows.push({
+    record_type: "node", node_id: n.id, node_label: n.label, node_type: n.type, kind: n.kind || "",
+    source: n.source || "", accession: n.id || "", evidence_type: n.sub || n.evidenceType || "",
+    validation: n.status || "", reference: n.link || "", link: n.link || ""
+  }));
+  LINK.edges.forEach(e => rows.push({
+    record_type: "edge", edge_source: e.a, edge_target: e.b, relationship: e.rel,
+    evidence_category: e.category, edge_validation: e.validation, source: e.source || ""
+  }));
+  download("gene_relationship_map.csv",
+    csvRows(rows, ["record_type", "node_id", "node_label", "node_type", "kind", "source", "accession", "evidence_type", "validation", "reference", "link", "edge_source", "edge_target", "relationship", "evidence_category", "edge_validation"]));
 }
 
 function applyLinkView(){
