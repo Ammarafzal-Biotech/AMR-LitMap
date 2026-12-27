@@ -1773,7 +1773,7 @@ function renderBadges(){
 }
 
 function renderAlerts(){
-  $("#mecA").innerHTML = `<b>mecA UNRESOLVED</b><br>Presence and absence are both undetermined. The current evidence is insufficient to confirm whether the canonical methicillin-resistance mecA gene is present in this genome.`;
+  $("#mecA").innerHTML = `<b>mecA status: Unresolved</b><br>Current evidence is insufficient to determine whether the<br>canonical methicillin-resistance gene (mecA) is present<br>in this genome. Further validation is required.`;
   const n = DATA.network || { edges: 0 };
   $("#network").innerHTML = `<b>Network evidence status</b><br>
     Validated edges: 0<br>
