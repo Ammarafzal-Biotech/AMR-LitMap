@@ -1,0 +1,3 @@
+﻿"Species","Gene","Method","Positive","Total","Prevalence","Evidence","DOI","Status"
+"Staphylococcus aureus","mecA","PCR","11","12","91.67%","Direct experimental detection","10.1002/cbdv.72045","DIRECT_PCR_EVIDENCE"
+"Staphylococcus aureus","intI1","PCR","9","12","75%","Direct experimental detection","10.1002/cbdv.72045","DIRECT_PCR_EVIDENCE"

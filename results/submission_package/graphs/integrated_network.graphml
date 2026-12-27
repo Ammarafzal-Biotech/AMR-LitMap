@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d2" for="edge" attr.name="pmids" attr.type="string" />
+  <key id="d1" for="edge" attr.name="weight" attr.type="long" />
+  <key id="d0" for="node" attr.name="category" attr.type="string" />
+  <graph edgedefault="undirected">
+    <node id="Klebsiella pneumoniae">
+      <data key="d0">species</data>
+    </node>
+    <node id="Acinetobacter baumannii">
+      <data key="d0">species</data>
+    </node>
+    <node id="Staphylococcus aureus">
+      <data key="d0">species</data>
+    </node>
+    <node id="blaTEM">
+      <data key="d0">genes</data>
+    </node>
+    <node id="tetC">
+      <data key="d0">genes</data>
+    </node>
+    <node id="blaOXA">
+      <data key="d0">genes</data>
+    </node>
+    <node id="Escherichia coli">
+      <data key="d0">species</data>
+    </node>
+    <node id="tetM">
+      <data key="d0">genes</data>
+    </node>
+    <node id="mecA">
+      <data key="d0">genes</data>
+    </node>
+    <node id="blaCTX">
+      <data key="d0">genes</data>
+    </node>
+    <node id="blaNDM">
+      <data key="d0">genes</data>
+    </node>
+    <node id="blaKPC">
+      <data key="d0">genes</data>
+    </node>
+    <node id="biofilm formation">
+      <data key="d0">mechanisms</data>
+    </node>
+    <node id="penicillin">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="methicillin">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="carbapenem">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="vancomycin">
+      <data key="d0">antibiotics</data>
+    </node>
+    <edge source="Staphylococcus aureus" target="mecA">
+      <data key="d1">1</data>
+      <data key="d2">43219936</data>
+    </edge>
+  </graph>
+</graphml>

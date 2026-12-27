@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMR-LitMap | Phase 20</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1728;color:#eaf1fa;
+font-family:Arial,sans-serif}
+header{background:#192b46;padding:30px 4%}
+h1{color:#62d6b5;margin:0 0 10px}
+main{max-width:1450px;margin:auto;padding:25px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card,.panel{background:#1a2c47;border:1px solid #354c68;
+border-radius:14px;padding:22px;margin-bottom:18px}
+.number{font-size:34px;color:#62d6b5;font-weight:bold}
+input{width:100%;padding:14px;background:#101d30;color:white;
+border:1px solid #405773;border-radius:8px;margin:10px 0 20px}
+button{padding:11px 17px;border:0;border-radius:7px;
+background:#247d70;color:white;cursor:pointer;margin:4px}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #354c68}
+th{color:#68dabb}
+.tablewrap{overflow-x:auto}
+.status{color:#ffd27a}
+.good{color:#62d6b5}
+.node{display:inline-block;padding:17px;border-radius:50%;
+background:#188b69;margin:10px}
+.gene{background:#286eb5}
+.edge{display:inline-block;width:70px;border-top:3px dashed #e5bd65}
+small{color:#a9bdd7}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>AMR-LitMap</h1>
+Antimicrobial Resistance Literature Evidence Explorer
+<p>Phase 20 | Cross-phase reconciled evidence dashboard</p>
+</header>
+<main>
+<div class="cards">
+<div class="card"><div class="number" id="total"></div><div>Publications</div></div>
+<div class="card"><div class="number" id="matched"></div>Matched records</div>
+<div class="card"><div class="number" id="candidate"></div>Abstract-supported candidates</div>
+<div class="card"><div class="number" id="validated"></div>Validated network edges</div>
+</div>
+
+<div class="panel">
+<h2>Evidence status</h2>
+<p id="summary"></p>
+<p class="status" id="warning"></p>
+</div>
+
+<div class="panel">
+<h2>Candidate species-gene network</h2>
+<p>Candidate associations are displayed separately from validated edges.</p>
+<div id="network"></div>
+</div>
+
+<div class="panel">
+<h2>Validated network</h2>
+<div id="validatedNetwork"></div>
+</div>
+
+<div class="panel">
+<h2>Publication evidence explorer</h2>
+<input id="search" placeholder="Search PMID, species, gene or status...">
+<button onclick="downloadCSV()">Download CSV</button>
+<button onclick="downloadJSON()">Download JSON</button>
+<div class="tablewrap">
+<table>
+<thead><tr><th>PMID</th><th>Species</th><th>Gene</th><th>Status</th><th>Details</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2>Selected publication</h2>
+<div id="detail">Select a publication to inspect its evidence.</div>
+</div>
+</main>
+<script>
+const DATA = [{"PMID": 43219936, "species": "STAPHYLOCOCCUS AUREUS", "resistance_gene": "MECA", "phase_match": true, "abstract_supported": true, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "ABSTRACT_SUPPORTED_CANDIDATE"}, {"PMID": 43224124, "species": "STAPHYLOCOCCUS AUREUS", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43224166, "species": "ESCHERICHIA COLI", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43224176, "species": "KLEBSIELLA PNEUMONIAE", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43224191, "species": "STAPHYLOCOCCUS AUREUS", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43226100, "species": "KLEBSIELLA PNEUMONIAE", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43228139, "species": "", "resistance_gene": "BLACTX | BLANDM | BLAKPC", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43228465, "species": "ESCHERICHIA COLI", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43228585, "species": "NEISSERIA GONORRHOEAE", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43228858, "species": "ESCHERICHIA COLI", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43230272, "species": "STAPHYLOCOCCUS AUREUS", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43231649, "species": "", "resistance_gene": "MECA", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43234105, "species": "ACINETOBACTER BAUMANNII", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43234619, "species": "STAPHYLOCOCCUS AUREUS", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43237958, "species": "", "resistance_gene": "TETM", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}, {"PMID": 43241947, "species": "ESCHERICHIA COLI", "resistance_gene": "", "phase_match": true, "abstract_supported": false, "phase15_eligible": false, "phase17_eligible": false, "species_verified": false, "gene_verified": false, "final_adjudication_passed": false, "canonical_network_eligible": false, "final_status": "HELD_FOR_REVIEW"}];
+
+const count = (key) => DATA.filter(x =>
+String(x[key]).toLowerCase() === "true").length;
+
+const n = DATA.length;
+const c = count("abstract_supported");
+const v = count("canonical_network_eligible");
+const m = count("phase_match");
+
+document.getElementById("total").textContent=n;
+document.getElementById("matched").textContent=m;
+document.getElementById("candidate").textContent=c;
+document.getElementById("validated").textContent=v;
+
+document.getElementById("summary").textContent =
+`${n} publications reconciled; ${n-c-v} held for review; ${c} candidates; ${v} validated edges.`;
+
+document.getElementById("warning").textContent =
+v === 0 ? "No fully validated network edges. Candidate evidence must not be presented as confirmed." : "Validated edges are displayed separately.";
+
+const candidates = DATA.filter(x => String(x.abstract_supported).toLowerCase()==="true");
+const network = document.getElementById("network");
+
+network.innerHTML = candidates.length ? candidates.map(x =>
+`<div class="node">${safe(x.species)}</div><span class="edge"></span><div class="node gene">${safe(x.resistance_gene)}</div><p>Candidate only | PMID: ${safe(x.PMID)}</p>`
+).join("") : "No abstract-supported candidates.";
+
+document.getElementById("validatedNetwork").textContent =
+v ? "Validated associations available." : "No associations currently pass all validation checks.";
+
+function safe(x){
+const d=document.createElement("div");
+d.textContent=String(x??"");
+return d.innerHTML;
+}
+
+function showRows(){
+const q=document.getElementById("search").value.toLowerCase();
+const filtered=DATA.filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+document.getElementById("rows").innerHTML=filtered.map((x)=> {
+const i=DATA.indexOf(x);
+return `<tr>
+<td>${safe(x.PMID)}</td>
+<td>${safe(x.species)}</td>
+<td>${safe(x.resistance_gene)}</td>
+<td class="status">${safe(x.final_status)}</td>
+<td><button onclick="showDetail(${i})">Inspect</button></td>
+</tr>`;
+}).join("");
+}
+
+function showDetail(i){
+const x=DATA[i];
+document.getElementById("detail").innerHTML =
+`<h3>PMID: ${safe(x.PMID)}</h3>
+<p>Species: ${safe(x.species)}</p>
+<p>Resistance gene: ${safe(x.resistance_gene)}</p>
+<p>Final status: ${safe(x.final_status)}</p>
+<p>Abstract supported: ${safe(x.abstract_supported)}</p>
+<p>Phase match: ${safe(x.phase_match)}</p>
+<p>Validated network eligibility: ${safe(x.canonical_network_eligible)}</p>
+<p>Evidence source: Reconciled Phase 15 and Phase 17 records.</p>`;
+}
+
+document.getElementById("search").addEventListener("input",showRows);
+
+function download(name,content,type){
+const a=document.createElement("a");
+const url=URL.createObjectURL(new Blob([content],{type}));
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+
+function downloadJSON(){
+download("AMR_LitMap_evidence.json",JSON.stringify(DATA,null,2),"application/json");
+}
+
+function downloadCSV(){
+const keys=Object.keys(DATA[0]||{});
+const quote=x=>'"'+String(x??"").replace(/"/g,'""')+'"';
+const csv=[keys.map(quote).join(","),...DATA.map(x=>keys.map(k=>quote(x[k])).join(","))].join("\r\n");
+download("AMR_LitMap_evidence.csv",csv,"text/csv");
+}
+showRows();
+</script>
+</body>
+</html>

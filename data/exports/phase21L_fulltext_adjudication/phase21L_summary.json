@@ -1,0 +1,19 @@
+{
+  "phase": "21L",
+  "run_utc": "2026-12-26T14:20:59.585819+00:00",
+  "articles_queued": 16,
+  "full_text_retrieved": 2,
+  "abstract_only_or_unavailable": 14,
+  "evidence_records": 8,
+  "adjudication_counts": {
+    "CO_OCCURRENCE_ONLY": 4,
+    "BACKGROUND_OR_PROPOSED_CONTEXT": 1,
+    "RESISTANCE_PRODUCER_PHENOTYPE_OR_GENOTYPE_UNRESOLVED": 3
+  },
+  "validated_network_edges": 0,
+  "interpretation": "Automated screening labels candidates only. A gene producer label such as OXA-48-producing K. pneumoniae does not alone prove that a particular isolate was tested by PCR/WGS for the gene. Inspect full methods, isolate tables, genomic results and supplementary files before validation.",
+  "outputs": [
+    "D:\\AMR-LitMap\\data\\exports\\phase21L_fulltext_adjudication\\phase21L_article_fulltext_audit.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21L_fulltext_adjudication\\phase21L_re_adjudicated_evidence.csv"
+  ]
+}

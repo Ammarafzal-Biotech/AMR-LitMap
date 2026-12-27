@@ -1,0 +1,14 @@
+# AMR-LitMap — lock file reflecting the environment used for the 2026-12-27 audit
+# Generated with: pip freeze > requirements-lock.txt
+# Refresh only after a deliberate dependency change, and re-run scripts/validate_repo.py.
+
+pandas==2.3.3
+networkx==3.7
+matplotlib==3.11.2
+numpy==2.5.5
+requests==2.34.2
+pytest==9.1.1
+
+# Not present in the audit environment; install to run the dashboard locally:
+# streamlit==*
+# biopython==*

@@ -1,0 +1,1 @@
+CRISPR-based sensors offer rapid nucleic acid detection, but their application to agricultural soils is constrained by co-extracted amplification inhibitors. Here, we developed an integrated workflow coupling rapid soil DNA extraction with dual-mode recombinase polymerase amplification (RPA)-clustered regularly interspaced short palindromic repeats (CRISPR)/Cas12a detection for 

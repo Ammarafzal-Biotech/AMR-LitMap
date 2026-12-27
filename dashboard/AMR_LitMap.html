@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMR-LitMap | Evidence Explorer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#e8eef7;
+font-family:Arial,sans-serif}
+header{padding:24px 5%;background:#17243a}
+h1{margin:0;color:#62d9b0}
+main{padding:24px 5%;display:grid;
+grid-template-columns:2fr 1fr;gap:20px}
+.card{background:#1b2940;border:1px solid #34445d;
+border-radius:14px;padding:20px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1;min-width:110px}
+.stat strong{display:block;font-size:28px;color:#62d9b0}
+input{padding:12px;width:100%;border-radius:8px;
+border:1px solid #40516b;background:#101827;
+color:white;margin:12px 0}
+svg{width:100%;height:390px}
+.node{cursor:pointer}
+.node:hover{opacity:.75}
+.node text{fill:white;font-size:13px;
+text-anchor:middle}
+.link{stroke:#62d9b0;stroke-width:3}
+small{color:#a9b8cb}
+button{padding:9px 13px;border:0;border-radius:7px;
+background:#287e68;color:white;cursor:pointer}
+#results{line-height:1.8}
+@media(max-width:750px){
+main{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>AMR-LitMap</h1>
+<p>Antimicrobial Resistance Literature Evidence Explorer</p>
+<small>Traceable literature-derived biological associations</small>
+</header>
+<main>
+<section>
+<div class="card stats">
+<div class="stat"><strong id="n">0</strong>Nodes</div>
+<div class="stat"><strong id="e">0</strong>Edges</div>
+<div class="stat"><strong id="p">0</strong>Publications</div>
+</div>
+<div class="card" style="margin-top:18px">
+<h2>Species?Gene Network</h2>
+<input id="search" placeholder="Search species or resistance gene">
+<svg id="network" viewBox="0 0 700 390"></svg>
+<small>Green = bacterial species | Blue = resistance genes</small>
+</div>
+</section>
+<aside>
+<div class="card">
+<h2>Evidence explorer</h2>
+<div id="results">Select a node to inspect its evidence.</div>
+</div>
+<div class="card" style="margin-top:18px">
+<h3>Evidence policy</h3>
+<p>Only abstract-supported associations are displayed.</p>
+<p>Candidate associations are not automatically treated as validated.</p>
+</div>
+</aside>
+</main>
+<script>
+const data = {"nodes": [{"id": "Staphylococcus aureus", "label": "Staphylococcus aureus", "node_type": "SPECIES"}, {"id": "mecA", "label": "mecA", "node_type": "RESISTANCE_GENE"}], "edges": [{"source": "Staphylococcus aureus", "target": "mecA", "edge_type": "SPECIES_RESISTANCE_GENE", "PMID": 43219936, "DOI": "10.1002/cbdv.72045", "evidence_type": "ABSTRACT_SUPPORTED", "validation_status": "ABSTRACT_SUPPORTED", "evidence_excerpt": "on method. staphylococcus aureus was isolated from 75.76% of samples, with complete resistance to \u03b2-lactam antibiotics. molecular analysis revealed that 91.67% of isolates carried meca, while 75% harbored inti1. gas chromatography-mass spectrometry identified 18 compounds through nist spectral matching, of which 13 demonstrated favorable pharmacokinetic properties in silico. dihydrodaidzein (2tms "}]};
+
+const svg = document.getElementById("network");
+const ns = "http://www.w3.org/2000/svg";
+
+const nodes = data.nodes;
+const edges = data.edges;
+
+document.getElementById("n").textContent=nodes.length;
+document.getElementById("e").textContent=edges.length;
+document.getElementById("p").textContent=
+new Set(edges.map(x=>x.PMID)).size;
+
+function element(tag,attrs,parent){
+ let x=document.createElementNS(ns,tag);
+ Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,v));
+ parent.appendChild(x);
+ return x;
+}
+
+function draw(filter=""){
+ svg.innerHTML="";
+ let visible=nodes.filter(n=>
+ n.id.toLowerCase().includes(filter.toLowerCase()));
+
+ let positions={};
+ let species=visible.filter(n=>n.node_type==="SPECIES");
+ let genes=visible.filter(n=>n.node_type==="RESISTANCE_GENE");
+
+ species.forEach((n,i)=>positions[n.id]={
+ x:180,y:190+i*75
+ });
+ genes.forEach((n,i)=>positions[n.id]={
+ x:520,y:190+i*75
+ });
+
+ edges.forEach(edge=>{
+ let a=positions[edge.source],b=positions[edge.target];
+ if(!a||!b)return;
+ element("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,
+ class:"link"},svg);
+ });
+
+ visible.forEach(n=>{
+ let p=positions[n.id];
+ let g=element("g",{class:"node"},svg);
+ element("circle",{cx:p.x,cy:p.y,r:38,
+ fill:n.node_type==="SPECIES"?"#16885c":"#2869b4"},g);
+ let t=element("text",{x:p.x,y:p.y+55},g);
+ t.textContent=n.label;
+ g.addEventListener("click",()=>inspect(n));
+ });
+}
+
+function inspect(n){
+ let related=edges.filter(e=>
+ e.source===n.id||e.target===n.id);
+
+ document.getElementById("results").innerHTML=
+ "<h3>"+n.label+"</h3>"+
+ "<p>Node type: "+n.node_type+"</p>"+
+ "<p>Associated evidence: "+related.length+"</p>"+
+ related.map(e=>
+ "<hr><p>"+e.source+" ? "+e.target+
+ "</p><p>PMID: "+e.PMID+
+ "</p><p>Evidence: "+e.evidence_type+"</p>"
+ ).join("");
+}
+
+document.getElementById("search").addEventListener(
+ "input",e=>draw(e.target.value)
+);
+
+draw();
+</script>
+</body>
+</html>

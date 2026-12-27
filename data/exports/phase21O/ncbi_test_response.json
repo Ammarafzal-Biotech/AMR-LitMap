@@ -1,0 +1,50 @@
+{
+    "header":  {
+                   "type":  "esummary",
+                   "version":  "0.3"
+               },
+    "result":  {
+                   "uids":  [
+                                "14818688"
+                            ],
+                   "14818688":  {
+                                    "uid":  "14818688",
+                                    "name":  "mecA",
+                                    "description":  "Adapter protein mecA",
+                                    "status":  2,
+                                    "currentid":  "",
+                                    "chromosome":  "",
+                                    "geneticsource":  "genomic",
+                                    "maplocation":  "",
+                                    "otheraliases":  "SAI7S6_1007030",
+                                    "otherdesignations":  "",
+                                    "nomenclaturesymbol":  "",
+                                    "nomenclaturename":  "",
+                                    "nomenclaturestatus":  "",
+                                    "mim":  [
+
+                                            ],
+                                    "genomicinfo":  [
+                                                        {
+                                                            "chrloc":  "",
+                                                            "chraccver":  "NC_020537.1",
+                                                            "chrstart":  949981,
+                                                            "chrstop":  950700,
+                                                            "exoncount":  ""
+                                                        }
+                                                    ],
+                                    "geneweight":  "",
+                                    "summary":  "",
+                                    "chrsort":  "~~last",
+                                    "chrstart":  999999999,
+                                    "organism":  {
+                                                     "scientificname":  "Staphylococcus aureus subsp. aureus ST228",
+                                                     "commonname":  "",
+                                                     "taxid":  1074919
+                                                 },
+                                    "locationhist":  [
+
+                                                     ]
+                                }
+               }
+}

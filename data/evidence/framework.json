@@ -1,0 +1,9 @@
+{
+    "classification_levels": [
+        "bacterial_species",
+        "amr_genes",
+        "resistance_mechanisms",
+        "antibiotic_classes",
+        "source_type"
+    ]
+}

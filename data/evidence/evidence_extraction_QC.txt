@@ -1,0 +1,4 @@
+QC Report: Evidence Extraction
+Total records analyzed: 100
+Unique Species identified: 2
+Records without extractable evidence: 86

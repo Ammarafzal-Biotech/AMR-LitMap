@@ -1,0 +1,2 @@
+species,genes,mechanisms,antibiotics,PMID,DOI,gene_review_required,study_type,evidence_level,association_status,network_eligible,review_required,is_review,has_species,has_genes,has_both,is_network_eligible
+Neisseria gonorrhoeae,tetM,Ribosomal protection,Tetracycline,43237958,,,Systematic review,Review-level,Explicitly reported,Conditional - deduplicate primary studies,True,True,True,True,True,False

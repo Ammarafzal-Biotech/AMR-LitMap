@@ -1,0 +1,4 @@
+QC Report metadata_complete.csv
+Total Unique Records: 100
+Duplicates Found: 0
+Incomplete Records: 1

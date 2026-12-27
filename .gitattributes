@@ -1,0 +1,21 @@
+# Force consistent line endings and mark binary assets.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.gz binary
+
+# TSV/CSV diffs stay readable
+*.csv text
+*.tsv text
+*.txt text
+*.md text
+*.yml text
+*.yaml text
+*.json text

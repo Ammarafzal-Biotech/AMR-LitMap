@@ -1,0 +1,22 @@
+{
+  "phase": "21N",
+  "created_utc": "2026-12-26T14:25:48.184494+00:00",
+  "candidate_pairs": 3,
+  "unique_PMIDs": 2,
+  "articles_checked": 2,
+  "fulltext_xml_downloaded": 0,
+  "supplementary_links_discovered": 0,
+  "source_status_counts": {
+    "PMC_XML_HTTP_500": 1,
+    "METADATA_ONLY_NO_PMCID": 1
+  },
+  "errors": 0,
+  "validated_biological_edges": 0,
+  "warning": "Repository retrieval is not biological validation. Confirm isolate-linked gene results in article methods/results and supplementary data before promoting any edge.",
+  "outputs": [
+    "D:\\AMR-LitMap\\data\\exports\\phase21N_repository_recovery\\phase21N_repository_article_audit.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21N_repository_recovery\\phase21N_supplementary_links.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21N_repository_recovery\\phase21N_retrieval_errors.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21N_repository_recovery\\fulltext_xml"
+  ]
+}

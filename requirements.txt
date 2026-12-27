@@ -1,0 +1,17 @@
+# AMR-LitMap — runtime dependencies
+# Pinned minimums; see requirements-lock.txt for the versions used to build the
+# audited outputs. Python 3.10+ (developed on 3.12/3.14).
+
+# Core dashboard
+streamlit>=1.32
+biopython>=1.83
+pandas>=2.0
+numpy>=1.24
+requests>=2.31
+
+# Network figures and plotting
+networkx>=3.0
+matplotlib>=3.7
+
+# Dev / QA (optional)
+pytest>=7.0

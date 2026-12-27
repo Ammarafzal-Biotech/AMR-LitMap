@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d0" for="node" attr.name="category" attr.type="string" />
+  <graph edgedefault="undirected">
+    <node id="penicillin">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="methicillin">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="carbapenem">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="vancomycin">
+      <data key="d0">antibiotics</data>
+    </node>
+    <node id="biofilm formation">
+      <data key="d0">mechanisms</data>
+    </node>
+  </graph>
+</graphml>

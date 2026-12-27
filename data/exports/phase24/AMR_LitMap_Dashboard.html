@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMR-LitMap | Genomic Evidence Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#e5edf8;font-family:Segoe UI,Arial,sans-serif}
+header{padding:28px 5%;background:linear-gradient(120deg,#102d45,#14213d);border-bottom:1px solid #29445b}
+h1{margin:0;font-size:30px;letter-spacing:1px}
+.sub{color:#9db6ca;margin-top:8px}
+main{max-width:1450px;margin:auto;padding:25px 4%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:#142237;border:1px solid #263d56;padding:20px;border-radius:12px}
+.number{font-size:32px;font-weight:700;color:#55d6b0}
+.small{font-size:12px;color:#9db2c8;margin-top:7px}
+section{margin-top:25px;background:#111d30;border:1px solid #263d56;border-radius:12px;padding:20px}
+h2{font-size:19px;margin:0 0 18px}
+.bar{margin:12px 0}
+.barhead{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.track{height:9px;background:#26374d;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#18a999,#59d7b5);border-radius:8px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+input,select,button{background:#1b2b41;color:#eaf2fc;border:1px solid #38516b;border-radius:7px;padding:10px}
+input{flex:1;min-width:220px}
+button{cursor:pointer}
+button:hover{background:#28506a}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:950px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #26374d}
+th{color:#83d8ca;background:#17283e;position:sticky;top:0}
+tr:hover{background:#192c43}
+.tag{color:#75dbc0}
+.warning{color:#ffc66d}
+footer{padding:25px;color:#8296ad;text-align:center;font-size:12px}
+.note{line-height:1.6;color:#b5c5d7;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>AMR-LitMap</h1>
+<div class="sub">Antimicrobial Resistance Genomic Evidence Intelligence Platform</div>
+<div class="sub">Genome annotation · Protein evidence · Candidate prioritisation</div>
+</header>
+<main>
+<div class="cards">
+<div class="card"><div class="number" id="total">0</div><b>Candidate proteins</b><div class="small">Annotation-derived records</div></div>
+<div class="card"><div class="number" id="cats">0</div><b>Annotation categories</b><div class="small">Distinct candidate groups</div></div>
+<div class="card"><div class="number">2</div><b>GenBank records</b><div class="small">Genome inputs processed</div></div>
+<div class="card"><div class="number">182</div><b>mecA short alignments</b><div class="small">Maximum query coverage: 2.628%</div></div>
+</div>
+<section>
+<h2>Candidate annotation distribution</h2>
+<div id="chart"></div>
+</section>
+<section>
+<h2>Candidate evidence explorer</h2>
+<div class="controls">
+<input id="search" placeholder="Search protein, annotation, locus tag..." oninput="render()">
+<select id="category" onchange="render()"><option value="">All categories</option></select>
+<button onclick="downloadCSV()">Export filtered CSV</button>
+<button onclick="location.reload()">Reset</button>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>Protein ID</th><th>Product annotation</th><th>Category</th>
+<th>Length (aa)</th><th>Locus tag</th><th>Coordinates</th>
+<th>BLASTP hits</th><th>Best identity</th><th>Evidence status</th>
+</tr></thead>
+<tbody id="body"></tbody>
+</table>
+</div>
+<div class="small" id="shown"></div>
+</section>
+<section>
+<h2>Scientific interpretation</h2>
+<p class="note"><b class="warning">mecA:</b> No convincing full-length match was demonstrated in the current nucleotide search. The maximum observed query coverage was 2.628% across 182 short alignments. This does not prove gene absence.</p>
+<p class="note">The competence negative regulator MecA is distinct from the canonical methicillin-resistance mecA gene. FmtA, FmtB, generic penicillin-binding proteins and other annotation matches must not automatically be interpreted as confirmed resistance determinants.</p>
+<p class="note">Local BLASTP against the same genome's proteome is a sequence consistency check, not independent validation against a curated AMR reference database. No experimentally confirmed resistance phenotype is established by this dashboard.</p>
+</section>
+</main>
+<footer>AMR-LitMap · Phase 24 · Reproducible genomic evidence workspace</footer>
+<script>
+const DATA = [{"ProteinID": "AKJ16765.1", "Genome": "CP011526.1", "Product": "beta-lactamase", "Category": "Beta-lactamase candidate", "LocusTag": "AA076_04460", "Start": "883335", "End": "883892", "Strand": "-1", "ProteinLength": "185", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "2", "BestHit": "CP011526.1_AKJ16765.1", "Identity": "100.000", "AlignmentLength": "185", "Coverage": "100", "Evalue": "1.96e-121", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ16851.1", "Genome": "CP011526.1", "Product": "competence negative regulator MecA", "Category": "Non-AMR competence regulator", "LocusTag": "AA076_04890", "Start": "969727", "End": "970446", "Strand": "1", "ProteinLength": "239", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "1", "BestHit": "CP011526.1_AKJ16851.1", "Identity": "100.000", "AlignmentLength": "239", "Coverage": "100", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ16910.1", "Genome": "CP011526.1", "Product": "methicillin resistance protein FmtA", "Category": "Cell-wall-associated protein", "LocusTag": "AA076_05200", "Start": "1032994", "End": "1034187", "Strand": "1", "ProteinLength": "397", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "2", "BestHit": "CP011526.1_AKJ16910.1", "Identity": "100.000", "AlignmentLength": "397", "Coverage": "100", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ17040.1", "Genome": "CP011526.1", "Product": "penicillin-binding protein", "Category": "Penicillin-binding protein", "LocusTag": "AA076_05875", "Start": "1156049", "End": "1158283", "Strand": "1", "ProteinLength": "744", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "2", "BestHit": "CP011526.1_AKJ17040.1", "Identity": "100.000", "AlignmentLength": "683", "Coverage": "92", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ17109.1", "Genome": "CP011526.1", "Product": "methicillin resistance protein", "Category": "Methicillin-associated candidate", "LocusTag": "AA076_06220", "Start": "1232530", "End": "1233774", "Strand": "1", "ProteinLength": "414", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "5", "BestHit": "CP011526.1_AKJ17109.1", "Identity": "100.000", "AlignmentLength": "414", "Coverage": "100", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ17436.1", "Genome": "CP011526.1", "Product": "penicillin-binding protein", "Category": "Penicillin-binding protein", "LocusTag": "AA076_07890", "Start": "1584255", "End": "1586330", "Strand": "-1", "ProteinLength": "691", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "2", "BestHit": "CP011526.1_AKJ17436.1", "Identity": "100.000", "AlignmentLength": "681", "Coverage": "99", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ17705.1", "Genome": "CP011526.1", "Product": "beta-lactamase", "Category": "Beta-lactamase candidate", "LocusTag": "AA076_09270", "Start": "1867114", "End": "1867680", "Strand": "1", "ProteinLength": "188", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "2", "BestHit": "CP011526.1_AKJ17705.1", "Identity": "100.000", "AlignmentLength": "188", "Coverage": "100", "Evalue": "6.12e-91", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ17985.1", "Genome": "CP011526.1", "Product": "methicillin resistance protein FmtB", "Category": "Cell-wall-associated protein", "LocusTag": "AA076_10935", "Start": "2159678", "End": "2167114", "Strand": "-1", "ProteinLength": "2478", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "11", "BestHit": "CP011526.1_AKJ17985.1", "Identity": "100.000", "AlignmentLength": "2304", "Coverage": "94", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ17994.1", "Genome": "CP011526.1", "Product": "multidrug resistance protein SepA", "Category": "Efflux/multidrug-associated candidate", "LocusTag": "AA076_11025", "Start": "2182428", "End": "2182901", "Strand": "-1", "ProteinLength": "157", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "1", "BestHit": "CP011526.1_AKJ17994.1", "Identity": "100.000", "AlignmentLength": "157", "Coverage": "100", "Evalue": "8.04e-89", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ18188.1", "Genome": "CP011526.1", "Product": "multidrug efflux protein", "Category": "Efflux/multidrug-associated candidate", "LocusTag": "AA076_12005", "Start": "2353305", "End": "2353952", "Strand": "-1", "ProteinLength": "215", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "1", "BestHit": "CP011526.1_AKJ18188.1", "Identity": "100.000", "AlignmentLength": "215", "Coverage": "100", "Evalue": "3.20e-143", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ18246.1", "Genome": "CP011526.1", "Product": "methicillin resistance protein", "Category": "Methicillin-associated candidate", "LocusTag": "AA076_12315", "Start": "2413715", "End": "2414965", "Strand": "1", "ProteinLength": "416", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "5", "BestHit": "CP011526.1_AKJ18246.1", "Identity": "100.000", "AlignmentLength": "416", "Coverage": "100", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ18284.1", "Genome": "CP011526.1", "Product": "beta-lactamase", "Category": "Beta-lactamase candidate", "LocusTag": "AA076_12510", "Start": "2449615", "End": "2451111", "Strand": "1", "ProteinLength": "498", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "2", "BestHit": "CP011526.1_AKJ18284.1", "Identity": "100.000", "AlignmentLength": "498", "Coverage": "100", "Evalue": "0.0", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}, {"ProteinID": "AKJ18469.1", "Genome": "CP011526.1", "Product": "metallo-beta-lactamase", "Category": "Metallo-beta-lactamase candidate", "LocusTag": "AA076_13455", "Start": "2636128", "End": "2636814", "Strand": "-1", "ProteinLength": "228", "TranslationPresent": "True", "InternalStop": "False", "DuplicateProtein": "False", "LocalBLASTHits": "1", "BestHit": "CP011526.1_AKJ18469.1", "Identity": "100.000", "AlignmentLength": "228", "Coverage": "100", "Evalue": "6.34e-174", "EvidenceStatus": "Annotation-based candidate; independent AMR reference validation pending"}];
+const CATEGORIES = [{"name": "Beta-lactamase candidate", "count": 3}, {"name": "Non-AMR competence regulator", "count": 1}, {"name": "Cell-wall-associated protein", "count": 2}, {"name": "Penicillin-binding protein", "count": 2}, {"name": "Methicillin-associated candidate", "count": 2}, {"name": "Efflux/multidrug-associated candidate", "count": 2}, {"name": "Metallo-beta-lactamase candidate", "count": 1}];
+document.getElementById('total').textContent=DATA.length;
+document.getElementById('cats').textContent=CATEGORIES.length;
+
+const category=document.getElementById('category');
+CATEGORIES.forEach(c=>{
+ let o=document.createElement('option');o.value=c.name;o.textContent=c.name;category.appendChild(o);
+});
+document.getElementById('chart').innerHTML=CATEGORIES.map(c=>
+ `<div class="bar"><div class="barhead"><span>${esc(c.name)}</span><b>${c.count}</b></div><div class="track"><div class="fill" style="width:${100*c.count/DATA.length}%"></div></div></div>`
+).join('');
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function filtered(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const c=category.value;
+ return DATA.filter(r=>(!c||r.Category===c)&&JSON.stringify(r).toLowerCase().includes(q));
+}
+function render(){
+ const rows=filtered();
+ document.getElementById('body').innerHTML=rows.map(r=>`<tr>
+ <td class="tag">${esc(r.ProteinID)}</td><td>${esc(r.Product)}</td>
+ <td>${esc(r.Category)}</td><td>${esc(r.ProteinLength)}</td>
+ <td>${esc(r.LocusTag)}</td><td>${esc(r.Start)}–${esc(r.End)}</td>
+ <td>${esc(r.LocalBLASTHits)}</td><td>${esc(r.Identity||'—')}</td>
+ <td class="warning">${esc(r.EvidenceStatus)}</td></tr>`).join('');
+ document.getElementById('shown').textContent=`Showing ${rows.length} of ${DATA.length} candidates`;
+}
+function downloadCSV(){
+ const rows=filtered();if(!rows.length)return;
+ const keys=Object.keys(rows[0]);
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=[keys.map(quote).join(','),...rows.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='AMR_LitMap_Filtered_Candidates.csv';a.click();
+ URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body></html>

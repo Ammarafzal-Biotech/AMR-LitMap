@@ -1,0 +1,28 @@
+species,genes,mechanisms,antibiotics,PMID,DOI
+"Klebsiella pneumoniae, Acinetobacter baumannii, Staphylococcus aureus",,,,38246555,10.3168/jds.2023-23983
+,"blaTEM, tetC, blaOXA",,,27409235,10.3354/dao03013
+Escherichia coli,,,,43241947,10.1111/iju.70767
+,,,"penicillin, Penicillin",43241485,10.1097/QCO.0000000000001257
+,tetM,,,43237958,10.3390/diseases14120467
+Staphylococcus aureus,,,methicillin,43234619,10.1002/cmdc.70626
+Acinetobacter baumannii,,,,43234105,10.1016/j.ajic.2026.12.014
+,,,Carbapenem,43233727,10.1016/j.ijmmb.2026.101337
+,mecA,,,43231649,10.1093/milmed/usag573
+,,,"methicillin, Methicillin, vancomycin",43231185,10.1093/infdis/jiag611
+,,,methicillin,43230976,10.1128/spectrum.00804-26
+,,biofilm formation,,43230282,10.4103/drj.drj_605_25
+Staphylococcus aureus,,biofilm formation,,43230272,10.5339/qmj.2026.73
+Escherichia coli,,,,43228858,10.1038/s44259-026-00271-y
+Escherichia coli,,biofilm formation,,43228465,10.1016/j.fm.2026.105383
+,"blaCTX, blaNDM, blaKPC",,,43228139,10.1016/j.jgar.2026.12.015
+,,,penicillin,43227448,10.33321/cdi.2026.50.071
+,,,"methicillin, vancomycin",43226101,10.1093/jac/dkag430
+Klebsiella pneumoniae,,,carbapenem,43226100,10.1093/jac/dkag442
+,,biofilm formation,,43225736,10.3389/fmicb.2026.1965865
+,bladder,,,43225403,10.21037/gpm-2025-1-78
+Staphylococcus aureus,,biofilm formation,,43224191,10.1186/s12866-026-05743-9
+Klebsiella pneumoniae,,,carbapenem,43224176,10.1186/s12866-026-05663-8
+Escherichia coli,,,,43224166,10.1186/s12866-026-05746-6
+Staphylococcus aureus,,,,43224124,10.1007/s10103-026-05137-3
+Staphylococcus aureus,mecA,,"methicillin, Methicillin",43219936,10.1002/cbdv.72045
+,,,Methicillin,43219227,10.2174/0113816128536430261207174717

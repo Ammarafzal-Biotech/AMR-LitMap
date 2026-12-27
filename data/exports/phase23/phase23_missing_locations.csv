@@ -1,0 +1,2 @@
+﻿"Gene_ID","Gene_Name","Description","Organism","Taxonomy_ID","Gene_Match","Species_Match","Status"
+"45574237","mecA","adaptor protein MecA","Staphylococcus aureus subsp. aureus DSM 20231","1241616","True","True","RETRIEVED_REQUIRES_MANUAL_REVIEW"

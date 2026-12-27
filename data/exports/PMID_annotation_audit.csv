@@ -1,0 +1,114 @@
+PMID,DOI,species,genes,mechanisms,antibiotics,has_species,has_genes,has_mechanism,has_antibiotics,evidence_status
+42247893,10.1016/j.micres.2026.128574,,,,,False,False,False,False,No annotations
+41877314,10.1021/acsinfecdis.5c01070,,,,,False,False,False,False,No annotations
+40278579,10.3390/toxics13040263,,,,,False,False,False,False,No annotations
+39436144,10.1128/msystems.01197-24,,,,,False,False,False,False,No annotations
+38543613,10.3390/microorganisms12030562,,,,,False,False,False,False,No annotations
+38246555,10.3168/jds.2023-23983,"Klebsiella pneumoniae, Acinetobacter baumannii, Staphylococcus aureus",,,,True,False,False,False,Species only
+37400174,10.1016/bs.aambs.2023.05.001,,,,,False,False,False,False,No annotations
+35944374,10.1016/j.psj.2022.102057,,,,,False,False,False,False,No annotations
+34882354,10.51620/0869-2084-2021-66-11-684-688,,,,,False,False,False,False,No annotations
+31200218,10.1016/j.watres.2019.06.009,,,,,False,False,False,False,No annotations
+27409235,10.3354/dao03013,,"blaTEM, tetC, blaOXA",,,False,True,False,False,Gene only
+25651994,10.3402/mehd.v26.25876,,,,,False,False,False,False,No annotations
+21133668,10.1586/eri.10.106,,,,,False,False,False,False,No annotations
+43241947,10.1111/iju.70767,Escherichia coli,,,,True,False,False,False,Species only
+43241718,10.1016/j.vetmic.2026.111341,,,,,False,False,False,False,No annotations
+43241485,10.1097/QCO.0000000000001257,,,,"penicillin, Penicillin",False,False,False,True,No annotations
+43241017,10.1016/j.jes.2025.11.046,,,,,False,False,False,False,No annotations
+43240969,10.1136/bmjopen-2026-122676,,,,,False,False,False,False,No annotations
+43240796,10.1016/j.ppl.2026.12.003,,,,,False,False,False,False,No annotations
+43240690,10.1016/j.pharma.2026.12.003,,,,,False,False,False,False,No annotations
+43240574,10.1055/a-3025-9063,,,,,False,False,False,False,No annotations
+43240516,10.1016/j.ecoenv.2026.121232,,,,,False,False,False,False,No annotations
+43240508,10.1016/j.theriogenology.2026.118407,,,,,False,False,False,False,No annotations
+43239688,,,,,,False,False,False,False,No annotations
+43239064,10.3390/md24120468,,,,,False,False,False,False,No annotations
+43239030,10.3390/md24120433,,,,,False,False,False,False,No annotations
+43237958,10.3390/diseases14120467,,tetM,,,False,True,False,False,Gene only
+43237902,10.3390/bios16120721,,,,,False,False,False,False,No annotations
+43237493,10.1128/spectrum.01822-26,,,,,False,False,False,False,No annotations
+43237454,10.1128/spectrum.02728-26,,,,,False,False,False,False,No annotations
+43236892,10.1039/d6md00812g,,,,,False,False,False,False,No annotations
+43236690,10.1093/jacamr/dlag295,,,,,False,False,False,False,No annotations
+43236534,10.1002/mco2.71251,,,,,False,False,False,False,No annotations
+43236514,10.1155/cjid/3809395,,,,,False,False,False,False,No annotations
+43236342,10.1155/ijm/2374056,,,,,False,False,False,False,No annotations
+43236059,10.3389/fcimb.2026.1982312,,,,,False,False,False,False,No annotations
+43235805,10.7499/j.issn.1008-8830.2607083,,,,,False,False,False,False,No annotations
+43235797,10.7499/j.issn.1008-8830.2607178,,,,,False,False,False,False,No annotations
+43235650,10.3760/cma.j.cn112150-20251226-01227,,,,,False,False,False,False,No annotations
+43235535,10.1111/jfd.70348,,,,,False,False,False,False,No annotations
+43235375,10.1186/s12910-026-01629-7,,,,,False,False,False,False,No annotations
+43235373,10.1186/s12917-026-05911-z,,,,,False,False,False,False,No annotations
+43235192,10.1186/s12941-026-00884-1,,,,,False,False,False,False,No annotations
+43235046,10.1186/s12863-026-01491-x,,,,,False,False,False,False,No annotations
+43234906,10.1038/s41522-026-01158-6,,,,,False,False,False,False,No annotations
+43234619,10.1002/cmdc.70626,Staphylococcus aureus,,,methicillin,True,False,False,True,Species only
+43234572,10.1016/j.ijtb.2026.04.014,,,,,False,False,False,False,No annotations
+43234570,10.1016/j.ijtb.2026.04.012,,,,,False,False,False,False,No annotations
+43234512,10.1016/j.foodres.2026.121401,,,,,False,False,False,False,No annotations
+43234497,10.1016/j.foodres.2026.121353,,,,,False,False,False,False,No annotations
+43234105,10.1016/j.ajic.2026.12.014,Acinetobacter baumannii,,,,True,False,False,False,Species only
+43233856,10.1016/j.diagmicrobio.2026.117843,,,,,False,False,False,False,No annotations
+43233727,10.1016/j.ijmmb.2026.101337,,,,Carbapenem,False,False,False,True,No annotations
+43231649,10.1093/milmed/usag573,,mecA,,,False,True,False,False,Gene only
+43231545,10.1073/pnas.2619915123,,,,,False,False,False,False,No annotations
+43231185,10.1093/infdis/jiag611,,,,"methicillin, Methicillin, vancomycin",False,False,False,True,No annotations
+43231135,10.1128/mbio.02916-26,,,,,False,False,False,False,No annotations
+43230998,10.1128/spectrum.02217-26,,,,,False,False,False,False,No annotations
+43230976,10.1128/spectrum.00804-26,,,,methicillin,False,False,False,True,No annotations
+43230282,10.4103/drj.drj_605_25,,,biofilm formation,,False,False,True,False,No annotations
+43230272,10.5339/qmj.2026.73,Staphylococcus aureus,,biofilm formation,,True,False,True,False,Species only
+43229985,10.1093/jacamr/dlag292,,,,,False,False,False,False,No annotations
+43229574,10.1002/mbo3.70491,,,,,False,False,False,False,No annotations
+43229002,10.1186/s12866-026-05722-0,,,,,False,False,False,False,No annotations
+43228956,10.1111/hel.70180,,,,,False,False,False,False,No annotations
+43228858,10.1038/s44259-026-00271-y,Escherichia coli,,,,True,False,False,False,Species only
+43228585,10.1071/SH26307,,,,,False,False,False,False,No annotations
+43228508,10.1016/j.ijtb.2026.08.016,,,,,False,False,False,False,No annotations
+43228465,10.1016/j.fm.2026.105383,Escherichia coli,,biofilm formation,,True,False,True,False,Species only
+43228354,10.1098/rsob.260182,,,,,False,False,False,False,No annotations
+43228139,10.1016/j.jgar.2026.12.015,,"blaCTX, blaNDM, blaKPC",,,False,True,False,False,Gene only
+43227448,10.33321/cdi.2026.50.071,,,,penicillin,False,False,False,True,No annotations
+43227335,10.2196/95708,,,,,False,False,False,False,No annotations
+43227243,10.1177/03000605261517884,,,,,False,False,False,False,No annotations
+43227184,10.1371/journal.pntd.0014938,,,,,False,False,False,False,No annotations
+43227146,10.1093/bib/bbag700,,,,,False,False,False,False,No annotations
+43226359,10.1038/s41598-026-74638-6,,,,,False,False,False,False,No annotations
+43226158,10.31348/2026/43,,,,,False,False,False,False,No annotations
+43226125,10.1172/jci.insight.209424,,,,,False,False,False,False,No annotations
+43226101,10.1093/jac/dkag430,,,,"methicillin, vancomycin",False,False,False,True,No annotations
+43226100,10.1093/jac/dkag442,Klebsiella pneumoniae,,,carbapenem,True,False,False,True,Species only
+43226098,10.1093/jac/dkag448,,,,,False,False,False,False,No annotations
+43226023,10.1039/d6cs01335j,,,,,False,False,False,False,No annotations
+43225843,10.14745/ccdr.v52i10a07,,,,,False,False,False,False,No annotations
+43225736,10.3389/fmicb.2026.1965865,,,biofilm formation,,False,False,True,False,No annotations
+43225418,10.1155/cjid/4769941,,,,,False,False,False,False,No annotations
+43225403,10.21037/gpm-2025-1-78,,,,,False,False,False,False,No annotations
+43225240,10.1155/vmi/6467542,,,,,False,False,False,False,No annotations
+43225146,10.3389/fbioe.2026.1989698,,,,,False,False,False,False,No annotations
+43225032,10.4014/jmb.2609.09009,,,,,False,False,False,False,No annotations
+43224463,10.1186/s13059-026-04257-x,,,,,False,False,False,False,No annotations
+43224413,10.1186/s12917-026-05984-w,,,,,False,False,False,False,No annotations
+43224401,10.1186/s12917-026-05894-x,,,,,False,False,False,False,No annotations
+43224361,10.1186/s12906-026-05617-7,,,,,False,False,False,False,No annotations
+43224191,10.1186/s12866-026-05743-9,Staphylococcus aureus,,biofilm formation,,True,False,True,False,Species only
+43224176,10.1186/s12866-026-05663-8,Klebsiella pneumoniae,,,carbapenem,True,False,False,True,Species only
+43224166,10.1186/s12866-026-05746-6,Escherichia coli,,,,True,False,False,False,Species only
+43224124,10.1007/s10103-026-05137-3,Staphylococcus aureus,,,,True,False,False,False,Species only
+43223973,10.1038/s41467-026-80484-x,,,,,False,False,False,False,No annotations
+43223938,10.1038/s41467-026-79764-3,,,,,False,False,False,False,No annotations
+43223452,10.1016/j.cmi.2026.12.016,,,,,False,False,False,False,No annotations
+43222672,10.2196/97354,,,,,False,False,False,False,No annotations
+43222304,10.1099/jmm.0.002240,,,,,False,False,False,False,No annotations
+43222297,10.1099/mic.0.001818,,,,,False,False,False,False,No annotations
+43221806,10.4103/ijmy.ijmy_152_26,,,,,False,False,False,False,No annotations
+43221796,10.4103/ijmy.ijmy_165_26,,,,,False,False,False,False,No annotations
+43221795,10.4103/ijmy.ijmy_161_26,,,,,False,False,False,False,No annotations
+43220464,10.1128/spectrum.03069-26,,,,,False,False,False,False,No annotations
+43219936,10.1002/cbdv.72045,Staphylococcus aureus,mecA,,"methicillin, Methicillin",True,True,False,True,Species + Gene
+43219511,10.7717/peerj.22074,,,,,False,False,False,False,No annotations
+43219227,10.2174/0113816128536430261207174717,,,,Methicillin,False,False,False,True,No annotations
+43219167,10.1002/jac5.70354,,,,,False,False,False,False,No annotations
+43219062,10.1002/ppul.71977,,,,,False,False,False,False,No annotations

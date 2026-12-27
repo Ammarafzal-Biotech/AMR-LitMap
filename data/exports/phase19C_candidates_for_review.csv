@@ -1,0 +1,2 @@
+PMID,species,resistance_gene,phase_match,abstract_supported,phase15_eligible,phase17_eligible,species_verified,gene_verified,final_adjudication_passed,canonical_network_eligible,final_status
+43219936,STAPHYLOCOCCUS AUREUS,MECA,True,True,False,False,False,False,False,False,ABSTRACT_SUPPORTED_CANDIDATE

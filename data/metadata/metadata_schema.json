@@ -1,0 +1,13 @@
+{
+    "PMID": "string",
+    "DOI": "string",
+    "title": "string",
+    "authors": "list[string]",
+    "year": "integer",
+    "journal": "string",
+    "abstract": "string",
+    "bacterial_taxa": "list[string]",
+    "AMR_genes": "list[string]",
+    "resistance_mechanisms": "list[string]",
+    "antibiotic_classes": "list[string]"
+}

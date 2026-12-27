@@ -1,0 +1,4 @@
+﻿species,gene,priority,evidence_records,direct_assay_candidates,producer_unresolved,cooccurrence_only,negation_review,PMIDs,next_action
+Klebsiella pneumoniae,blaOXA-48-like,P2_PRODUCER_LABEL_REQUIRES_GENOTYPE_CONFIRMATION,3,0,3,0,0,43226100,Do not infer gene detection from producer wording; locate isolate-level PCR/WGS evidence.
+Staphylococcus aureus,mecA,P3_CONTEXT_ONLY_NOT_VALIDATED,4,0,0,3,0,43219936,Keep as literature context; do not create a validated network edge.
+Staphylococcus aureus,intI1,P3_CONTEXT_ONLY_NOT_VALIDATED,1,0,0,1,0,43219936,Keep as literature context; do not create a validated network edge.

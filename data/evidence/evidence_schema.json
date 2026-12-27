@@ -1,0 +1,9 @@
+{
+    "evidence_id": "string",
+    "PMID": "string",
+    "experiment_type": "string",
+    "MIC_value": "float",
+    "unit": "string",
+    "observation": "string",
+    "confidence_score": "float"
+}

@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d3" for="edge" attr.name="evidence" attr.type="string" />
+  <key id="d2" for="edge" attr.name="PMID" attr.type="string" />
+  <key id="d1" for="node" attr.name="node_type" attr.type="string" />
+  <key id="d0" for="node" attr.name="label" attr.type="string" />
+  <graph edgedefault="undirected">
+    <node id="Staphylococcus aureus">
+      <data key="d0">Staphylococcus aureus</data>
+      <data key="d1">SPECIES</data>
+    </node>
+    <node id="mecA">
+      <data key="d0">mecA</data>
+      <data key="d1">RESISTANCE_GENE</data>
+    </node>
+    <edge source="Staphylococcus aureus" target="mecA">
+      <data key="d2">43219936</data>
+      <data key="d3">ABSTRACT_SUPPORTED</data>
+    </edge>
+  </graph>
+</graphml>

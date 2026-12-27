@@ -1,0 +1,10 @@
+{
+  "phase": "21N_retry",
+  "created_utc": "2026-12-26T14:27:51.023404+00:00",
+  "articles": 2,
+  "xml_retrieved": 1,
+  "no_pmcid": 1,
+  "retry_failed": 0,
+  "audit_csv": "D:\\AMR-LitMap\\data\\exports\\phase21N_repository_recovery\\phase21N_retry\\phase21N_retry_audit.csv",
+  "important": "A missing PMCID means this PMC full-text route is unavailable; it does not prove the article has no full text anywhere. A retrieved XML file is source material, not biological validation."
+}

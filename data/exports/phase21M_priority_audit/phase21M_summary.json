@@ -1,0 +1,27 @@
+{
+  "phase": "21M",
+  "created_utc": "2026-12-26T14:23:23.075591+00:00",
+  "articles": 16,
+  "evidence_records": 8,
+  "species_gene_pairs": 3,
+  "article_retrieval_status_counts": {
+    "FULL_TEXT_RETRIEVED": 2,
+    "ABSTRACT_ONLY_FULLTEXT_UNAVAILABLE": 5,
+    "ABSTRACT_ONLY_NO_PMCID": 9
+  },
+  "evidence_adjudication_counts": {
+    "CO_OCCURRENCE_ONLY": 4,
+    "BACKGROUND_OR_PROPOSED_CONTEXT": 1,
+    "RESISTANCE_PRODUCER_PHENOTYPE_OR_GENOTYPE_UNRESOLVED": 3
+  },
+  "priority_pairs": {
+    "P2_PRODUCER_LABEL_REQUIRES_GENOTYPE_CONFIRMATION": 1,
+    "P3_CONTEXT_ONLY_NOT_VALIDATED": 2
+  },
+  "validated_edges": 0,
+  "interpretation": "This phase prioritizes follow-up; it does not validate biological edges. Only direct, isolate-linked experimental gene detection supported by the primary article and/or supplementary data can be promoted after manual review.",
+  "outputs": [
+    "D:\\AMR-LitMap\\data\\exports\\phase21M_priority_audit\\phase21M_species_gene_priority.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21M_priority_audit\\phase21M_article_followup.csv"
+  ]
+}

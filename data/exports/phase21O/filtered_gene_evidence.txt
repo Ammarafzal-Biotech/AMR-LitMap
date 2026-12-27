@@ -1,0 +1,19 @@
+﻿Molecular analysis revealed that 91.67% of isolates carried mecA, while 75% harbored intI1.
+Isolates were classified as MDRâ€MRSA only when they fulfilled both the MRSA and MDR criteria.Genomic DNA Isolation and Polymerase Chain Reaction (PCR)Genomic DNA from the isolates was extracted using a thermal lysis protocol.
+aureus, and the presence of class 1 integron gene were confirmed by PCR using primers specific to resistance gene, mecA and intIâ€1, respectively.
+PCR amplification was performed in a total reaction volume of 25Â ÂµL containing 5Â ÂµL of template DNA, 12.5Â ÂµL of master mix (Thermo Scientific), 1Â ÂµL of each forward and reverse primer (Inqaba Biotech), and 5.5Â ÂµL of nucleaseâ€free water.
+The primer details and thermocycling conditions are presented in TableÂ 1.1TABLEThe nucleotide sequences of primers and their annealing temperatures.Primer's nameGeneSequence (5â€²â€3â€²)Amplicon size (bp)Tm (Â°C)ReferencesmecAâ€FmecAAAAATCGATGGTAAAGGTTGGC53358[16]mecAâ€RAGTTCTGCAGTACCGGATTTGCintI_1â€FintIâ€1GGTCAAGGATCTGGATTTCG43658[17]intI_1â€RACATGCGTGTAAATATCGTCBiofilm AssayBiofilm formation was assessed using a quantitative crystal violet microtiter plate assay following the protocol described by [18].
+*Correlation is significant at the 0.05 level (2â€tailed).aCannot be computed because at least one of the variables is constant.Detection of the mecA and intIâ€1 Gene by PCRTo determine the genetic basis of antibiotic resistance, the target genes were amplified using polymerase chain reaction.
+This molecular approach confirmed the presence of resistance genes in S.
+Phenotypic antimicrobial susceptibility testing indicated methicillin resistance, while PCR analysis detected the mecA gene (533Â bp), which is responsible for methicillin resistance.
+In addition, the IntI1 gene (436Â bp), associated with the dissemination of AMR among bacterial populations, was also identified.
+Representative gel electrophoresis images are presented in Figure S1.Distribution of Antibiotic Resistance Genes in S.
+aureus Isolated From Diabetic Foot Ulcer PatientsThe distribution of antibiotic resistance genes (ARGs) among bacterial isolates from DFUs revealed significant interspecies variability, with S.
+aureus exhibiting a 75% prevalence of the integronâ€associated Intâ€1 gene (9/12 isolates) and mecA detection rate (91.67%, 11/12), suggesting complete methicillin resistance despite robust horizontal gene transfer potential.
+This suggests a history of indiscriminate antibiotic use and establishes these isolates as a potent reservoir for the dissemination of resistance genes.
+aureus was genotypically identified through PCR technique following confirmation of S.
+aureus, MRSA was detected by presence of the mecA gene.
+Our study detected the mecA gene in 91.67% of isolates, which is lower than previously published reports from Bangladesh: 15.38% [27], 25% [30, 31].
+In addition, the results serve as the basis for further studies of plantâ€based antimicrobial drugs and the need for more characterization of the individual bioactive constituents.ConclusionOur primary findings mention mecA gene 91.67%, Class 1 inton 75% of S.
+A.Sudjarwo, etÂ al., â€œDetection of mecA Gene and Methicillinâ€Resistant Staphylococcus aureus (MRSA) Isolated From Milk and Risk Factors From Farms in Probolinggo, Indonesiaâ€ F1000Research11 (2022): 722.M.
+M.Rahman, â€œPhenotypic and Genotypic Characterization of mecA gene in Methicillinâ€Resistant Staphylococcus aureus With Detection of Homologous Sequences Isolated From Hospital Acquired Infection Patients Admitted at a Tertiary Care Hospital in Dhaka City of Bangl,â€ Bangladesh Journal of Infectious Diseases11, no.

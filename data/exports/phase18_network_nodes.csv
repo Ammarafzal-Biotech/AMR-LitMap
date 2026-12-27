@@ -1,0 +1,3 @@
+id,label,node_type
+Staphylococcus aureus,Staphylococcus aureus,SPECIES
+mecA,mecA,RESISTANCE_GENE

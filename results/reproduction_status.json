@@ -1,0 +1,31 @@
+{
+  "generated_for": "AMR-LitMap reproduction status",
+  "root": "D:\\AMR-LitMap",
+  "python": "3.14.9",
+  "git_commit": null,
+  "counts": {
+    "metadata_records": 113,
+    "evidence_records": 113,
+    "candidate_proteins": 13,
+    "validated_edge_rows": 0
+  },
+  "checksums": {
+    "metadata_complete_v2.csv": "99509a2cfe4cca5f632fd179247cdb8eb21218c26e768a43bf275aca9caecd42",
+    "evidence_extracted_v3.csv": "c8bd574fcc691fe682bfe82f8c57dc563b372402a4e79722e45bea08ba010a7e",
+    "AMR_FINAL_INTEGRATED_MASTER.csv": "a7181068623620da90e6276f631a8a786a86ad5dfa1426a71b29987c5eea6d5d"
+  },
+  "stage_status": {
+    "literature_extraction": "present (113 records, 27 with any annotation)",
+    "candidate_annotation": "present (annotation-based; validation pending)",
+    "reference_database_validation": "NOT IMPLEMENTED - AMRFinderPlus/CARD not installed; mecA reference file is not a clean CDS",
+    "evidence_grading": "NOT IMPLEMENTED - schema in docs/EVIDENCE_GRADING.md",
+    "network": "derived; 1 edge (Staphylococcus aureus-mecA), abstract-supported only",
+    "mechanism_classification": "NOT IMPLEMENTED - vocabulary in docs/EVIDENCE_GRADING.md"
+  },
+  "claims": {
+    "confirmed_amr_genes": 0,
+    "annotation_candidates": 13,
+    "validated_edge_rows": 0
+  },
+  "disclaimer": "Status only. annotation_candidates are not confirmed AMR genes. validated_edge_rows is the row count of the validated-edges table, which is currently zero."
+}

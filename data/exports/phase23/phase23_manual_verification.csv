@@ -1,0 +1,2 @@
+﻿"Gene","Organism","Accession","Locus_Tag","Protein_ID","Coordinates","Product","Functional_Class","AMR_Interpretation","Evidence_Type","Manual_Verification","Include_in_AMR_Count"
+"mecA","Staphylococcus aureus","CP011526.1","AA076_04890","AKJ16851.1","969727-970446","Competence negative regulator MecA","Competence-associated protein","NOT_RESISTANCE_mecA","Computational protein homology annotation","COMPLETED","False"

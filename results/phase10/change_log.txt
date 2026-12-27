@@ -1,0 +1,5 @@
+# Phase 10: Change Log
+- Refined methodology to clarify "abstract-level mining".
+- Added explicit limitations regarding heuristic keyword matching.
+- Strengthened the Results section to highlight co-occurrence patterns.
+- Verified PMID indexing and statistical consistency.

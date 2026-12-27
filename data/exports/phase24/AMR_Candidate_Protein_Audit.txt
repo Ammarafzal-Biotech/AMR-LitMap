@@ -1,0 +1,113 @@
+﻿
+  data\exports\phase23\CP011526.1.gb:17346:     CDS             969727..970446
+  data\exports\phase23\CP011526.1.gb:17347:                     /locus_tag="AA076_04890"
+  data\exports\phase23\CP011526.1.gb:17348:                     /inference="EXISTENCE: similar to AA
+  data\exports\phase23\CP011526.1.gb:17349:                     sequence:SwissProt:Q5HH86.1"
+  data\exports\phase23\CP011526.1.gb:17350:                     /note="Derived by automated computational analysis using
+  data\exports\phase23\CP011526.1.gb:17351:                     gene prediction method: Protein Homology."
+  data\exports\phase23\CP011526.1.gb:17352:                     /codon_start=1
+  data\exports\phase23\CP011526.1.gb:17353:                     /transl_table=11
+> data\exports\phase23\CP011526.1.gb:17354:                     /product="competence negative regulator MecA"
+  data\exports\phase23\CP011526.1.gb:17355:                     /protein_id="AKJ16851.1"
+  data\exports\phase23\CP011526.1.gb:17356:                     /translation="MRIERVDDTTVKLFITYSDIEARGFSREDLWTNRKRGEEFFWSM
+  data\exports\phase23\CP011526.1.gb:17357:                     MDEINEEEDFVVEGPLWIQVHAFEKGVEVTISKSKNEDMMNMSDDDATDQFDEQVQEL
+  data\exports\phase23\CP011526.1.gb:17358:                     LAQTLEGEDQLEELFEQRTKEKEAQGSKRQKSSARKNTRTIIVKFNDLEDVINYAYHS
+  data\exports\phase23\CP011526.1.gb:17359:                     NPITTEFEDLLYMVDGTYYYAVYFDSHVDQEVINDSYSQLLEFAYPTDRTEVYLNDYA
+  data\exports\phase23\CP011526.1.gb:17360:                     KIIMSHNVTAQVRRYFPETTE"
+  data\exports\phase23\CP011526.1.gb:17361:     gene            970567..971553
+  data\exports\phase23\CP011526.1.gb:17362:                     /locus_tag="AA076_04895"
+  data\exports\phase23\CP011526.1.gb:17363:     CDS             970567..971553
+  data\exports\phase23\CP011526.1.gb:17364:                     /locus_tag="AA076_04895"
+  data\exports\phase23\CP011526.1.gb:17365:                     /inference="EXISTENCE: similar to AA
+  data\exports\phase23\CP011526.1.gb:17366:                     sequence:RefSeq:WP_000959288.1"
+  data\exports\phase23\CP011526.1.gb:18454:     CDS             1032994..1034187
+  data\exports\phase23\CP011526.1.gb:18455:                     /locus_tag="AA076_05200"
+  data\exports\phase23\CP011526.1.gb:18456:                     /inference="EXISTENCE: similar to AA
+  data\exports\phase23\CP011526.1.gb:18457:                     sequence:RefSeq:WP_000671242.1"
+  data\exports\phase23\CP011526.1.gb:18458:                     /note="Derived by automated computational analysis using
+  data\exports\phase23\CP011526.1.gb:18459:                     gene prediction method: Protein Homology."
+  data\exports\phase23\CP011526.1.gb:18460:                     /codon_start=1
+  data\exports\phase23\CP011526.1.gb:18461:                     /transl_table=11
+> data\exports\phase23\CP011526.1.gb:18462:                     /product="methicillin resistance protein FmtA"
+  data\exports\phase23\CP011526.1.gb:18463:                     /protein_id="AKJ16910.1"
+  data\exports\phase23\CP011526.1.gb:18464:                     /translation="MKFNKVKLVIHACVLLFIIISIALIFHRLQTKTHSIDPIHKETK
+  data\exports\phase23\CP011526.1.gb:18465:                     LSDNEKYLVDRNKEKVAPSKLKEVYNSKDPKYKKIDKYLQSSLFNGSVAIYENGKLKM
+  data\exports\phase23\CP011526.1.gb:18466:                     SKGYGYQDFEKGIKNTPNTMFLIGSAQKFSTGLLLKQLEEEHKININDPVSKYLPWFK
+  data\exports\phase23\CP011526.1.gb:18467:                     TSKPIPLKDLMLHQSGLYKYKSSKDYKNLDQAVKAIQKRGIDPKKYKKHMYNDGNYLV
+  data\exports\phase23\CP011526.1.gb:18468:                     LAKVIEEVTGKSYAENYYTKIGDPLKLQHTAFYDEQPFKKYLAKGYAYNSTGLSFLRP
+  data\exports\phase23\CP011526.1.gb:18469:                     NILDQYYGAGNLYMTPTDMGKLITQIQQYKLFSPKITNPLLHEFGTKKYPDEYRYGFY
+  data\exports\phase23\CP011526.1.gb:18470:                     AKPTLNRLNGGFFGQVFTVYYNDKYVVVLALNVKGNNEVRIKHIYNDILKQNKPYNTK
+  data\exports\phase23\CP011526.1.gb:18471:                     GVIVQ"
+  data\exports\phase23\CP011526.1.gb:18472:     gene            complement(1034724..1035014)
+  data\exports\phase23\CP011526.1.gb:18473:                     /locus_tag="AA076_05205"
+  data\exports\phase23\CP011526.1.gb:18474:     CDS             complement(1034724..1035014)
+  data\exports\phase23\CP011526.1.gb:22175:     CDS             1232530..1233774
+  data\exports\phase23\CP011526.1.gb:22176:                     /locus_tag="AA076_06220"
+  data\exports\phase23\CP011526.1.gb:22177:                     /inference="EXISTENCE: similar to AA
+  data\exports\phase23\CP011526.1.gb:22178:                     sequence:RefSeq:WP_017431481.1"
+  data\exports\phase23\CP011526.1.gb:22179:                     /note="Derived by automated computational analysis using
+  data\exports\phase23\CP011526.1.gb:22180:                     gene prediction method: Protein Homology."
+  data\exports\phase23\CP011526.1.gb:22181:                     /codon_start=1
+  data\exports\phase23\CP011526.1.gb:22182:                     /transl_table=11
+> data\exports\phase23\CP011526.1.gb:22183:                     /product="methicillin resistance protein"
+  data\exports\phase23\CP011526.1.gb:22184:                     /protein_id="AKJ17109.1"
+  data\exports\phase23\CP011526.1.gb:22185:                     /translation="MKFSTLSEEEFTNYTKKHFKHYTQSIELYNYRNKINHEAHIVGV
+  data\exports\phase23\CP011526.1.gb:22186:                     KNDKNEVIAACLLTEARIFKFYKYFYSHRGPLLDYFDAKLVCYFFKELSKFIYKNRGV
+  data\exports\phase23\CP011526.1.gb:22187:                     FILVDPYLIENLRDANGRIIKNYNNSVIVKMLGKIGYLHQGYTTGYSNKSQIRWISVL
+  data\exports\phase23\CP011526.1.gb:22188:                     DLKDKDENQLLKEMEYQTRRNIKKTIEIGVKVEDLSIEETNRFYKLFQMAEEKHGFHF
+  data\exports\phase23\CP011526.1.gb:22189:                     MNEDYFKRMQEIYKDKAMLKIACINLNEYQDKLKIQLLKIENEMMTVNRALNENPNSK
+  data\exports\phase23\CP011526.1.gb:22190:                     KNKSKLNQLNMQLSSINNRISKTEELIFEDGPVLDLAAALFICTDDEVYYLSSGSNPK
+  data\exports\phase23\CP011526.1.gb:22191:                     YNQYMGAYHLQWHMIKYAKSHNINRYNFYGITGVFSNEADDFGVQQFKKGFNAHVEEL
+  data\exports\phase23\CP011526.1.gb:22192:                     IGDFIKPVRPILYKFAKLIYKV"
+  data\exports\phase23\CP011526.1.gb:22193:     gene            1233947..1234819
+  data\exports\phase23\CP011526.1.gb:22194:                     /locus_tag="AA076_06225"
+  data\exports\phase23\CP011526.1.gb:22195:     CDS             1233947..1234819
+  data\exports\phase23\CP011526.1.gb:38934:     CDS             complement(2159678..2167114)
+  data\exports\phase23\CP011526.1.gb:38935:                     /locus_tag="AA076_10935"
+  data\exports\phase23\CP011526.1.gb:38936:                     /inference="EXISTENCE: similar to AA
+  data\exports\phase23\CP011526.1.gb:38937:                     sequence:RefSeq:WP_001048295.1"
+  data\exports\phase23\CP011526.1.gb:38938:                     /note="Derived by automated computational analysis using
+  data\exports\phase23\CP011526.1.gb:38939:                     gene prediction method: Protein Homology."
+  data\exports\phase23\CP011526.1.gb:38940:                     /codon_start=1
+  data\exports\phase23\CP011526.1.gb:38941:                     /transl_table=11
+> data\exports\phase23\CP011526.1.gb:38942:                     /product="methicillin resistance protein FmtB"
+  data\exports\phase23\CP011526.1.gb:38943:                     /protein_id="AKJ17985.1"
+  data\exports\phase23\CP011526.1.gb:38944:                     /translation="MNLFRQQKFSIRKFNVGIFSALIATVTFISTNPTTASAAEQNQP
+  data\exports\phase23\CP011526.1.gb:38945:                     AQNQPAQPADANTQPNANAGAQANPTAQPAAPANQGQPAVQPANQGGQANPAGGAAQP
+  data\exports\phase23\CP011526.1.gb:38946:                     NTQPAGQGDQADPNNAAQAQPGNQATPANQAGQGNNQATPNNNATPANQTQPANAPAA
+  data\exports\phase23\CP011526.1.gb:38947:                     AQPAAPVAANAQTQDPNASNTGEGSINTTLTFDDPAISTDENRQDPTVTVTDKVNGYS
+  data\exports\phase23\CP011526.1.gb:38948:                     LINNGKIGFVNSELRRSDMFDKNNPQNYQAKGNVAALGRVNANDSTDHGNFNGISKTV
+  data\exports\phase23\CP011526.1.gb:38949:                     NVKPDSELIINFTTMQTNSKQGATNLVIKDAKKNTELATVNVAKTGTAHLFKVPTDAD
+  data\exports\phase23\CP011526.1.gb:38950:                     RLDLQFIPDNTAVADASRITTNKDGYKYYSFIDNVGLFSGSHLYVKNRDLAPKATNNK
+  data\exports\phase23\CP011526.1.gb:38951:                     EYTINTEIGNNGNFGASLKADQFKYEVTLPQGVTYVNNSLTTTFPNGNEDSTVLKNMT
+  data\exports\phase23\CP011526.1.gb:38952:                     VNYDQNANKVTFTSQGVTTARGTHTKEVLFPDKSLKLSYKVNVANIDTPKNIDFNEKL
+  data\exports\phase23\CP011526.1.gb:38953:                     TYRTASDVVINNAQPEVTLTADPFSVAVEMNKDALQQQVNSQVDNSHYTTASIAEYNK
+  data\exports\phase23\CP011526.1.gb:38954:                     LKQQADTILNEDANHVKTANRASQADIDGLVTKLQAALIDNQAAIAELDTKAQEKVTA
+  data\exports\phase23\CP011526.1.gb:43741:                     /translation="MKRFVATVLLLLVFISGCGNDKYVKEIDEAVKIQNQKQEQLAKK
+  data\exports\phase23\CP011526.1.gb:43742:                     GNGDRVDHFERKDANIYVYDKDKIIILAYKPLSNDDEVHYYAYDFSDKRVSYKQDFDS
+  data\exports\phase23\CP011526.1.gb:43743:                     RRYYQQHDADYHEENMTN"
+  data\exports\phase23\CP011526.1.gb:43744:     gene            2413715..2414965
+  data\exports\phase23\CP011526.1.gb:43745:                     /locus_tag="AA076_12315"
+  data\exports\phase23\CP011526.1.gb:43746:     CDS             2413715..2414965
+  data\exports\phase23\CP011526.1.gb:43747:                     /locus_tag="AA076_12315"
+  data\exports\phase23\CP011526.1.gb:43748:                     /inference="EXISTENCE: similar to AA
+> data\exports\phase23\CP011526.1.gb:43749:                     sequence:RefSeq:WP_001012225.1"
+  data\exports\phase23\CP011526.1.gb:43750:                     /note="Derived by automated computational analysis using
+  data\exports\phase23\CP011526.1.gb:43751:                     gene prediction method: Protein Homology."
+  data\exports\phase23\CP011526.1.gb:43752:                     /codon_start=1
+  data\exports\phase23\CP011526.1.gb:43753:                     /transl_table=11
+> data\exports\phase23\CP011526.1.gb:43754:                     /product="methicillin resistance protein"
+  data\exports\phase23\CP011526.1.gb:43755:                     /protein_id="AKJ18246.1"
+  data\exports\phase23\CP011526.1.gb:43756:                     /translation="MNFVTLTSDEFNAFTTKHFSHYTQSAIHYNHRVDLKGDVHLVGV
+  data\exports\phase23\CP011526.1.gb:43757:                     KDDNGQVIAGCLLTEARTLKFFKYFYTHRGPVMDYTNQSLVAFFFKALTSYLKKHNCL
+  data\exports\phase23\CP011526.1.gb:43758:                     YVLVDPYLIENLRNADGEIVKSYDNRAFVRTMDKLGYKHQGFPVGYDSMSQIRWLSVL
+  data\exports\phase23\CP011526.1.gb:43759:                     DLKDKTEDQLLKEMDYQTRRNIKKTYDIGVKTKTLTIDETQTFFDLFHMAEEKHGFKF
+  data\exports\phase23\CP011526.1.gb:43760:                     RELPYFEEMQKLYDDHAMLKLAYIDLNEYLKTLQLKQQQLTAELSGVEEALEESPNSK
+  data\exports\phase23\CP011526.1.gb:43761:                     KNKTKRTQLEQQLNSNKRKIDNTIEQIEQDGAVLNLASALFIYNEHEVYYLSSGSNPK
+  data\exports\phase23\CP011526.1.gb:43762:                     YNAYMGAYHLQWEMIKFAKAHHIDRYNFYGITGDFSESSEDYGVQQFKKGFNAHVEEY
+  data\exports\phase23\CP011526.1.gb:43763:                     IGDFIKPIKPLLYKVQTYLNHKRR"
+  data\exports\phase23\CP011526.1.gb:43764:     gene            complement(2415062..2415793)
+  data\exports\phase23\CP011526.1.gb:43765:                     /locus_tag="AA076_12320"
+  data\exports\phase23\CP011526.1.gb:43766:     CDS             complement(2415062..2415793)
+
+

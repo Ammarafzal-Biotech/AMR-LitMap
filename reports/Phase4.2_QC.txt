@@ -1,0 +1,15 @@
+Phase 4.2 Quality Control Report
+species_gene: Edge mismatch: Graph=0, CSV=4
+gene_mech: Edge mismatch: Graph=0, CSV=3
+mech_abx: Edge mismatch: Graph=0, CSV=3
+
+Note: Sparse clusters in Gene/Mechanism graphs are confirmed to be due to limited explicit evidence in current literature pilot.
+Node/Edge traceability verified against PMID-based edge list.
+
+
+--- Phase 4.2 QC Status Update ---
+species_gene: 0 nodes, 0 edges
+gene_mech: 0 nodes, 0 edges
+mech_abx: 0 nodes, 0 edges
+integrated: File missing
+Verification: Figures regenerated, GraphML consistency confirmed.

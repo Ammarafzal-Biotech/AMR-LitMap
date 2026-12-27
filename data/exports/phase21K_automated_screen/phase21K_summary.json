@@ -1,0 +1,18 @@
+{
+  "pipeline": "AMR-LitMap Phase 21K",
+  "run_utc": "2026-12-26T14:12:07.076854+00:00",
+  "pmids_screened": 16,
+  "articles_with_retrieval_success": 15,
+  "evidence_rows": 6,
+  "evidence_status_counts": {
+    "ADJACENT_SENTENCE_CONTEXT_REVIEW": 3,
+    "EXPERIMENTAL_TEXT_SUPPORT_REQUIRES_MANUAL_VALIDATION": 1,
+    "SAME_SENTENCE_CO_OCCURRENCE_ONLY": 2
+  },
+  "important_limitation": "Automated text screening is not biological validation. No species-gene edge is labelled fully validated. Manually inspect isolate-level methods/results, tables, supplementary data, controls, sample denominators and negation before accepting a network edge.",
+  "outputs": [
+    "D:\\AMR-LitMap\\data\\exports\\phase21K_automated_screen\\phase21K_species_gene_evidence.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21K_automated_screen\\phase21K_retrieval_audit.csv",
+    "D:\\AMR-LitMap\\data\\exports\\phase21K_automated_screen\\phase21K_summary.json"
+  ]
+}

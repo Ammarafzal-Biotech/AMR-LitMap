@@ -1,0 +1,17 @@
+PMID,species,resistance_gene,phase_match,abstract_supported,phase15_eligible,phase17_eligible,species_verified,gene_verified,final_adjudication_passed,canonical_network_eligible,final_status
+43219936,STAPHYLOCOCCUS AUREUS,MECA,True,True,False,False,False,False,False,False,ABSTRACT_SUPPORTED_CANDIDATE
+43224124,STAPHYLOCOCCUS AUREUS,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43224166,ESCHERICHIA COLI,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43224176,KLEBSIELLA PNEUMONIAE,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43224191,STAPHYLOCOCCUS AUREUS,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43226100,KLEBSIELLA PNEUMONIAE,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43228139,,BLACTX | BLANDM | BLAKPC,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43228465,ESCHERICHIA COLI,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43228585,NEISSERIA GONORRHOEAE,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43228858,ESCHERICHIA COLI,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43230272,STAPHYLOCOCCUS AUREUS,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43231649,,MECA,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43234105,ACINETOBACTER BAUMANNII,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43234619,STAPHYLOCOCCUS AUREUS,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43237958,,TETM,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW
+43241947,ESCHERICHIA COLI,,True,False,False,False,False,False,False,False,HELD_FOR_REVIEW

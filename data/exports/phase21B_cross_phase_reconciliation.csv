@@ -1,0 +1,17 @@
+PMID,in_phase15,in_phase17,in_phase19C,species,genes,validation_status,network_edge_eligible,final_status
+43219936,True,True,True,Staphylococcus aureus,mecA,ABSTRACT_SUPPORTED,True,ABSTRACT_SUPPORTED_CANDIDATE
+43224124,True,True,True,Staphylococcus aureus,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43224166,True,True,True,Escherichia coli,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43224176,True,True,True,Klebsiella pneumoniae,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43224191,True,True,True,Staphylococcus aureus,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43226100,True,True,True,Klebsiella pneumoniae,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43228139,True,True,True,,blaCTX | blaNDM | blaKPC,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43228465,True,True,True,Escherichia coli,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43228585,True,True,True,Neisseria gonorrhoeae,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43228858,True,True,True,Escherichia coli,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43230272,True,True,True,Staphylococcus aureus,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43231649,True,True,True,,mecA,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43234105,True,True,True,Acinetobacter baumannii,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43234619,True,True,True,Staphylococcus aureus,,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43237958,True,True,True,,tetM,NOT_VALIDATED,False,HELD_FOR_REVIEW
+43241947,True,True,True,Escherichia coli,,NOT_VALIDATED,False,HELD_FOR_REVIEW
