@@ -92,6 +92,9 @@ desktop.ini
 *_backup*
 *.orig
 
+# --- Generated artifacts ---
+results/reproduction_status.json
+
 # --- Logs --------------------------------------------------------------------
 *.log
 logs/
