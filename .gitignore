@@ -73,7 +73,10 @@ OllamaModels/
 # NOTE: *.pdb above also matches BLAST's "Pdb" index. If you ever add real
 # PDB structure files, use a negation such as !structures/**/*.pdb below them.
 
-# --- Temporary, backup and checkpoint files ----------------------------------
+# --- Backups and temporary, checkpoint files ---
+Backups/
+backup/
+-------------------------------
 *.bak
 *.old
 *.tmp
