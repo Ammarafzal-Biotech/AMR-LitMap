@@ -1,0 +1,26 @@
+query,source,endpoint,http_status,records_returned,cards_rendered_page1,notes
+mecA,NCBI Gene,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+mecA,NCBI Protein,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+mecA,PubMed,esearch/esummary/efetch.fcgi,200,8,5,abstracts via efetch for 3 IDs
+mecA,UniProt,rest.uniprot.org/uniprotkb/search,200,8,5,page 1 of 2
+mecA,Europe PMC,proxy_epmc.py -> europepmc webservices,200,25,0,hitCount 5484; first PMID None; abstract chars 1083; browser needs EPMC_PROXY
+blaZ,NCBI Gene,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+blaZ,NCBI Protein,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+blaZ,PubMed,esearch/esummary/efetch.fcgi,200,8,5,abstracts via efetch for 3 IDs
+blaZ,UniProt,rest.uniprot.org/uniprotkb/search,200,8,5,page 1 of 2
+blaZ,Europe PMC,proxy_epmc.py -> europepmc webservices,200,25,0,hitCount 872; first PMID 42168686; abstract chars 1041; browser needs EPMC_PROXY
+vanA,NCBI Gene,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+vanA,NCBI Protein,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+vanA,PubMed,esearch/esummary/efetch.fcgi,200,8,5,abstracts via efetch for 3 IDs
+vanA,UniProt,rest.uniprot.org/uniprotkb/search,200,8,5,page 1 of 2
+vanA,Europe PMC,proxy_epmc.py -> europepmc webservices,200,25,0,hitCount 2294; first PMID 42958470; abstract chars 2647; browser needs EPMC_PROXY
+tetM,NCBI Gene,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+tetM,NCBI Protein,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+tetM,PubMed,esearch/esummary/efetch.fcgi,200,8,5,abstracts via efetch for 3 IDs
+tetM,UniProt,rest.uniprot.org/uniprotkb/search,200,8,5,page 1 of 2
+tetM,Europe PMC,proxy_epmc.py -> europepmc webservices,200,25,0,hitCount 1271; first PMID 42380579; abstract chars 1320; browser needs EPMC_PROXY
+Staphylococcus aureus,NCBI Gene,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+Staphylococcus aureus,NCBI Protein,esearch/esummary.fcgi,200,8,5,rendered page 1 of 2
+Staphylococcus aureus,PubMed,esearch/esummary/efetch.fcgi,200,8,5,abstracts via efetch for 3 IDs
+Staphylococcus aureus,UniProt,rest.uniprot.org/uniprotkb/search,200,8,5,page 1 of 2
+Staphylococcus aureus,Europe PMC,proxy_epmc.py -> europepmc webservices,200,25,0,hitCount 165580; first PMID None; abstract chars 1444; browser needs EPMC_PROXY
