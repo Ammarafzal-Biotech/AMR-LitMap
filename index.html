@@ -84,21 +84,48 @@
                 background:var(--card-2);color:var(--text);border:1px solid var(--line)}
   .filter-hint{color:var(--faint);font-size:13px;margin-top:12px}
 
-  /* tables */
-  .table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);
-            border-radius:var(--radius-sm);background:var(--card-2)}
-  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
-  thead th{position:sticky;top:0;z-index:2;background:var(--well);text-align:left;
-        padding:12px 14px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
-        color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
-  tbody td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:top}
-  tbody tr:nth-child(even){background:rgba(255,255,255,.028)}
-  tbody tr:last-child td{border-bottom:0}
-  tbody tr:hover{background:rgba(34,211,238,.06)}
-  .table-candidates{min-width:1080px}
-  .table-literature{min-width:1180px}
+  /* tables: full-width containers, internal horizontal scroll, fixed minimum widths */
+  .table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;}
+  table{width:100%;min-width:1100px;table-layout:auto;white-space:normal;}
+  .table-candidates{min-width:1100px}
+  .table-literature{min-width:1100px}
   .table-datasets{min-width:860px}
   .table-unresolved{min-width:980px}
+
+  /* column minimums: keep IDs, accessions and numbers intact */
+  .table-candidates th:nth-child(1),.table-candidates td:nth-child(1){min-width:150px}  /* ProteinID */
+  .table-candidates th:nth-child(2),.table-candidates td:nth-child(2){min-width:130px}  /* LocusTag */
+  .table-candidates th:nth-child(3),.table-candidates td:nth-child(3){min-width:220px}  /* Product */
+  .table-candidates th:nth-child(4),.table-candidates td:nth-child(4){min-width:200px}  /* Class */
+  .table-candidates th:nth-child(5),.table-candidates td:nth-child(5){min-width:160px}  /* Grade */
+  .table-candidates th:nth-child(6),.table-candidates td:nth-child(6){min-width:220px}  /* hit */
+  .table-candidates th:nth-child(7),.table-candidates td:nth-child(7){min-width:110px}  /* Identity */
+  .table-candidates th:nth-child(8),.table-candidates td:nth-child(8){min-width:130px}  /* Coverage */
+  .table-candidates th:nth-child(9),.table-candidates td:nth-child(9){min-width:200px}  /* Status */
+
+  .table-literature th:nth-child(1),.table-literature td:nth-child(1){min-width:100px} /* PMID */
+  .table-literature th:nth-child(2),.table-literature td:nth-child(2){min-width:80px}   /* Year */
+  .table-literature th:nth-child(3),.table-literature td:nth-child(3){min-width:420px}  /* Title */
+  .table-literature th:nth-child(4),.table-literature td:nth-child(4){min-width:190px}  /* Organism */
+  .table-literature th:nth-child(5),.table-literature td:nth-child(5){min-width:170px}  /* Genes */
+  .table-literature th:nth-child(6),.table-literature td:nth-child(6){min-width:170px}  /* Mechanisms */
+  .table-literature th:nth-child(7),.table-literature td:nth-child(7){min-width:190px}  /* Antibiotics */
+
+  /* IDs and numeric values must not break into characters */
+  .nowrap{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  .mono{white-space:nowrap;overflow-wrap:normal}
+  /* article titles wrap naturally */
+  .title-cell{white-space:normal;overflow-wrap:anywhere;min-width:420px}
+
+  /* consistent padding and line height */
+  thead th{padding:12px 14px;line-height:1.35}
+  tbody td{padding:12px 14px;line-height:1.45}
+
+  /* the two data sections are always block-level and full width */
+  #candidatesSection,#literatureSection{display:block;width:100%;float:none;clear:both;}
+  .section{width:100%;min-width:0;max-width:100%;}
+  .wrap>*{min-width:0}
+
   .nowrap{white-space:nowrap}
   .title-cell{min-width:340px}
   .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
@@ -246,7 +273,7 @@
       </div>
     </div>
 
-    <div class="section">
+    <div class="section" id="candidatesSection">
       <div class="section-head">
         <h2>Candidate proteins</h2>
         <div class="hint">13 records · 5 G2 · 8 G1 · 0 confirmed. G2 = non-self hit ≥30% identity and ≥50% coverage; G1 = annotation only. Self-hits are never evidence.</div>
@@ -277,7 +304,7 @@
       </div>
     </div>
 
-    <div class="section">
+    <div class="section" id="literatureSection">
       <div class="section-head">
         <h2>Literature records</h2>
         <div class="hint">113 records. Evidence columns are populated only where the source supplied them. Author names are not included in the embedded dataset.</div>
