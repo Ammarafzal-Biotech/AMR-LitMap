@@ -581,29 +581,6 @@
 
 <div class="section">
       <div class="section-head">
-        <h2>Unresolved issues</h2>
-        <div class="hint">Scientific limitations are preserved and are not resolved by this portal.</div>
-        <button id="dlUnr" class="secondary" type="button">Unresolved CSV</button>
-      </div>
-      <div class="card" style="padding:16px">
-        <div class="table-wrap">
-          <table class="table-unresolved">
-            <colgroup>
-              <col style="width:130px"><col style="width:320px"><col style="width:190px">
-              <col style="width:130px"><col><col style="width:320px">
-            </colgroup>
-            <thead><tr>
-              <th scope="col">ID</th><th scope="col">Issue</th><th scope="col">Status</th>
-              <th scope="col">Severity</th><th scope="col">Detail</th><th scope="col">Next step</th>
-            </tr></thead>
-            <tbody id="unrBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-head">
         <h2>Open-Source AMR Data &amp; Resources</h2>
         <div class="hint">External databases, not locally synchronized data. None was queried to build this portal.</div>
       </div>
@@ -870,18 +847,6 @@ function renderResults(){
     state2.pageL = dir === "prev" ? Math.max(1, state2.pageL - 1) : Math.min(l.pages, state2.pageL + 1);
     renderResults();
   });
-
-  const unr = DATA.unresolved || [];
-  $("#unrBody").innerHTML = unr.length
-    ? unr.map(u => `<tr>
-        <td class="nowrap mono">${esc(u.id || u.ID || "")}</td>
-        <td>${esc(u.issue || u.Issue || "")}</td>
-        <td><span class="pill ${String(u.status || "").toLowerCase().includes("resolved") ? "g3" : "status-unresolved"}">${esc(u.status || "")}</span></td>
-        <td class="nowrap">${esc(u.severity || u.Severity || "—")}</td>
-        <td class="muted-small">${esc(u.detail || u.Detail || u.impact || "")}</td>
-        <td class="muted-small">${esc(u.next || u.Next || "")}</td>
-      </tr>`).join("")
-    : '<tr><td colspan="6" class="muted">No unresolved issues recorded.</td></tr>';
 
   renderEvidence();
   renderGenome();
@@ -1229,10 +1194,11 @@ async function runLive(term){
 
 /* ---------------- genome evidence and comparison ---------------- */
 function genomeFiltered(){
-  const q = (document.getElementById("genomeFilter")?.value || "").trim().toLowerCase();
+  const fq = (document.getElementById("genomeFilter")?.value || "").trim().toLowerCase();
+  const q = (state.q || "").trim().toLowerCase() || fq;
   return (DATA.candidates || []).filter(c => !q ||
-    [c.ProteinID, c.LocusTag, c.Product, c.Category, c.GradingBasis, c.ConfirmationStatus]
-      .some(v => String(v || "").toLowerCase().includes(q)));
+      [c.ProteinID, c.LocusTag, c.Product, c.Category, c.GradingBasis, c.ConfirmationStatus]
+        .some(v => String(v || "").toLowerCase().includes(q)));
 }
 
 function renderGenome(){
@@ -1619,15 +1585,6 @@ $("#dlLit").addEventListener("click", () => {
   const cols = ["pmid","doi","title","year","journal","species","genes","mechanisms","antibiotics"];
   download("amrlitmap_literature_filtered.csv", csvRows(results().lits, cols));
 });
-$("#dlUnr").addEventListener("click", () => {
-  const cols = ["id","issue","status","severity","detail","impact","next"];
-  download("amrlitmap_unresolved_issues.csv",
-    csvRows((DATA.unresolved || []).map(u => ({
-      id: u.id || u.ID || "", issue: u.issue || u.Issue || "", status: u.status || "",
-      severity: u.severity || u.Severity || "", detail: u.detail || u.Detail || "",
-      impact: u.impact || "", next: u.next || u.Next || ""
-    })), cols));
-});
 $("#dlAll").addEventListener("click", () => {
   const r = results();
   const rows = r.cands.map(c => ({ record_type:"candidate", query_id:c.ProteinID, value:c.Product,
@@ -1708,6 +1665,44 @@ async function init(){
   };
 }
 init();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var tabs = document.querySelector('.tabs');
+  if (tabs) tabs.remove();
+  var anchor = document.getElementById('candidatesSection');
+  var p = anchor ? anchor.parentElement : null;
+  if (!p) return;
+  function byH2(prefix) {
+    var want = prefix.toLowerCase();
+    return Array.from(p.children).find(function (e) {
+      var h = e.querySelector('h2');
+      return h && h.textContent.trim().toLowerCase().indexOf(want) === 0;
+    });
+  }
+  Array.from(p.children).forEach(function (e) {
+    if (e.id || e.querySelector('h2')) e.style.display = '';
+  });
+  var order = [
+    'NCBI and literature databases',
+    'UniProt',
+    'Curated AMR references',
+    'Our genome evidence',
+    'Literature records',
+    'Evidence comparison',
+    'Evidence assessment',
+    'Candidate proteins',
+    'Open-Source AMR Data',
+    'Methodology and data provenance',
+    'Open Dataset',
+    'Public data import'
+  ];
+  order.forEach(function (t) {
+    var el = byH2(t);
+    if (el) p.appendChild(el);
+  });
+});
 </script>
 </body>
 </html>
