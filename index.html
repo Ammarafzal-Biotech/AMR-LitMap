@@ -215,6 +215,8 @@
   .extcard .link a{margin-right:12px;font-size:13.5px}
   .pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
   .pager button{padding:6px 11px;font-size:13px}
+  .genome-table td,.genome-table th{font-size:12.5px;padding:8px 10px}
+  .genome-table td{font-size:12px}
   .subhead{font-size:15px;font-weight:600;color:#bff3ff;margin:18px 0 8px}
   .evidence-table td,.evidence-table th{vertical-align:top}
   .class-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;
@@ -242,8 +244,8 @@
 
 <div class="motto">
   <div class="moto-in">
-    <p class="motto-text">“From Gene Discovery to Evidence-Based Resistance Intelligence.”</p>
-    <p class="motto-sub">AMR-LitMap connects genomic annotations, sequence evidence, scientific literature and curated resistance databases to distinguish potential antimicrobial resistance candidates from experimentally supported resistance determinants.</p>
+    <p class="motto-text">“AMR-LitMap connects genome-derived antimicrobial resistance candidates with curated biological databases and scientific literature, enabling transparent evidence-based investigation and prioritization of potential resistance determinants.”</p>
+    <p class="motto-sub">External database records, local proteome evidence and literature are shown separately. They are never merged into a single unsupported score.</p>
   </div>
 </div>
 
@@ -279,6 +281,8 @@
 <div class="wrap" style="margin-top:18px">
   <div class="tabs" role="tablist" aria-label="Result types">
     <button class="tabbtn" role="tab" aria-selected="true" data-tab="local">Local results</button>
+    <button class="tabbtn" role="tab" aria-selected="false" data-tab="genome">Genome evidence</button>
+    <button class="tabbtn" role="tab" aria-selected="false" data-tab="comparison">Comparison</button>
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="ncbi">NCBI (Gene, Protein, PubMed)</button>
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="uniprot">UniProt</button>
     <button class="tabbtn" role="tab" aria-selected="false" data-tab="literature">Literature</button>
@@ -475,6 +479,70 @@
       <b>Comparison workflow:</b> run AMRFinderPlus on a genome, export its tabular report, and compare each hit against a curated reference table of resistance determinants.
       Report the AMRFinderPlus database version, the query date, the hit identity/coverage thresholds, and whether each hit is a canonical gene, a paralog or an unresolved match.
       Do not treat a homolog as a confirmed determinant.
+    </div>
+  </div>
+</div>
+
+<div class="section" id="genomeSection" style="display:none">
+  <div class="section-head">
+    <h2>Our genome evidence (13 curated candidates)</h2>
+    <div class="hint">Source genome CP011526.1. Self-hit bitscores are local proteome matches; best non-self hits are separate reference comparisons. Neither is an external curated-database validation.</div>
+  </div>
+  <div class="card" style="padding:14px">
+    <label class="tiny muted">Filter candidates by protein ID, locus tag, product or annotation:
+      <input id="genomeFilter" type="search" placeholder="e.g. AKJ16765.1 or beta-lactamase" style="margin-left:8px;max-width:380px">
+    </label>
+    <div class="pager" id="genomePager" style="margin-top:10px"></div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table class="table-unresolved genome-table">
+        <colgroup>
+          <col style="width:130px"><col style="width:140px"><col style="width:200px"><col style="width:170px">
+          <col style="width:220px"><col style="width:110px"><col style="width:110px"><col style="width:120px"><col style="width:110px">
+          <col style="width:140px"><col style="width:230px"><col style="width:170px"><col>
+        </colgroup>
+        <thead><tr>
+          <th scope="col">Protein ID</th><th scope="col">Locus tag</th><th scope="col">Product / annotation</th>
+          <th scope="col">Organism / genome</th><th scope="col">Best non-self hit</th><th scope="col">Identity %</th>
+          <th scope="col">Coverage %</th><th scope="col">E-value</th><th scope="col">Non-self bitscore</th>
+          <th scope="col">Self-hit bitscore</th><th scope="col">Grade</th><th scope="col">Validation status</th><th scope="col">Reference database</th>
+        </tr></thead>
+        <tbody id="genomeBody"></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>Self-hit versus non-self:</b> SelfHitBitscore is the local proteome match to the candidate itself. BestNonSelfHit/Identity/Coverage/E-value are the best match to a different sequence in the comparison set.
+      A local hit, self or non-self, is not a curated AMR reference match and does not confirm resistance.
+      Sequence search is not available in the embedded dataset; filter by Protein ID, LocusTag, Product or Category.
+    </div>
+  </div>
+</div>
+
+<div class="section" id="comparisonSection" style="display:none">
+  <div class="section-head">
+    <h2>Evidence comparison</h2>
+    <div class="hint">External reference evidence | our genome evidence | literature evidence | interpretation. No composite score is calculated.</div>
+  </div>
+  <div class="card" style="padding:14px">
+    <div class="table-wrap">
+      <table class="table-unresolved">
+        <colgroup>
+          <col style="width:180px"><col style="width:340px"><col style="width:340px"><col style="width:340px"><col>
+        </colgroup>
+        <thead><tr>
+          <th scope="col">Candidate</th><th scope="col">External reference evidence</th>
+          <th scope="col">Our genome evidence</th><th scope="col">Literature evidence</th><th scope="col">Interpretation</th>
+        </tr></thead>
+        <tbody id="comparisonBody"></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>Reading this table:</b> external columns count live records retrieved for the current query and state whether a curated reference match was computed.
+      Genome columns come only from the 13 curated candidates. Literature columns count local records and live publication records; a paper mentioning a gene does not show that this genome contains it.
+      All rows remain NOT_CONFIRMED unless a curated reference-database match and defensible criteria exist; mecA is UNRESOLVED and is not claimed absent.
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" id="exportGenomeCsv" class="secondary">Export genome evidence (CSV)</button>
+      <button type="button" id="exportComparisonCsv" class="secondary">Export comparison (CSV)</button>
     </div>
   </div>
 </div>
@@ -816,6 +884,8 @@ function renderResults(){
     : '<tr><td colspan="6" class="muted">No unresolved issues recorded.</td></tr>';
 
   renderEvidence();
+  renderGenome();
+  renderComparison();
 }
 
 function candRow(c){
@@ -1123,13 +1193,20 @@ async function runLive(term){
     if (seq !== liveSeq) return;
     try{
       let res = await fn(q);
-      if ((!res || (!res.rows && !Array.isArray(res))) && !res.error){
-        await new Promise(r => setTimeout(r, 1500));
+      let attempts = 1;
+      for (let i = 0; i < 2; i++){
+        const rows0 = Array.isArray(res) ? res : (res.rows || []);
+        if (res.error || rows0.length) break;
+        await new Promise(r => setTimeout(r, 2000));
         res = await fn(q);
+        attempts++;
       }
       if (seq !== liveSeq) return;
       const rows = Array.isArray(res) ? res : (res.rows || []);
-      const err = Array.isArray(res) ? null : (res.error || null);
+      let err = Array.isArray(res) ? null : (res.error || null);
+      if (!rows.length && !err && attempts >= 3){
+        err = `No records returned after ${attempts} attempts (possible rate limit or empty result set). Retry or wait a moment; this is not proof the term is absent.`;
+      }
       renderSource(k, rows, err);
     }catch(e){
       if (seq === liveSeq) renderSource(k, [], e && e.message ? e.message : String(e));
@@ -1150,20 +1227,120 @@ async function runLive(term){
   }
 }
 
+/* ---------------- genome evidence and comparison ---------------- */
+function genomeFiltered(){
+  const q = (document.getElementById("genomeFilter")?.value || "").trim().toLowerCase();
+  return (DATA.candidates || []).filter(c => !q ||
+    [c.ProteinID, c.LocusTag, c.Product, c.Category, c.GradingBasis, c.ConfirmationStatus]
+      .some(v => String(v || "").toLowerCase().includes(q)));
+}
+
+function renderGenome(){
+  const rows = genomeFiltered();
+  $("#genomeBody").innerHTML = rows.length
+    ? rows.map(c => `<tr>
+        <td class="nowrap mono">${esc(c.ProteinID)}</td>
+        <td class="nowrap">${esc(c.LocusTag)}</td>
+        <td>${esc(c.Product)}<div class="tiny muted">${esc(c.Category)}</div></td>
+        <td>Staphylococcus aureus<div class="tiny mono">CP011526.1</div></td>
+        <td class="mono muted-small">${esc(c.BestNonSelfHit)}</td>
+        <td class="nowrap">${show(c.BestNonSelfIdentity)}</td>
+        <td class="nowrap">${show(c.BestNonSelfCoverage)}</td>
+        <td class="nowrap mono">${esc(c.BestNonSelfEvalue)}</td>
+        <td class="nowrap">${show(c.BestNonSelfBitscore)}</td>
+        <td class="nowrap">${show(c.SelfHitBitscore)}</td>
+        <td>${esc(c.Grade)}</td>
+        <td>${statusPill(c.ConfirmationStatus)}</td>
+        <td class="muted-small">${esc(c.ReferenceDB)}</td>
+      </tr>`).join("")
+    : '<tr><td colspan="13" class="muted">No candidate matches that filter. The dataset still contains 13 candidates.</td></tr>';
+  const pg = $("#genomePager");
+  if (pg) pg.innerHTML = `<span>${rows.length} of 13 candidate record(s) shown</span>`;
+}
+
+function litMatches(c){
+  const keys = [c.Product, c.LocusTag, c.ProteinID].filter(Boolean).map(v => String(v).toLowerCase()).slice(0, 2);
+  return DATA.literature.filter(l => {
+    const hay = [l.title, l.genes, l.mechanisms, l.antibiotics, l.species].join(" ").toLowerCase();
+    return keys.some(k => k && hay.includes(k));
+  });
+}
+
+function extCounts(){
+  const l = state2._srcLast || {};
+  return {
+    gene: (l.gene || []).length, protein: (l.protein || []).length,
+    uniprot: (l.uniprot || []).length, pubmed: (l.pubmed || []).length,
+    epmc: EPMC_PROXY ? (l.epmc || []).length : null
+  };
+}
+
+function interpret(c){
+  if (c.ConfirmationStatus === "CONFIRMED") return "CONFIRMED against a curated reference using defensible criteria.";
+  if (String(c.Grade).startsWith("G2")) return "CANDIDATE (paralog-supported): annotation plus local non-self similarity; no curated reference match, so not confirmed.";
+  return "ANNOTATION_ONLY: annotation without independent validation; not confirmed.";
+}
+
+function renderComparison(){
+  const ext = extCounts();
+  const epmcText = ext.epmc === null ? "not configured" : String(ext.epmc);
+  $("#comparisonBody").innerHTML = (DATA.candidates || []).map(c => {
+    const lit = litMatches(c);
+    return `<tr>
+      <td><b>${esc(c.ProteinID)}</b><div class="tiny muted">${esc(c.LocusTag)} · ${esc(c.Product)}</div></td>
+      <td class="muted-small">No curated reference-database match computed (ReferenceDB: ${esc(c.ReferenceDB)}). Live query totals: NCBI Gene ${ext.gene}, Protein ${ext.protein}, UniProt ${ext.uniprot}, PubMed ${ext.pubmed}, Europe PMC: ${epmcText}.</td>
+      <td class="muted-small">Best non-self hit ${esc(c.BestNonSelfHit)} at ${esc(c.BestNonSelfIdentity)}% identity, ${esc(c.BestNonSelfCoverage)}% coverage, E-value ${esc(c.BestNonSelfEvalue)}, bitscore ${esc(c.BestNonSelfBitscore)}; self-hit bitscore ${esc(c.SelfHitBitscore)}. Grade ${esc(c.Grade)}; status ${esc(c.ConfirmationStatus)}.</td>
+      <td class="muted-small">${lit.length} local record(s) match the product/locus/tag; live PubMed ${ext.pubmed} and Europe PMC: ${epmcText} records were retrieved for the query. A mention does not prove genome presence.</td>
+      <td class="muted-small">${interpret(c)}</td>
+    </tr>`;
+  }).join("");
+}
+
+$("#genomeFilter").addEventListener("input", renderGenome);
+$("#exportGenomeCsv").addEventListener("click", () => {
+  const rows = (DATA.candidates || []).map(c => ({
+    protein_id: c.ProteinID, locus_tag: c.LocusTag, product: c.Product, category: c.Category,
+    organism: "Staphylococcus aureus", genome: "CP011526.1",
+    best_non_self_hit: c.BestNonSelfHit, identity_percent: c.BestNonSelfIdentity,
+    coverage_percent: c.BestNonSelfCoverage, evalue: c.BestNonSelfEvalue,
+    non_self_bitscore: c.BestNonSelfBitscore, self_hit_bitscore: c.SelfHitBitscore,
+    grade: c.Grade, status: c.ConfirmationStatus, reference_db: c.ReferenceDB, grading_basis: c.GradingBasis
+  }));
+  download("amrlitmap_genome_evidence.csv", csvRows(rows, Object.keys(rows[0])));
+});
+$("#exportComparisonCsv").addEventListener("click", () => {
+  const ext = extCounts();
+  const rows = (DATA.candidates || []).map(c => {
+    const lit = litMatches(c);
+    return {
+      candidate: c.ProteinID, locus_tag: c.LocusTag, product: c.Product,
+      external_reference_evidence: `No curated reference-database match computed (ReferenceDB: ${c.ReferenceDB}). Live totals: Gene ${ext.gene}, Protein ${ext.protein}, UniProt ${ext.uniprot}, PubMed ${ext.pubmed}, Europe PMC: ${epmcText}.`,
+      genome_evidence: `Best non-self ${c.BestNonSelfHit}; ${c.BestNonSelfIdentity}% identity; ${c.BestNonSelfCoverage}% coverage; E-value ${c.BestNonSelfEvalue}; bitscore ${c.BestNonSelfBitscore}; self bitscore ${c.SelfHitBitscore}; grade ${c.Grade}; status ${c.ConfirmationStatus}.`,
+      literature_evidence: `${lit.length} local record(s) match; live PubMed ${ext.pubmed}; Europe PMC: ${epmcText}.`,
+      interpretation: interpret(c)
+    };
+  });
+  download("amrlitmap_evidence_comparison.csv", csvRows(rows, Object.keys(rows[0])));
+});
+
 /* ---------------- tabs ---------------- */
 function activateTab(name){
   $$(".tabbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   const map = { local: ["candidatesSection", "literatureSection"],
+                genome: ["genomeSection"],
+                comparison: ["comparisonSection"],
                 ncbi: ["externalSection"],
                 uniprot: ["uniprotSection"],
                 literature: ["literatureSection"],
                 amrref: ["amrRefSection"],
                 evidence: ["evidenceSection"] };
-  ["candidatesSection", "literatureSection", "externalSection", "uniprotSection", "amrRefSection", "evidenceSection"].forEach(id => {
+  ["candidatesSection", "literatureSection", "genomeSection", "comparisonSection", "externalSection", "uniprotSection", "amrRefSection", "evidenceSection"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = (map[name] || []).includes(id) ? "" : "none";
   });
   if ((name === "ncbi" || name === "uniprot") && state.q.trim()) runLive(state.q.trim());
+  if (name === "genome") renderGenome();
+  if (name === "comparison") renderComparison();
 }
 
 $$(".tabbtn").forEach(b => b.addEventListener("click", () => activateTab(b.dataset.tab)));
