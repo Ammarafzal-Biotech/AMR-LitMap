@@ -792,7 +792,15 @@ function evidenceLabel(c){
   return "Annotation-only";
 }
 function renderEvidence(){
-  $("#evidenceBody").innerHTML = (DATA.candidates || []).map(c => `<tr>
+  const mecA = `<tr>
+        <td class="mono">mecA (not a candidate)<div class="tiny muted">no candidate record</div></td>
+        <td>Staphylococcus aureus</td>
+        <td><span class="class-pill class-unresolved">Unresolved</span></td>
+        <td class="muted-small">No candidate record and no computed curated-database match for mecA in this dataset.</td>
+        <td class="muted-small">The only mecA-named locus, AA076_04890 / AKJ16851.1, is annotated as a competence negative regulator and was classified NOT_RESISTANCE_mecA. FmtA/FmtB are not canonical mecA. A homologous protein is not a confirmed determinant.</td>
+        <td>${statusPill("UNRESOLVED")}</td>
+      </tr>`;
+  $("#evidenceBody").innerHTML = mecA + (DATA.candidates || []).map(c => `<tr>
         <td class="mono">${esc(c.ProteinID)}<div class="tiny muted">${esc(c.LocusTag)}</div></td>
         <td>Staphylococcus aureus (source genome CP011526.1)</td>
         <td><span class="class-pill ${evidenceClass(c)}">${esc(evidenceLabel(c))}</span></td>
