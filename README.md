@@ -309,8 +309,24 @@ Completed with existing verified local data only: no downloads, no push.
 - Dashboard: `reports/PHASEB_dashboard.html` (self-contained, no external assets, data assertions pass).
 - Figures: `reports/figures/phasecb_{cascade,grading,network}.png`.
 - Slides: `reports/PHASEB_Presentation.html` (10 slides) and `reports/PHASEB_Presentation_Outline.md`.
-  No `.pptx` (python-pptx and LibreOffice unavailable; no network to install).
+  No `.pptx` (python-pptx and LibreOffice not installed; installing would be a package download, which is out of scope here).
 - Unresolved register: `reports/PHASEB_unresolved_issues.csv` (12 items).
 - Full report: `reports/PHASEB_FINAL_REPORT.md`.
 
 Gate: non-strict PASS; strict FAIL while OPEN_BLOCKED items remain (by design).
+
+## Deployment status (2026-12-27): NOT DEPLOYED
+
+Repository creation, push, and Pages deployment require GitHub authentication,
+which is not configured in this environment. Nothing is published and no public
+URL exists. When authentication is available, the intended sequence is:
+
+```bash
+gh auth login                 # or set GITHUB_TOKEN / git credentials
+gh repo create AMR-LitMap --public --source=. --remote=origin --push
+# then enable Pages in Settings -> Pages (Source: Deploy from a branch, main / root)
+```
+
+The dashboard is static and self-contained (`reports/PHASEB_dashboard.html`, no
+external assets), so GitHub Pages is the simplest deployment target. Its URL will
+be recorded here only after the site is actually live and verified.

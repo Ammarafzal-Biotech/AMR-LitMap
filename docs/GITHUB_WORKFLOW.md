@@ -1,12 +1,15 @@
 # GitHub Workflow and Repository Integration
 
-## 1. Current state (as of this preparation)
+## 1. Current state (as of 2026-12-27, final release preparation)
 
-- Git repository: `D:\AMR-LitMap`, branch `main`, **no commits yet**, **no remote**.
-- 22 files were already staged; several more are untracked (including phase scripts,
-  a duplicate PowerShell dashboard, `README.txt`, `Run_AMR_LitMap.bat`,
-  `boltzmann_test.py`, `prepare_complete_proteome.py`, and this new `reports/` file).
-- No push, tag, or publish has been performed. None will be without your approval.
+- Git repository: `D:\AMR-LitMap`, branch `main`.
+- 6 local commits exist (`89c226f`, `68d8536`, `e78daaf`, `bec9b43`, `3ed2bb5`, and the
+  final release commit). No remote is configured.
+- Nothing has been pushed, published, or deployed. The project is NOT yet on GitHub.
+- No GitHub credentials are configured in this environment (no `gh` CLI, no
+  `GITHUB_TOKEN`/`GH_TOKEN`, no credential helper, no `~/.git-credentials`, no SSH key).
+  Repository creation, push, and Pages deployment therefore remain blocked until
+  authentication is provided.
 
 ## 2. One-time setup
 

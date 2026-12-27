@@ -1,8 +1,11 @@
-﻿import requests
+import os
+import requests
 
 print("Testing Boltzmann API connection...")
 
-api_key = "YOUR_ACTUAL_API_KEY"
+api_key = os.environ.get("BOLTZMANN_API_KEY", "")
+if not api_key:
+    raise SystemExit("BOLTZMANN_API_KEY is not set; refusing to run without a key")
 
 headers = {
     "x-api-key": api_key,
