@@ -796,14 +796,14 @@ def check_portal() -> None:
         return
     html = idx.read_text(encoding="utf-8", errors="replace")
     required = {
-        "PT-002": "Global search input", "PT-003": "data-cat",
+        "PT-002": "Global search input", "PT-003": 'id="cat"',
         "PT-004": "Reset control", "PT-005": "Resource library",
         "PT-006": "Local import panel", "PT-007": "Dataset explorer",
         "PT-008": "Unresolved issues section", "PT-009": "Methodology / provenance",
         "PT-010": "Download buttons",
     }
     needles = {
-        "PT-002": 'id="q"', "PT-003": "data-cat", "PT-004": 'id="reset"',
+        "PT-002": 'id="q"', "PT-003": 'id="cat"', "PT-004": 'id="reset"',
         "PT-005": "Open-Source AMR Data", "PT-006": "impFile", "PT-007": 'id="dsBody"',
         "PT-008": 'id="unrBody"', "PT-009": "Methodology and data provenance",
         "PT-010": "dlUnr",
