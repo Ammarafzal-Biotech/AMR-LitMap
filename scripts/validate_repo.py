@@ -785,6 +785,57 @@ def check_dashboard() -> None:
             _add("ERROR", "DB-010", "a candidate is marked CONFIRMED without a reference search")
     except Exception as exc:  # noqa: BLE001
         _add("ERROR", "DB-011", f"dashboard/data.json unreadable: {exc}")
+
+# -----------------------------------------------------------------------------
+# Public portal: index.html features + embedded dataset counts
+# -----------------------------------------------------------------------------
+def check_portal() -> None:
+    idx = ROOT / "index.html"
+    if not idx.exists():
+        _add("WARN", "PT-001", "index.html portal missing")
+        return
+    html = idx.read_text(encoding="utf-8", errors="replace")
+    required = {
+        "PT-002": "Global search input", "PT-003": "data-cat",
+        "PT-004": "Reset control", "PT-005": "Resource library",
+        "PT-006": "Local import panel", "PT-007": "Dataset explorer",
+        "PT-008": "Unresolved issues section", "PT-009": "Methodology / provenance",
+        "PT-010": "Download buttons",
+    }
+    needles = {
+        "PT-002": 'id="q"', "PT-003": "data-cat", "PT-004": 'id="reset"',
+        "PT-005": "Open-Source AMR Data", "PT-006": "impFile", "PT-007": 'id="dsBody"',
+        "PT-008": 'id="unrBody"', "PT-009": "Methodology and data provenance",
+        "PT-010": "dlUnr",
+    }
+    for code, needle in needles.items():
+        if needle not in html:
+            _add("WARN", code, f"portal missing expected element: {needle!r}")
+    if "<script src=" in html or "<link" in html:
+        _add("WARN", "PT-011", "portal references external assets (should be self-contained)")
+
+    dat = ROOT / "dashboard/data.json"
+    if not dat.exists():
+        _add("WARN", "PT-012", "dashboard/data.json missing")
+        return
+    try:
+        d = json.loads(dat.read_text(encoding="utf-8"))
+        n_c, n_l = len(d.get("candidates", [])), len(d.get("literature", []))
+        conf = d.get("counts", {}).get("confirmed", -1)
+        n_ds = len(d.get("datasets", []))
+        if (n_c, n_l, conf) != (13, 113, 0):
+            _add("ERROR", "PT-013", f"embedded data mismatch: {n_c}/{n_l}/confirmed={conf}")
+        elif n_ds < 100:
+            _add("WARN", "PT-014", f"only {n_ds} datasets indexed")
+        else:
+            _add("INFO", "PT-015", "portal data",
+                 f"{n_c} candidates, {n_l} literature, 0 confirmed, {n_ds} datasets")
+        if any(c.get("ConfirmationStatus") == "CONFIRMED" for c in d.get("candidates", [])):
+            _add("ERROR", "PT-016", "a candidate is marked CONFIRMED without a reference search")
+        if d.get("mecA", {}).get("status") != "UNRESOLVED":
+            _add("ERROR", "PT-017", "mecA status is not recorded as UNRESOLVED")
+    except Exception as exc:  # noqa: BLE001
+        _add("ERROR", "PT-018", f"dashboard/data.json unreadable: {exc}")
 def main() -> int:
     ap = argparse.ArgumentParser(description="AMR-LitMap repository integrity gate")
     ap.add_argument("--strict", action="store_true",
@@ -794,7 +845,7 @@ def main() -> int:
 
     for fn in [check_hygiene, check_literature, check_candidates, check_validation,
                check_network, check_empty_outputs, check_reproducibility, check_docs,
-               check_phasea, check_phaseb, check_dashboard]:
+               check_phasea, check_phaseb, check_dashboard, check_portal]:
         try:
             fn()
         except Exception as exc:  # noqa: BLE001

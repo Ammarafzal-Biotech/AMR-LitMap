@@ -3,98 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMR-LitMap — searchable research dashboard</title>
-<meta name="description" content="Searchable dashboard for 13 curated AMR candidates and 113 literature records from the AMR-LitMap pipeline. Annotation and paralog evidence only; no candidate is confirmed.">
+<title>AMR-LitMap — public AMR research portal</title>
+<meta name="description" content="Searchable public portal for 13 AMR-LitMap candidate records and 113 literature records, an open-source database library, and local CSV/TSV import. Candidates are NOT_CONFIRMED; mecA is UNRESOLVED.">
 <style>
   :root{
-    --bg:#0f1720; --card:#182430; --card2:#111c26; --line:#26333f;
-    --txt:#e6edf3; --dim:#9fb0bd; --acc:#4cc2ff; --ok:#3ddc84;
-    --warn:#ffb020; --bad:#ff5c5c; --radius:12px;
+    --navy:#0b1622; --navy2:#10202f; --card:#12202e; --card2:#0e1a26; --line:#223446;
+    --txt:#e6eef5; --dim:#9fb3c2; --acc:#22d3ee; --acc2:#4cc2ff; --teal:#2dd4bf;
+    --ok:#3ddc84; --warn:#ffb020; --bad:#ff6b6b; --radius:14px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{background:var(--bg);color:var(--txt);
-       font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{padding:20px 20px 14px;border-bottom:1px solid var(--line);
-         background:linear-gradient(180deg,#14202b,#0f1720)}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-  h1{margin:0;font-size:21px;letter-spacing:.2px}
-  h1 small{color:var(--acc);font-weight:600}
-  .sub{color:var(--dim);font-size:13px;margin-top:4px}
-  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .badge{font-size:12px;padding:3px 9px;border:1px solid var(--line);
-         border-radius:999px;background:var(--card2);color:var(--dim)}
-  .badge.acc{color:var(--acc);border-color:#1d4a63}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--navy);color:var(--txt);
+       font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  h1,h2,h3{line-height:1.25}
+  h1{font-size:22px;margin:0}
+  h2{font-size:17px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc)}
+  h3{font-size:14px;margin:16px 0 6px;color:var(--txt)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+  a{color:var(--acc2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,.path{font-family:ui-monospace,Segoe UI Mono,Consolas,monospace;font-size:12px;color:#a8e6ff}
+  .muted{color:var(--dim)}
+  .tiny{font-size:12px}
+  .small{font-size:13px}
+
+  header{background:linear-gradient(180deg,#0d1b28,#0b1622);border-bottom:1px solid var(--line);
+         padding:22px 0 16px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .badge{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;
+         background:var(--card2);color:var(--dim)}
+  .badge.acc{color:var(--acc);border-color:#1d5b6b}
+  .badge.teal{color:var(--teal);border-color:#1d5b56}
   .badge.warn{color:var(--warn);border-color:#5a4415}
   .badge.bad{color:var(--bad);border-color:#5a1d1d}
 
-  /* prominent sticky search bar */
-  .searchbar{position:sticky;top:0;z-index:50;background:rgba(15,23,32,.96);
-             backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
-             padding:12px 0 12px;margin-top:12px}
+  /* sticky global search */
+  .searchbar{position:sticky;top:0;z-index:60;background:rgba(11,22,34,.97);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0 10px;margin-top:12px}
   .searchrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  #q{flex:1 1 320px;font-size:16px;padding:12px 14px;border-radius:10px;
-     background:var(--card2);color:var(--txt);border:1px solid #2b5b7d}
-  #dim{font-size:14px;padding:12px 10px;border-radius:10px;max-width:220px}
-  #q:focus,#dim:focus{outline:2px solid var(--acc);outline-offset:1px}
-  .searchhint{color:var(--dim);font-size:12px;margin-top:6px}
+  #q{flex:1 1 340px;min-width:0;font-size:16px;padding:12px 14px;border-radius:10px;
+     background:var(--card2);color:var(--txt);border:1px solid #2b6b7d}
+  #q:focus,#dsq:focus,#impFilterValue:focus{outline:2px solid var(--acc);outline-offset:1px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chipbtn{background:var(--card2);color:var(--dim);border:1px solid var(--line);
+          border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+  .chipbtn:hover{border-color:#2b6b7d;color:var(--txt)}
+  .chipbtn[aria-pressed="true"]{background:#123b4a;border-color:var(--acc);color:#bff3ff}
+  .chipbtn .n{opacity:.75;font-size:11px;margin-left:5px}
+  .searchmeta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;
+             font-size:13px;color:var(--dim);min-height:22px}
+  #noResults{display:none;margin-top:10px;padding:12px 14px;border:1px solid #5a4415;
+            background:#1d1a12;border-radius:10px;color:#ffd9a0}
 
-  main{padding:16px 0 60px}
+  main{padding:18px 0 60px}
   .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-  @media (max-width:820px){.grid{grid-template-columns:1fr}}
-  .card,.scroll,.grid>*{min-width:0}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card,.scroll,.grid>*,.grid3>*{min-width:0}
+  td,th{overflow-wrap:anywhere}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
         padding:16px;margin-bottom:16px}
-  .card h2{margin:0 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-  .card .hint{color:var(--dim);font-size:12px;margin-bottom:12px}
+  .card .hint{color:var(--dim);font-size:12px;margin:4px 0 12px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  select,input[type=text]{
+  select,input[type=text],input[type=search]{
     background:var(--card2);color:var(--txt);border:1px solid var(--line);
     border-radius:8px;padding:9px 11px;font-size:14px;min-width:0}
-  label.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
-  table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
-  td,th{overflow-wrap:anywhere}
+  input[type=file]{color:var(--dim);font-size:13px}
+  label{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
   thead th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px;
-           color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);z-index:1}
-  tbody td{padding:7px 8px;border-bottom:1px solid #1e2b36;vertical-align:top}
-  tbody tr:hover{background:#1b2834}
-  .scroll{overflow:auto;max-height:460px;border:1px solid var(--line);border-radius:8px}
-  .muted{color:var(--dim)}
-  .tiny{font-size:12px}
+          color:var(--dim);font-weight:600;border-bottom:1px solid var(--line);z-index:1}
+  tbody td{padding:7px 8px;border-bottom:1px solid #1a2a38;vertical-align:top}
+  tbody tr:hover{background:#16263a}
+  .scroll{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:10px}
   .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;
-        border:1px solid var(--line);white-space:nowrap}
+       border:1px solid var(--line);white-space:nowrap}
   .g1{color:var(--warn);border-color:#5a4415}
-  .g2{color:var(--acc);border-color:#1d4a63}
+  .g2{color:var(--acc);border-color:#1d5b6b}
   .g3{color:var(--dim);border-color:#33414d}
   .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-  button{background:#1d3b52;color:var(--txt);border:1px solid #2b5b7d;border-radius:8px;
-         padding:9px 12px;font-size:13px;cursor:pointer}
-  button:hover{background:#24506e}
+  button{background:#14414f;color:var(--txt);border:1px solid #2b6b7d;border-radius:8px;
+        padding:9px 12px;font-size:13px;cursor:pointer}
+  button:hover{background:#1a5566}
   button.secondary{background:var(--card2);border-color:var(--line)}
   button.small{padding:4px 8px;font-size:12px}
+  a.button{display:inline-block;padding:9px 12px;font-size:13px;border-radius:8px;
+          background:#14414f;border:1px solid #2b6b7d;color:var(--txt);text-decoration:none}
+  a.button:hover{background:#1a5566}
   .alert{border:1px solid #5a4415;background:#1d1a12;border-radius:10px;padding:12px;margin-top:10px;font-size:13px}
   .alert.crit{border-color:#5a1d1d;background:#1d1212}
-  code,.path{font-family:ui-monospace,Segoe UI Mono,Consolas,monospace;font-size:12px;color:#bfe3f5}
+  .alert.info{border-color:#1d5b6b;background:#0f1d26}
+  .alert.ok{border-color:#1d5b3a;background:#101f18}
+  code pre,pre{margin:8px 0 0;padding:12px;background:var(--card2);border:1px solid var(--line);
+      border-radius:8px;overflow:auto;font-size:12px;max-height:340px}
   details{margin-top:10px}
   summary{cursor:pointer;color:var(--acc);font-size:13px}
-  pre{margin:8px 0 0;padding:12px;background:var(--card2);border:1px solid var(--line);
-      border-radius:8px;overflow:auto;font-size:12px;max-height:320px}
-  .dbtable{width:100%;border-collapse:collapse;font-size:13px}
-  .dbtable td{padding:8px;border-bottom:1px solid #1e2b36;vertical-align:top}
-  .dbtable tr:hover{background:#1b2834}
-  a{color:var(--acc);text-decoration:none}
-  a:hover{text-decoration:underline}
-  .ext::after{content:" \2197";font-size:11px}
+  .rescard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .rescard h3{margin:0 0 6px;font-size:15px;color:var(--txt)}
+  .rescard .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim)}
   footer{padding:24px 0 48px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+
 <header>
   <div class="wrap">
-    <h1>AMR-LitMap <small>— searchable research dashboard</small></h1>
-    <div class="sub">Curated candidates and literature extracted by the AMR-LitMap pipeline.
-      Annotation and paralog evidence only. <b>No candidate is confirmed as an AMR gene.</b></div>
+    <h1>AMR-LitMap <small>— public AMR research portal</small></h1>
+    <div class="muted tiny" style="margin-top:4px">Curated candidates and literature from the AMR-LitMap pipeline.
+      <b>Annotation and paralog evidence only. No candidate is confirmed.</b></div>
     <div class="badges" id="badges"></div>
   </div>
 </header>
@@ -102,173 +121,179 @@
 <div class="searchbar">
   <div class="wrap">
     <div class="searchrow">
-      <select id="dim" aria-label="Search dimension">
-        <option value="all">Everything</option>
-        <option value="gene">Gene</option>
-        <option value="protein">Protein ID</option>
-        <option value="organism">Organism</option>
-        <option value="class">Resistance class</option>
-        <option value="literature">Literature keyword</option>
-      </select>
-      <input id="q" type="search" autocomplete="off"
-             placeholder="Search gene, protein ID, organism, resistance class, or literature keyword…"
-             aria-label="Search">
-      <button id="clear" class="secondary">Clear</button>
+      <label class="sr" for="q">Search the portal</label>
+      <input id="q" type="search" autocomplete="off" aria-live="off"
+             placeholder="Search gene, protein ID, locus tag, organism, mechanism, accession, PMID or title…"
+             aria-label="Search the portal">
+      <button id="reset" class="secondary">Reset</button>
     </div>
-    <div class="searchhint" id="searchhint">Type to search. Choose a dimension to limit where the term is looked for.</div>
+    <div class="chips" id="chips" role="group" aria-label="Result category"></div>
+    <div class="searchmeta">
+      <span id="counts" aria-live="polite">Loading…</span>
+      <span class="muted tiny" id="modeNote"></span>
+    </div>
+    <div id="noResults"></div>
   </div>
 </div>
 
-<main class="wrap">
-  <div class="card">
-    <h2>Filters</h2>
-    <div class="hint">Refine the current result set. Downloads export exactly what is filtered.</div>
-    <div class="row" id="filters"></div>
-    <div class="hint tiny" id="filterHint" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:10px">
-      <button id="dlCand">Candidates CSV</button>
-      <button id="dlLit">Literature CSV</button>
-      <button id="dlAll" class="secondary">Filtered view CSV</button>
-      <span class="muted tiny" id="counts"></span>
-    </div>
-  </div>
+<main>
+  <div class="wrap">
 
-  <div class="grid">
-    <div class="card">
-      <h2>Candidates (13)</h2>
-      <div class="hint">Reference-independent grading. G2 = non-self hit &ge;30% identity and &ge;50% coverage;
-        G1 = annotation only. All rows are NOT_CONFIRMED.</div>
-      <div class="scroll"><table>
-        <thead><tr>
-          <th>Protein</th><th>Locus tag</th><th>Product</th><th>Grade</th>
-          <th>Best non-self hit</th><th>Identity</th><th>Coverage</th><th>Status</th>
-        </tr></thead>
-        <tbody id="candBody"></tbody>
-      </table></div>
-    </div>
-
-    <div class="card">
-      <h2>Literature (113)</h2>
-      <div class="hint">PMID-level records. Evidence columns are populated only where the source text supplied them.</div>
-      <div class="scroll"><table>
-        <thead><tr>
-          <th>PMID</th><th>Year</th><th>Title</th><th>Organism</th><th>Genes</th>
-          <th>Mechanisms</th><th>Antibiotics</th>
-        </tr></thead>
-        <tbody id="litBody"></tbody>
-      </table></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Explore Databases</h2>
-    <div class="hint">External resources for independent verification. None of these was queried for this dashboard.</div>
-    <table class="dbtable">
-      <thead><tr><th style="width:22%">Resource</th><th style="width:14%">Link</th><th>What it is for</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><b>NCBI</b></td>
-          <td><a class="ext" href="https://www.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">ncbi.nlm.nih.gov</a></td>
-          <td class="tiny">Primary sequence and literature archive: GenBank/RefSeq, BLAST, PubMed links, genomes.</td>
-        </tr>
-        <tr>
-          <td><b>CARD</b></td>
-          <td><a class="ext" href="https://card.mcmaster.ca/" target="_blank" rel="noopener noreferrer">card.mcmaster.ca</a></td>
-          <td class="tiny">Comprehensive Antibiotic Resistance Database: curated resistance genes, ARO ontology, RGI identification.</td>
-        </tr>
-        <tr>
-          <td><b>NCBI AMRFinderPlus</b></td>
-          <td><a class="ext" href="https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/" target="_blank" rel="noopener noreferrer">NCBI AMRFinderPlus</a></td>
-          <td class="tiny">NCBI tool that identifies AMR genes, resistance-associated point mutations and other gene classes from protein or assembled nucleotide sequence.</td>
-        </tr>
-        <tr>
-          <td><b>PubMed</b></td>
-          <td><a class="ext" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">pubmed.ncbi.nlm.nih.gov</a></td>
-          <td class="tiny">Literature search for PMID verification and citation context.</td>
-        </tr>
-        <tr>
-          <td><b>UniProt</b></td>
-          <td><a class="ext" href="https://www.uniprot.org/" target="_blank" rel="noopener noreferrer">uniprot.org</a></td>
-          <td class="tiny">Protein function and annotation lookup, including reviewed entries and cross-references.</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="hint tiny" style="margin-top:8px">Links open in a new tab. This dashboard does not claim to have queried any of these services.</div>
-  </div>
-
-  <div class="card">
-    <h2>Open Dataset</h2>
-    <div class="hint" id="dsSummary"></div>
-    <div class="row" style="margin-bottom:10px">
-      <input id="dsq" type="search" placeholder="Filter datasets by name or path…" aria-label="Filter datasets"
-             style="flex:1 1 280px">
-      <select id="dsType" aria-label="Filter by type">
-        <option value="all">All types</option>
-        <option value="CSV">CSV</option>
-        <option value="FASTA">FASTA</option>
-        <option value="TSV">TSV</option>
-      </select>
-    </div>
-    <div class="scroll" style="max-height:520px">
-      <table class="dbtable">
-        <thead><tr>
-          <th style="width:14%">Type</th><th style="width:9%">Rows</th>
-          <th style="width:11%">Size</th><th>File</th><th style="width:22%">Actions</th>
-        </tr></thead>
-        <tbody id="dsBody"></tbody>
-      </table>
-    </div>
-    <div id="preview" style="margin-top:12px"></div>
-  </div>
-
-  <div class="card">
-    <h2>Evidence status and limitations</h2>
     <div class="alert crit" id="mecA"></div>
-    <div class="alert" id="network"></div>
-    <div class="alert" id="discrepancy"></div>
-    <details>
-      <summary>Unresolved issues (12 registered)</summary>
-      <div class="scroll" style="max-height:320px;margin-top:10px"><table>
-        <thead><tr><th>ID</th><th>Issue</th><th>Status</th><th>Severity</th><th>Next step</th></tr></thead>
+    <div class="alert info" id="network"></div>
+    <div class="alert info" id="discrepancy"></div>
+
+    <div class="card">
+      <h2>Research data</h2>
+      <div class="hint">All 13 candidate records and all 113 literature records are searchable above.
+        Filters apply to the matching record type. Every candidate remains NOT_CONFIRMED.</div>
+      <div class="row">
+        <label>Grade <select id="fGrade">
+          <option value="all">All grades</option><option value="G1">G1 annotation only</option>
+          <option value="G2">G2 paralog-supported</option><option value="G3">G3 unresolved</option>
+        </select></label>
+        <label>Evidence status <select id="fConf">
+          <option value="all">Any status</option>
+          <option value="NOT_CONFIRMED">NOT_CONFIRMED</option>
+          <option value="CONFIRMED">CONFIRMED</option>
+        </select></label>
+        <label>Organism (literature) <select id="fSpecies"><option value="all">Any organism</option></select></label>
+        <label>Mechanism <select id="fMech"><option value="all">Any mechanism</option></select></label>
+        <label>Antibiotic <select id="fAb"><option value="all">Any antibiotic</option></select></label>
+      </div>
+      <div class="tiny muted" id="filterHint" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Downloads</h2>
+      <div class="hint">CSV exports of the current result set (or of all records when no filters are active).
+        Unresolved issues are exported separately. All exports are generated in the browser.</div>
+      <div class="row">
+        <button id="dlCand">Candidates CSV</button>
+        <button id="dlLit">Literature CSV</button>
+        <button id="dlUnr">Unresolved issues CSV</button>
+        <button id="dlAll" class="secondary">Filtered view CSV</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Candidate proteins (13)</h2>
+        <div class="hint">G2 = non-self hit &ge;30% identity and &ge;50% coverage; G1 = annotation only.
+          All rows NOT_CONFIRMED. Self-hits are never evidence.</div>
+        <div class="scroll"><table>
+          <thead><tr><th>Protein</th><th>Locus tag</th><th>Product / class</th><th>Grade</th>
+          <th>Best non-self hit</th><th>Identity</th><th>Coverage</th><th>Status</th></tr></thead>
+          <tbody id="candBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Literature records (113)</h2>
+        <div class="hint">PMID-level records. Evidence columns are populated only where the source supplied them.
+          Author names are not included in the embedded dataset (see provenance).</div>
+        <div class="scroll"><table>
+          <thead><tr><th>PMID</th><th>Year</th><th>Title</th><th>Organism</th><th>Genes</th>
+          <th>Mechanisms</th><th>Antibiotics</th></tr></thead>
+          <tbody id="litBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Open-Source AMR Data &amp; Resources</h2>
+      <div class="hint">External databases, not locally synchronized data. None was queried to build this portal.</div>
+      <div class="grid3" id="resources"></div>
+    </div>
+
+    <div class="card">
+      <h2>Public data import — local only</h2>
+      <div class="alert info" style="margin-top:0">
+        <b>Your file never leaves this browser.</b> Imported data is labelled
+        <b>IMPORTED — not part of the AMR-LitMap research dataset</b> and is never mixed with the
+        13 candidates / 113 records above.
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="small">CSV / TSV file
+          <input id="impFile" type="file" accept=".csv,.tsv,.txt">
+        </label>
+        <span class="tiny muted" id="impInfo">No file loaded.</span>
+      </div>
+      <div id="impArea" style="display:none">
+        <div class="row" style="margin-top:12px">
+          <label>Filter column <select id="impCol"></select></label>
+          <label>Value <input id="impFilterValue" type="text" placeholder="optional exact/contains value"></label>
+          <button id="impExport" class="secondary">Export filtered CSV</button>
+          <span class="tiny muted" id="impCount"></span>
+        </div>
+        <div class="scroll" style="max-height:380px;margin-top:10px">
+          <table><thead id="impHead"></thead><tbody id="impBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Open Dataset</h2>
+      <div class="hint" id="dsSummary"></div>
+      <div class="row" style="margin-bottom:10px">
+        <input id="dsq" type="search" placeholder="Filter datasets by name or path…" aria-label="Filter datasets" style="flex:1 1 280px">
+        <select id="dsType" aria-label="Filter by type">
+          <option value="all">All types</option><option value="CSV">CSV</option>
+          <option value="FASTA">FASTA</option><option value="TSV">TSV</option>
+        </select>
+      </div>
+      <div class="scroll" style="max-height:500px">
+        <table><thead><tr>
+          <th style="width:14%">Type</th><th style="width:9%">Rows</th><th style="width:11%">Size</th>
+          <th>File</th><th style="width:22%">Actions</th>
+        </tr></thead><tbody id="dsBody"></tbody></table>
+      </div>
+      <div id="preview" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Unresolved issues</h2>
+      <div class="hint">Scientific limitations are preserved, not hidden. These items are not resolved by this portal.</div>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>Issue</th><th>Status</th><th>Severity</th><th>Detail</th><th>Next step</th></tr></thead>
         <tbody id="unrBody"></tbody>
       </table></div>
-    </details>
-  </div>
+    </div>
 
-  <div class="card">
-    <h2>Methodology</h2>
-    <div class="hint">What was done, what was not, and how to read every number on this page.</div>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <div>
-        <h3 style="font-size:14px;margin:0 0 6px">Data sources</h3>
-        <ul class="tiny" style="color:var(--dim);padding-left:18px;margin:0">
-          <li>13 candidates: <code>data/exports/phase24/AMR_Candidate_Grading_PHASEB.csv</code></li>
-          <li>113 literature records: <code>data/processed/metadata_complete_v2.csv</code> + <code>data/evidence/evidence_extracted_v4_normalized.csv</code></li>
-          <li>12 unresolved issues: <code>reports/PHASEB_unresolved_issues.csv</code></li>
-          <li>Genome: <code>CP011526.1</code> (2,755,072 bp, 2,705 CDS) and <code>CP011527.1</code> (27,490 bp, 29 CDS) = 2,734 proteins.</li>
-          <li>Dataset manifest: <code>dashboard/data.json</code> (generated 2026-12-27).</li>
-        </ul>
-        <h3 style="font-size:14px;margin:14px 0 6px">Grading rules (reference-independent)</h3>
-        <ul class="tiny" style="color:var(--dim);padding-left:18px;margin:0">
-          <li><b>G2</b> — a non-self BLASTP hit with &ge;30% identity and &ge;50% coverage.</li>
-          <li><b>G1</b> — annotation only, no qualifying non-self hit.</li>
-          <li><b>G3</b> — unresolved.</li>
-          <li>Thresholds were not tuned against a reference, because no reference database was available.</li>
-        </ul>
-      </div>
-      <div>
-        <h3 style="font-size:14px;margin:0 0 6px">What this page is not</h3>
-        <ul class="tiny" style="color:var(--dim);padding-left:18px;margin:0">
-          <li>Not a clinical or diagnostic test. Not a validated AMR call.</li>
-          <li>No CARD, AMRFinderPlus, NCBI or UniProt search was run; no network was used.</li>
-          <li>A self-hit (the query matching the local proteome) is never evidence of resistance.</li>
-          <li>The derived network has one edge; topology metrics are not meaningful.</li>
-          <li>mecA presence and absence are both undetermined; this page never claims mecA is absent.</li>
-        </ul>
-        <h3 style="font-size:14px;margin:14px 0 6px">Reproduce</h3>
-        <p class="tiny" style="color:var(--dim);margin:0">
-          <code>python scripts/run_all.py --stage all</code> then
-          <code>python scripts/validate_repo.py</code>. Dataset files are listed under Open Dataset.</p>
+    <div class="card">
+      <h2>Methodology and data provenance</h2>
+      <div class="grid">
+        <div>
+          <h3>What was done</h3>
+          <ul class="tiny muted" style="padding-left:18px">
+            <li>13 candidates graded without any reference database: G2 = non-self hit &ge;30% identity and &ge;50% coverage; G1 = annotation only; G3 = unresolved.</li>
+            <li>113 literature records from metadata and extracted evidence; evidence fields only where the source supplied them.</li>
+            <li>Self-hits are never treated as evidence; a self-hit is the query matching the local proteome.</li>
+            <li>mecA status is UNRESOLVED. Presence and absence are both undetermined.</li>
+          </ul>
+          <h3>Data provenance</h3>
+          <ul class="tiny muted" style="padding-left:18px">
+            <li>Candidates: <code>data/exports/phase24/AMR_Candidate_Grading_PHASEB.csv</code></li>
+            <li>Literature: <code>data/processed/metadata_complete_v2.csv</code> + <code>data/evidence/evidence_extracted_v4_normalized.csv</code></li>
+            <li>Unresolved: <code>reports/PHASEB_unresolved_issues.csv</code></li>
+            <li>Manifest: <code>dashboard/data.json</code> (generated 2026-12-27).</li>
+            <li>Author names are <b>not</b> present in the embedded metadata (columns: PMID, DOI, title, year, journal, abstract), so author search returns no embedded matches by design; use PubMed for author lookups.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What this portal is not</h3>
+          <ul class="tiny muted" style="padding-left:18px">
+            <li>Not a clinical or diagnostic test and not a validated AMR call.</li>
+            <li>No CARD, AMRFinderPlus, NCBI, ENA, BV-BRC or UniProt query was run; external links are references only.</li>
+            <li>Not every record has evidence: organism 13/113, mechanism 5/113, antibiotic 11/113 populated.</li>
+            <li>The derived network has one edge; no topology metrics are reported.</li>
+            <li>Imported files stay in this browser tab and are discarded on reload.</li>
+          </ul>
+          <h3>Reproduce</h3>
+          <p class="tiny muted" style="margin:0">
+            <code>python scripts/run_all.py --stage all</code> then
+            <code>python scripts/validate_repo.py</code>. Dashboard data is derived from verified local files only.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -276,13 +301,12 @@
 
 <footer>
   <div class="wrap">
-    <div>AMR-LitMap · research and analysis project. The dashboard is a view over verified local data only;
-      it does not add evidence.</div>
+    <div>AMR-LitMap · research project. Portal data is a view over verified local data; it adds no evidence.</div>
     <div style="margin-top:8px">
       <a href="reports/PHASEB_FINAL_REPORT.md">Final report</a> ·
       <a href="reports/PHASEB_unresolved_issues.csv">Unresolved register</a> ·
       <a href="dashboard/data.json">data.json</a> ·
-      <a href="reports/PHASEB_dashboard.html">Phase B summary dashboard</a>
+      <a href="reports/PHASEB_dashboard.html">Phase B summary</a>
     </div>
   </div>
 </footer>
@@ -291,6 +315,7 @@
 "use strict";
 const DATA_URL = "dashboard/data.json";
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
@@ -307,94 +332,111 @@ function fmtBytes(n){
 }
 
 let DATA = null;
-const state = { query:"", scope:"all", dim:"all", grade:"all", conf:"all",
+const state = { q:"", cat:"all", grade:"all", conf:"all",
                species:"all", mechanism:"all", antibiotic:"all" };
 
-const candFields = (c) =>
-  [c.ProteinID, c.LocusTag, c.Product, c.Category, c.Grade, c.BestNonSelfHit,
-   c.BestNonSelfIdentity, c.BestNonSelfCoverage, c.GradingBasis];
-const litFields = (l) =>
-  [l.pmid, l.title, l.year, l.journal, l.species, l.genes, l.mechanisms, l.antibiotics, l.abstract];
-const geneFields = (l) => [l.genes, l.mechanisms, l.species];
+const CATEGORY_LABEL = { all:"All records", genes:"Genes", proteins:"Proteins",
+                        organisms:"Organisms", literature:"Literature" };
 
-function matchesAny(vals, q){ return vals.some(v => norm(v).includes(q)); }
+/* ---------- search indexes ---------- */
+function genomeAccession(c){
+  const hit = c.BestNonSelfHit || "";
+  const m = hit.match(/^([A-Z]{1,4}_?\d{1,8}(?:\.\d+)?)_/);
+  return m ? m[1] : "";
+}
+function candHaystack(c){
+  return [c.ProteinID, c.LocusTag, c.Product, c.Category, c.Grade, c.BestNonSelfHit,
+          c.ConfirmationStatus, c.ReferenceDB, c.GradingBasis, genomeAccession(c),
+          c.Product, c.Category].join(" | ");
+}
+function litHaystack(l){
+  return [l.pmid, l.title, l.journal, l.year, l.doi, l.species, l.genes,
+          l.mechanisms, l.antibiotics, l.abstract, l.authors || ""].join(" | ");
+}
 
-function filteredCandidates(){
-  if (state.scope === "literature") return [];
-  if (state.dim === "organism" || state.dim === "literature") return [];
-  const q = norm(state.query);
-  return DATA.candidates.filter(c => {
+const CATEGORY_RULE = {
+  genes: (c, l) => !isNA(l.genes) || !isNA(l.mechanisms),
+  proteins: (c, l) => true,
+  organisms: (c, l) => !isNA(l.species),
+  literature: (c, l) => true,
+  all: (c, l) => true
+};
+
+function results(){
+  const q = norm(state.q.trim());
+  const inCat = (c, l) => {
+    if (state.cat === "all") return true;
+    if (state.cat === "proteins") return true;
+    if (state.cat === "genes") return !isNA(l.genes) || !isNA(l.mechanisms);
+    if (state.cat === "organisms") return !isNA(l.species);
+    return true; // literature
+  };
+  // Category semantics:
+  //   proteins    -> candidate protein records only
+  //   genes       -> literature records that mention genes or mechanisms
+  //   organisms   -> literature records that name an organism
+  //   literature  -> all literature records
+  //   all         -> candidates + literature
+  let cands = DATA.candidates, lits = DATA.literature;
+  if (state.cat === "proteins") lits = [];
+  if (state.cat === "literature") cands = [];
+  if (state.cat === "genes" || state.cat === "organisms") cands = [];
+  if (state.cat === "genes") lits = lits.filter(l => !isNA(l.genes) || !isNA(l.mechanisms));
+  if (state.cat === "organisms") lits = lits.filter(l => !isNA(l.species));
+
+  const cOk = (c) => {
     if (state.grade !== "all" && !String(c.Grade).startsWith(state.grade)) return false;
     if (state.conf !== "all" && c.ConfirmationStatus !== state.conf) return false;
     if (!q) return true;
-    if (state.dim === "protein") return matchesAny([c.ProteinID, c.BestNonSelfHit], q);
-    if (state.dim === "class") return matchesAny([c.Category, c.Product], q);
-    return matchesAny(candFields(c), q);
-  });
-}
-function filteredLiterature(){
-  if (state.scope === "candidates") return [];
-  if (state.dim === "protein" || state.dim === "class") return [];
-  const q = norm(state.query);
-  return DATA.literature.filter(l => {
+    return norm(candHaystack(c)).includes(q);
+  };
+  const lOk = (l) => {
     if (state.species !== "all" && l.species !== state.species) return false;
     if (state.mechanism !== "all" && l.mechanisms !== state.mechanism) return false;
     if (state.antibiotic !== "all" && l.antibiotics !== state.antibiotic) return false;
     if (!q) return true;
-    if (state.dim === "organism") return matchesAny([l.species, l.title, l.abstract], q);
-    if (state.dim === "gene") return matchesAny(geneFields(l), q);
-    return matchesAny(litFields(l), q);
-  });
+    return norm(litHaystack(l)).includes(q);
+  };
+  return { cands: cands.filter(cOk), lits: lits.filter(lOk) };
 }
 
-function buildFilters(){
-  const f = [];
-  f.push('<label class="chip">Grade <select id="fGrade">' +
-    ["all","G1","G2","G3"].map(v => `<option value="${v}">${v === "all" ? "All" : v}</option>`).join("") +
-    "</select></label>");
-  f.push('<label class="chip">Confirmation <select id="fConf">' +
-    ["all","NOT_CONFIRMED","CONFIRMED"].map(v => `<option value="${v}">${v === "all" ? "Any" : v}</option>`).join("") +
-    "</select></label>");
-  const species = [...new Set(DATA.literature.map(l => l.species).filter(v => !isNA(v)))].sort();
-  f.push('<label class="chip">Organism <select id="fSpecies">' +
-    ['<option value="all">Any organism</option>'] +
-    species.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") +
-    "</select></label>");
-  const mech = [...new Set(DATA.literature.map(l => l.mechanisms).filter(v => !isNA(v)))].sort();
-  f.push('<label class="chip">Mechanism <select id="fMech">' +
-    ['<option value="all">Any mechanism</option>'] +
-    mech.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") +
-    "</select></label>");
-  const ab = [...new Set(DATA.literature.map(l => l.antibiotics).filter(v => !isNA(v)))].sort();
-  f.push('<label class="chip">Antibiotic <select id="fAb">' +
-    ['<option value="all">Any antibiotic</option>'] +
-    ab.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") +
-    "</select></label>");
-  $("#filters").innerHTML = f.join("");
-  const n = (key) => DATA.literature.filter(l => !isNA(l[key])).length;
-  $("#filterHint").innerHTML =
-    `Organism, mechanism and antibiotic filters only apply where the source record supplied them: ` +
-    `${n("species")} / ${DATA.literature.length} organism, ${n("mechanisms")} / ${DATA.literature.length} mechanism, ` +
-    `${n("antibiotics")} / ${DATA.literature.length} antibiotic.`;
+function renderChips(){
+  const defs = [["all","All"],["genes","Genes"],["proteins","Proteins"],
+                ["organisms","Organisms"],["literature","Literature"]];
+  $("#chips").innerHTML = defs.map(([k,label]) => {
+    let n = 0;
+    if (k === "proteins") n = DATA.candidates.length;
+    else if (k === "genes" || k === "organisms") n = DATA.literature.filter(l =>
+      k === "genes" ? (!isNA(l.genes) || !isNA(l.mechanisms)) : !isNA(l.species)).length;
+    else if (k === "literature") n = DATA.literature.length;
+    else n = DATA.candidates.length + DATA.literature.length;
+    return `<button class="chipbtn" data-cat="${k}" aria-pressed="${state.cat === k}">
+      ${label}<span class="n">${n}</span></button>`;
+  }).join("");
+  $$("#chips .chipbtn").forEach(b => b.addEventListener("click", () => {
+    state.cat = b.dataset.cat;
+    $$("#chips .chipbtn").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.cat === state.cat)));
+    renderResults();
+  }));
 }
 
-function render(){
+function renderResults(){
   if (!DATA) return;
-  const cands = filteredCandidates();
-  const lits = filteredLiterature();
+  const { cands, lits } = results();
+  const total = cands.length + lits.length;
 
   $("#candBody").innerHTML = cands.length
     ? cands.map(c => `<tr>
         <td><code>${esc(c.ProteinID)}</code></td>
         <td>${esc(c.LocusTag)}</td>
-        <td>${esc(c.Product)}</td>
+        <td>${esc(c.Product)}<div class="tiny muted">${esc(c.Category)}</div></td>
         <td><span class="pill ${(c.Grade||"").startsWith("G2") ? "g2" : (c.Grade||"").startsWith("G1") ? "g1" : "g3"}">${esc(c.Grade)}</span></td>
         <td class="tiny">${show(c.BestNonSelfHit)}</td>
         <td>${show(c.BestNonSelfIdentity)}</td>
         <td>${show(c.BestNonSelfCoverage)}</td>
         <td><span class="pill bad">${esc(c.ConfirmationStatus)}</span></td>
       </tr>`).join("")
-    : '<tr><td colspan="8" class="muted">No candidates match the current search and filters.</td></tr>';
+    : '<tr><td colspan="8" class="muted">No candidate records match this search and these filters.</td></tr>';
 
   $("#litBody").innerHTML = lits.length
     ? lits.map(l => `<tr>
@@ -406,30 +448,127 @@ function render(){
         <td>${show(l.mechanisms)}</td>
         <td>${show(l.antibiotics)}</td>
       </tr>`).join("")
-    : '<tr><td colspan="7" class="muted">No literature records match the current search and filters.</td></tr>';
+    : '<tr><td colspan="7" class="muted">No literature records match this search and these filters.</td></tr>';
+
+  $("#counts").textContent = `Showing ${cands.length} candidate and ${lits.length} literature record(s) — ${total} total (of ${DATA.candidates.length} + ${DATA.literature.length}).`;
+  $("#modeNote").textContent = `Category: ${CATEGORY_LABEL[state.cat] || "All records"}` +
+    (state.q.trim() ? ` · query: “${state.q.trim()}”` : "");
+
+  const nr = $("#noResults");
+  if (total === 0){
+    nr.style.display = "block";
+    nr.innerHTML = `<b>No results.</b> Nothing in the embedded AMR-LitMap data matches “${esc(state.q.trim())}” under the current category and filters. ` +
+      `Try a shorter term, switch category to “All records”, or press Reset. This does not mean the term is absent from the literature in general.`;
+  } else nr.style.display = "none";
 
   const unr = DATA.unresolved || [];
   $("#unrBody").innerHTML = unr.length
     ? unr.map(u => `<tr>
         <td>${esc(u.id || u.ID || "")}</td>
         <td>${esc(u.issue || u.Issue || "")}</td>
-        <td><span class="pill ${(u.status || "").toLowerCase().includes("resolved") ? "ok" : "warn"}">${esc(u.status || "")}</span></td>
-        <td>${esc(u.severity || u.Severity || "")}</td>
+        <td><span class="pill warn">${esc(u.status || "")}</span></td>
+        <td>${esc(u.severity || u.Severity || "—")}</td>
+        <td class="tiny">${esc(u.detail || u.Detail || u.impact || "")}</td>
         <td class="tiny">${esc(u.next || u.Next || "")}</td>
       </tr>`).join("")
-    : '<tr><td colspan="5" class="muted">No unresolved issues recorded.</td></tr>';
-
-  $("#counts").textContent =
-    `Showing ${cands.length} / ${DATA.candidates.length} candidates and ${lits.length} / ${DATA.literature.length} literature records.`;
-
-  const dimLabel = { all:"Everything", gene:"Gene", protein:"Protein ID", organism:"Organism",
-                     class:"Resistance class", literature:"Literature keyword" }[state.dim] || "Everything";
-  $("#searchhint").textContent = qHint(state.query, dimLabel);
+    : '<tr><td colspan="6" class="muted">No unresolved issues recorded.</td></tr>';
 }
 
-function qHint(q, dimLabel){
-  if (!q) return "Type to search. Choose a dimension to limit where the term is looked for.";
-  return `Searching ${dimLabel} for “${q}”.`;
+function renderFilters(){
+  const species = [...new Set(DATA.literature.map(l => l.species).filter(v => !isNA(v)))].sort();
+  $("#fSpecies").innerHTML = '<option value="all">Any organism</option>' +
+    species.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  const mech = [...new Set(DATA.literature.map(l => l.mechanisms).filter(v => !isNA(v)))].sort();
+  $("#fMech").innerHTML = '<option value="all">Any mechanism</option>' +
+    mech.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  const ab = [...new Set(DATA.literature.map(l => l.antibiotics).filter(v => !isNA(v)))].sort();
+  $("#fAb").innerHTML = '<option value="all">Any antibiotic</option>' +
+    ab.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+
+  const n = (k) => DATA.literature.filter(l => !isNA(l[k])).length;
+  $("#filterHint").textContent =
+    `Organism, mechanism and antibiotic filters apply only where the source record supplied them: ` +
+    `${n("species")} / ${DATA.literature.length} organism, ${n("mechanisms")} / ${DATA.literature.length} mechanism, ` +
+    `${n("antibiotics")} / ${DATA.literature.length} antibiotic. Evidence status is NOT_CONFIRMED for all 13 candidates.`;
+
+  ["fGrade","fConf","fSpecies","fMech","fAb"].forEach(id => {
+    const el = $("#" + id);
+    el.addEventListener("change", () => {
+      state.grade = $("#fGrade").value;
+      state.conf = $("#fConf").value;
+      state.species = $("#fSpecies").value;
+      state.mechanism = $("#fMech").value;
+      state.antibiotic = $("#fAb").value;
+      renderResults();
+    });
+  });
+}
+
+function renderBadges(){
+  const conf = DATA.candidates.filter(c => c.ConfirmationStatus === "CONFIRMED").length;
+  $("#badges").innerHTML = `
+    <span class="badge acc">${DATA.candidates.length} candidate records</span>
+    <span class="badge">${DATA.literature.length} literature records</span>
+    <span class="badge warn">${DATA.candidates.filter(c => (c.Grade||"").startsWith("G2")).length} G2 paralog-supported</span>
+    <span class="badge">${DATA.candidates.filter(c => (c.Grade||"").startsWith("G1")).length} G1 annotation-only</span>
+    <span class="badge bad">${conf} confirmed AMR genes</span>
+    <span class="badge bad">mecA: ${DATA.mecA.status}</span>
+    <span class="badge teal">${(DATA.datasets || []).length} datasets indexed</span>`;
+}
+
+function renderAlerts(){
+  $("#mecA").innerHTML = `<b>mecA: ${DATA.mecA.status}.</b> ${DATA.mecA.statement}`;
+  $("#network").innerHTML = `<b>Network:</b> ${DATA.network.label} One edge is not a topology; no network statistic is reported.`;
+  $("#discrepancy").innerHTML = `<b>AKJ18246.1:</b> ${DATA.discrepancy.note}`;
+}
+
+/* ---------------- resources ---------------- */
+const RESOURCES = [
+  { name:"CARD", url:"https://card.mcmaster.ca/", browse:"https://card.mcmaster.ca/browse",
+    title:"Comprehensive Antibiotic Resistance Database",
+    purpose:"Curated resistance genes, protein variants and the Antibiotic Resistance Ontology (ARO); search genes, browse the ontology and run RGI identification.",
+    download:"Yes — reference sequences, ARO/ontology files and detection models are available for download." },
+  { name:"NCBI AMRFinderPlus", url:"https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/",
+    browse:"https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/AMRFinder/",
+    purpose:"NCBI tool that identifies AMR genes, resistance-associated point mutations and selected other gene classes from protein or assembled nucleotide sequence.",
+    download:"Yes — software, the Reference Gene Catalog and HMM catalog are freely downloadable." },
+  { name:"NCBI Datasets", url:"https://www.ncbi.nlm.nih.gov/datasets/",
+    browse:"https://www.ncbi.nlm.nih.gov/datasets/",
+    purpose:"One-stop access to genomes, assemblies, genes, orthologs and taxonomy, with data packages and metadata.",
+    download:"Yes — data packages and metadata are downloadable (web, CLI or API)." },
+  { name:"PubMed", url:"https://pubmed.ncbi.nlm.nih.gov/",
+    browse:"https://pubmed.ncbi.nlm.nih.gov/",
+    purpose:"Bibliographic search for literature, including author and PMID lookups.",
+    download:"No bulk download; individual records and links are available." },
+  { name:"ENA", url:"https://www.ebi.ac.uk/ena/browser/home",
+    browse:"https://www.ebi.ac.uk/ena/browser/home",
+    purpose:"European Nucleotide Archive: nucleotide and protein sequence data, metadata and browser search.",
+    download:"Yes — data and metadata are available via the browser, FTP and API." },
+  { name:"BV-BRC", url:"https://www.bv-brc.org/",
+    browse:"https://www.bv-brc.org/",
+    purpose:"Bacterial and Viral Bioinformatics Resource Center: integrated pathogen data, analysis tools and workflows.",
+    download:"Yes — datasets and data downloads are offered through the portal and API." },
+  { name:"UniProt", url:"https://www.uniprot.org/",
+    browse:"https://www.uniprot.org/uniprotkb",
+    purpose:"Protein sequence and functional annotation database, including reviewed entries and cross-references.",
+    download:"Yes — proteome and entry data are available via search, REST API and FTP." }
+];
+
+function renderResources(){
+  $("#resources").innerHTML = RESOURCES.map(r => `
+    <div class="rescard">
+      <h3>${esc(r.name)}</h3>
+      <div class="tiny muted">${esc(r.title)}</div>
+      <div class="tags">
+        <span class="tag">${r.download.startsWith("Yes") ? "Downloadable public data" : "No bulk download"}</span>
+        <span class="tag">External</span>
+      </div>
+      <div class="tiny" style="margin:8px 0">${esc(r.purpose)}</div>
+      <div class="tiny" style="margin-bottom:6px"><b>Purpose:</b> ${esc(r.purpose)}</div>
+      <div class="tiny"><b>Downloadable public data:</b> ${esc(r.download)}</div>
+      <p style="margin:10px 0 0"><a class="button small" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(r.name)}</a>
+      <a class="button small secondary" href="${esc(r.browse)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px">Browse database</a></p>
+    </div>`).join("");
 }
 
 /* ---------------- dataset explorer ---------------- */
@@ -438,10 +577,8 @@ function parseDelimited(text, delim){
   for (let i = 0; i < text.length; i++){
     const ch = text[i];
     if (inQuotes){
-      if (ch === '"'){
-        if (text[i+1] === '"') { field += '"'; i++; }
-        else inQuotes = false;
-      } else field += ch;
+      if (ch === '"'){ if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
+      else field += ch;
     } else {
       if (ch === '"') inQuotes = true;
       else if (ch === delim) { row.push(field); field = ""; }
@@ -453,66 +590,30 @@ function parseDelimited(text, delim){
   return rows;
 }
 
-function renderPreview(rows, delim, name){
-  const cap = 200;
-  if (!rows.length){ $("#preview").innerHTML = '<div class="muted tiny">Empty file.</div>'; return; }
-  const header = rows[0];
-  const body = rows.slice(1, cap + 1);
-  const trs = body.slice(0, 50).map(r => "<tr>" + r.slice(0, 8).map((c, i) =>
-    `<td title="${esc(c)}">${esc(c.length > 120 ? c.slice(0, 120) + "…" : c)}</td>`).join("") + "</tr>").join("");
-  $("#preview").innerHTML =
-    `<div class="alert"><b>${esc(name)}</b> — ${rows.length - 1} data rows, ${header.length} columns.
-       Showing first ${body.length} data rows (max ${cap}).</div>
-     <div class="scroll" style="max-height:340px;margin-top:8px"><table>
-       <thead><tr>${header.slice(0, 8).map((h, i) => `<th title="${esc(h)}">${esc(h.length > 60 ? h.slice(0, 60) + "…" : h)}</th>`).join("")}</tr></thead>
-       <tbody>${trs || '<tr><td class="muted">No data rows</td></tr>'}</tbody>
-     </table></div>`;
+function datasetRow(d){
+  return `<tr>
+    <td><span class="pill">${esc(d.type)}</span></td>
+    <td>${d.rows == null ? "—" : d.rows.toLocaleString()}</td>
+    <td>${fmtBytes(d.bytes)}</td>
+    <td><code>${esc(d.path)}</code>${d.description ? `<div class="tiny muted">${esc(d.description)}</div>` : ""}</td>
+    <td><button class="small secondary" data-view="${esc(d.path)}" data-type="${esc(d.type)}" data-name="${esc(d.path.split("/").pop())}">View</button>
+      <a class="button small" href="${esc(d.path)}" download style="margin-left:6px">Download</a></td>
+  </tr>`;
 }
 
-async function viewDataset(path, type, name){
-  const box = $("#preview");
-  box.innerHTML = '<div class="hint">Loading preview…</div>';
-  try{
-    const text = await (await fetch(path, {cache:"no-store"})).text();
-    if (type === "FASTA"){
-      const recs = text.split(/>\s*/).filter(Boolean);
-      const heads = recs.slice(0, 5).map(r => {
-        const lines = r.split("\n");
-        return { header: lines[0].slice(0, 120), len: lines.slice(1).join("").replace(/\s/g, "").length };
-      });
-      box.innerHTML = `<div class="alert"><b>${esc(name)}</b> — ${recs.length} FASTA records.
-        <div class="tiny" style="margin-top:6px">${heads.map(h =>
-          `<div><code>${esc(h.header)}</code> — ${h.len.toLocaleString()} nt</div>`).join("")}</div>
-        <div class="tiny muted" style="margin-top:6px">Preview only; use Download for the full file.</div></div>`;
-      return;
-    }
-    const delim = type === "TSV" ? "\t" : ",";
-    const rows = parseDelimited(text, delim);
-    renderPreview(rows, delim, name);
-  } catch(e){
-    box.innerHTML = `<div class="alert crit">Could not preview ${esc(name)}: ${esc(e.message)}</div>`;
-  }
+function bindDatasetButtons(){
+  $$("#dsBody button[data-view]").forEach(b =>
+    b.addEventListener("click", () => viewDataset(b.dataset.view, b.dataset.type, b.dataset.name)));
 }
 
 function renderDatasets(){
   const list = DATA.datasets || [];
   $("#dsSummary").textContent =
     `${list.length} files: ${list.filter(d => d.type === "CSV").length} CSV, ` +
-    `${list.filter(d => d.type === "FASTA").length} FASTA, ` +
-    `${list.filter(d => d.type === "TSV").length} TSV. ` +
-    `Download any file directly; use View for an in-browser preview (files up to 1.5 MB).`;
-  $("#dsBody").innerHTML = list.map(d => `<tr>
-      <td><span class="pill">${esc(d.type)}</span></td>
-      <td>${d.rows == null ? "—" : d.rows.toLocaleString()}</td>
-      <td>${fmtBytes(d.bytes)}</td>
-      <td><code>${esc(d.path)}</code>${d.description ? `<div class="tiny muted">${esc(d.description)}</div>` : ""}</td>
-      <td>
-        <button class="small secondary" data-view="${esc(d.path)}" data-type="${esc(d.type)}" data-name="${esc(d.path.split("/").pop())}">View</button>
-        <a class="button small secondary" href="${esc(d.path)}" download style="display:inline-block;padding:4px 8px;text-decoration:none">Download</a>
-      </td>
-    </tr>`).join("");
-  $("#dsBody").querySelectorAll("button[data-view]").forEach(b =>
-    b.addEventListener("click", () => viewDataset(b.dataset.view, b.dataset.type, b.dataset.name)));
+    `${list.filter(d => d.type === "FASTA").length} FASTA, ${list.filter(d => d.type === "TSV").length} TSV. ` +
+    `Download any file directly; View renders a preview in the browser (files up to 1.5 MB).`;
+  $("#dsBody").innerHTML = list.map(datasetRow).join("");
+  bindDatasetButtons();
 }
 
 function applyDatasetFilters(){
@@ -522,31 +623,91 @@ function applyDatasetFilters(){
   const rows = (DATA.datasets || []).filter(d =>
     (t === "all" || d.type === t) &&
     (!q || norm(d.path).includes(q) || norm(d.description || "").includes(q)));
-  $("#dsBody").innerHTML = rows.map(d => `<tr>
-      <td><span class="pill">${esc(d.type)}</span></td>
-      <td>${d.rows == null ? "—" : d.rows.toLocaleString()}</td>
-      <td>${fmtBytes(d.bytes)}</td>
-      <td><code>${esc(d.path)}</code>${d.description ? `<div class="tiny muted">${esc(d.description)}</div>` : ""}</td>
-      <td>
-        <button class="small secondary" data-view="${esc(d.path)}" data-type="${esc(d.type)}" data-name="${esc(d.path.split("/").pop())}">View</button>
-        <a class="button small secondary" href="${esc(d.path)}" download style="display:inline-block;padding:4px 8px;text-decoration:none">Download</a>
-      </td>
-    </tr>`).join("");
-  $("#dsBody").querySelectorAll("button[data-view]").forEach(b =>
-    b.addEventListener("click", () => viewDataset(b.dataset.view, b.dataset.type, b.dataset.name)));
-  if (!rows.length) $("#dsBody").innerHTML = '<tr><td colspan="5" class="muted">No datasets match that filter.</td></tr>';
+  $("#dsBody").innerHTML = rows.length ? rows.map(datasetRow).join("")
+    : '<tr><td colspan="5" class="muted">No datasets match that filter.</td></tr>';
+  bindDatasetButtons();
 }
 
-/* ---------------- exports ---------------- */
+async function viewDataset(path, type, name){
+  const box = $("#preview");
+  box.innerHTML = '<div class="hint">Loading preview…</div>';
+  try{
+    const text = await (await fetch(path, {cache:"no-store"})).text();
+    if (type === "FASTA"){
+      const recs = text.split(/>\s*/).filter(Boolean);
+      box.innerHTML = `<div class="alert info"><b>${esc(name)}</b> — ${recs.length} FASTA record(s).
+        <div class="tiny" style="margin-top:6px">${recs.slice(0, 5).map(r => {
+          const lines = r.split("\n");
+          const len = lines.slice(1).join("").replace(/\s/g, "").length;
+          return `<div><code>${esc(lines[0].slice(0, 120))}</code> — ${len.toLocaleString()} nt</div>`;
+        }).join("")}</div>
+        <div class="tiny muted" style="margin-top:6px">Preview only; use Download for the full file.</div></div>`;
+      return;
+    }
+    const delim = type === "TSV" ? "\t" : ",";
+    const rows = parseDelimited(text, delim);
+    if (!rows.length){ box.innerHTML = '<div class="alert">Empty file.</div>'; return; }
+    const header = rows[0], body = rows.slice(1, 201);
+    $("#preview").innerHTML =
+      `<div class="alert info"><b>${esc(name)}</b> — ${rows.length - 1} data rows, ${header.length} columns.
+        Showing the first ${body.length} data row(s).</div>
+       <div class="scroll" style="max-height:340px;margin-top:8px"><table>
+         <thead><tr>${header.slice(0, 10).map(h => `<th title="${esc(h)}">${esc(h.length > 60 ? h.slice(0, 60) + "…" : h)}</th>`).join("")}</tr></thead>
+         <tbody>${body.slice(0, 50).map(r => "<tr>" + r.slice(0, 10).map(c =>
+           `<td title="${esc(c)}">${esc(c.length > 160 ? c.slice(0, 160) + "…" : c)}</td>`).join("") + "</tr>").join("") ||
+           '<tr><td class="muted">No data rows</td></tr>'}</tbody>
+       </table></div>`;
+  } catch(e){
+    box.innerHTML = `<div class="alert crit">Could not preview ${esc(name)}: ${esc(e.message)}</div>`;
+  }
+}
+
+/* ---------------- local import (never uploaded) ---------------- */
+let IMPORT = null;
+
+function parseFile(text, delim){
+  return parseDelimited(text, delim);
+}
+
+function renderImport(){
+  const box = $("#impArea");
+  if (!IMPORT){ box.style.display = "none"; return; }
+  box.style.display = "block";
+  $("#impInfo").textContent = `Loaded ${IMPORT.name} — ${IMPORT.rows.length} row(s), ${IMPORT.headers.length} column(s). IMPORTER DATA ONLY.`;
+  $("#impCol").innerHTML = IMPORT.headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join("");
+  $("#impCount").textContent = `${IMPORT.rows.length} row(s) shown`;
+  drawImport();
+}
+
+function drawImport(){
+  if (!IMPORT) return;
+  const col = $("#impCol").value;
+  const val = norm($("#impFilterValue").value.trim());
+  let rows = IMPORT.rows;
+  if (col && val) rows = rows.filter(r => norm(r[col] || "").includes(val));
+  $("#impCount").textContent = `${rows.length} of ${IMPORT.rows.length} row(s) after filtering`;
+  $("#impHead").innerHTML = "<tr>" + IMPORT.headers.map(h => `<th>${esc(h)}</th>`).join("") + "</tr>";
+  $("#impBody").innerHTML = rows.slice(0, 200).map(r =>
+    "<tr>" + IMPORT.headers.map(h => `<td title="${esc(r[h] || "")}">${esc((r[h] || "").length > 200 ? (r[h] || "").slice(0, 200) + "…" : (r[h] || ""))}</td>`).join("") + "</tr>").join("")
+    || '<tr><td class="muted">No rows match this filter.</td></tr>';
+}
+
+function exportImport(){
+  if (!IMPORT) return;
+  const col = $("#impCol").value;
+  const val = norm($("#impFilterValue").value.trim());
+  const rows = val ? IMPORT.rows.filter(r => norm(r[col] || "").includes(val)) : IMPORT.rows;
+  const cols = IMPORT.headers;
+  const csv = "\uFEFF" + [cols.map(csvCell).join(",")].concat(
+    rows.map(r => cols.map(c => csvCell(r[c] || "")).join(","))).join("\r\n") + "\r\n";
+  download("imported_filtered.csv", csv);
+}
+
 function csvCell(v){
   const s = String(v == null ? "" : v);
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
-function csvRows(rows, cols){
-  return "\uFEFF" + [cols.map(csvCell).join(",")].concat(
-    rows.map(r => cols.map(c => csvCell(r[c])).join(","))
-  ).join("\r\n") + "\r\n";
-}
+
 function download(filename, text){
   const blob = new Blob([text], {type:"text/csv;charset=utf-8;"});
   const url = URL.createObjectURL(blob);
@@ -556,51 +717,47 @@ function download(filename, text){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/* ---------------- exports ---------------- */
+function csvRows(rows, cols){
+  return "\uFEFF" + [cols.map(csvCell).join(",")].concat(
+    rows.map(r => cols.map(c => csvCell(r[c])).join(","))).join("\r\n") + "\r\n";
+}
+
 $("#dlCand").addEventListener("click", () => {
   const cols = ["ProteinID","LocusTag","Product","Category","Grade","BestNonSelfHit",
     "BestNonSelfIdentity","BestNonSelfCoverage","BestNonSelfEvalue","ConfirmationStatus","ReferenceDB"];
-  download("amrlitmap_candidates_filtered.csv", csvRows(filteredCandidates(), cols));
+  const r = results();
+  download("amrlitmap_candidates_filtered.csv", csvRows(r.cands, cols));
 });
 $("#dlLit").addEventListener("click", () => {
   const cols = ["pmid","doi","title","year","journal","species","genes","mechanisms","antibiotics"];
-  download("amrlitmap_literature_filtered.csv", csvRows(filteredLiterature(), cols));
+  download("amrlitmap_literature_filtered.csv", csvRows(results().lits, cols));
+});
+$("#dlUnr").addEventListener("click", () => {
+  const cols = ["id","issue","status","severity","detail","impact","next"];
+  download("amrlitmap_unresolved_issues.csv",
+    csvRows((DATA.unresolved || []).map(u => ({
+      id: u.id || u.ID || "", issue: u.issue || u.Issue || "", status: u.status || "",
+      severity: u.severity || u.Severity || "", detail: u.detail || u.Detail || "",
+      impact: u.impact || "", next: u.next || u.Next || ""
+    })), cols));
 });
 $("#dlAll").addEventListener("click", () => {
-  const rows = filteredCandidates().map(c => ({
-    record_type:"candidate", query_id:c.ProteinID, value:c.Product,
-    grade:c.Grade, status:c.ConfirmationStatus, detail:c.BestNonSelfHit
-  })).concat(filteredLiterature().map(l => ({
-    record_type:"literature", query_id:l.pmid, value:l.title,
-    grade:"", status:"", detail:`${l.species} | ${l.genes} | ${l.mechanisms} | ${l.antibiotics}`
-  })));
+  const r = results();
+  const rows = r.cands.map(c => ({ record_type:"candidate", query_id:c.ProteinID, value:c.Product,
+    grade:c.Grade, status:c.ConfirmationStatus, detail:c.BestNonSelfHit }))
+    .concat(r.lits.map(l => ({ record_type:"literature", query_id:l.pmid, value:l.title,
+      grade:"", status:"", detail:`${l.species} | ${l.genes} | ${l.mechanisms} | ${l.antibiotics}` })));
   download("amrlitmap_filtered_view.csv",
     csvRows(rows, ["record_type","query_id","value","grade","status","detail"]));
 });
 
 function bind(id, key){
   const el = $("#" + id);
-  if (!el) return;
-  el.addEventListener("change", () => { state[key] = el.value; render(); });
+  if (el) el.addEventListener("change", () => { state[key] = el.value; renderResults(); });
 }
 
-function renderBadges(){
-  const n = DATA.candidates.length;
-  const conf = DATA.candidates.filter(c => c.ConfirmationStatus === "CONFIRMED").length;
-  $("#badges").innerHTML = `
-    <span class="badge acc">${n} curated candidates</span>
-    <span class="badge">${DATA.literature.length} literature records</span>
-    <span class="badge warn">${DATA.candidates.filter(c => (c.Grade||"").startsWith("G2")).length} G2 paralog-supported</span>
-    <span class="badge">${DATA.candidates.filter(c => (c.Grade||"").startsWith("G1")).length} G1 annotation-only</span>
-    <span class="badge bad">${conf} confirmed AMR genes</span>
-    <span class="badge bad">mecA: ${DATA.mecA.status}</span>`;
-}
-
-function renderAlerts(){
-  $("#mecA").innerHTML = `<b>mecA: ${DATA.mecA.status}.</b> ${DATA.mecA.statement}`;
-  $("#network").innerHTML = `<b>Network:</b> ${DATA.network.label}. One edge is not a topology; no network statistic is reported.`;
-  $("#discrepancy").innerHTML = `<b>AKJ18246.1:</b> ${DATA.discrepancy.note}`;
-}
-
+/* ---------------- init ---------------- */
 async function init(){
   try{
     const r = await fetch(DATA_URL, {cache:"no-store"});
@@ -612,46 +769,51 @@ async function init(){
     $("#counts").textContent = "Data load failed.";
     return;
   }
-  renderBadges(); renderAlerts(); buildFilters(); render(); renderDatasets();
+  renderBadges(); renderAlerts(); renderResources(); renderFilters(); renderResults(); renderDatasets();
+  renderChips();
 
-  $("#q").addEventListener("input", e => { state.query = e.target.value; render(); });
-  $("#dim").addEventListener("change", e => {
-    state.dim = e.target.value;
-    $("#q").placeholder = state.dim === "protein"
-      ? "Search a protein ID (e.g. AKJ16765.1)…"
-      : state.dim === "organism"
-        ? "Search an organism (e.g. Staphylococcus aureus)…"
-        : state.dim === "class"
-          ? "Search a resistance class or product (e.g. beta-lactamase)…"
-          : state.dim === "gene"
-            ? "Search a gene or gene family…"
-            : state.dim === "literature"
-              ? "Search literature (title, abstract, organism, gene, mechanism, antibiotic)…"
-              : "Search gene, protein ID, organism, resistance class, or literature keyword…";
-    render();
-  });
-  $("#clear").addEventListener("click", () => {
-    state.query = ""; state.grade = "all"; state.conf = "all";
+  $("#q").addEventListener("input", e => { state.q = e.target.value; renderResults(); });
+  $("#reset").addEventListener("click", () => {
+    state.q = ""; state.cat = "all"; state.grade = "all"; state.conf = "all";
     state.species = "all"; state.mechanism = "all"; state.antibiotic = "all";
-    state.scope = "all"; state.dim = "all";
-    $("#q").value = ""; $("#dim").value = "all";
-    $("#q").placeholder = "Search gene, protein ID, organism, resistance class, or literature keyword…";
+    $("#q").value = "";
     ["fGrade","fConf","fSpecies","fMech","fAb"].forEach(id => { const el = $("#" + id); if (el) el.value = "all"; });
-    render();
+    $$("#chips .chipbtn").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.cat === "all")));
+    renderResults();
   });
-  bind("fGrade","grade"); bind("fConf","conf");
-  bind("fSpecies","species"); bind("fMech","mechanism"); bind("fAb","antibiotic");
 
   $("#dsq").addEventListener("input", applyDatasetFilters);
   $("#dsType").addEventListener("change", applyDatasetFilters);
 
+  $("#impFile").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try{
+      const text = await file.text();
+      const delim = file.name.toLowerCase().endsWith(".tsv") || file.name.toLowerCase().endsWith(".txt") ? "\t" : ",";
+      const rows = parseFile(text, delim);
+      if (!rows.length || rows.length < 2){ $("#impInfo").textContent = "That file has no recognizable header/data rows."; return; }
+      const headers = rows[0];
+      const recs = rows.slice(1).map(r => {
+        const o = {}; headers.forEach((h, i) => o[h] = r[i] != null ? r[i] : ""); return o;
+      });
+      IMPORT = { name: file.name, headers, rows: recs };
+      renderImport();
+    } catch(err){
+      $("#impInfo").textContent = "Could not read that file: " + err.message;
+    }
+  });
+  $("#impCol").addEventListener("change", drawImport);
+  $("#impFilterValue").addEventListener("input", drawImport);
+  $("#impExport").addEventListener("click", exportImport);
+
   window.AMR = {
     get state(){ return state; },
-    candidates: filteredCandidates,
-    literature: filteredLiterature,
-    csvCandidates: () => csvRows(filteredCandidates(), ["ProteinID","LocusTag","Product","Grade","ConfirmationStatus"]),
-    csvLiterature: () => csvRows(filteredLiterature(), ["pmid","title","species"]),
+    results,
+    candidateCount: () => DATA.candidates.length,
+    literatureCount: () => DATA.literature.length,
     datasetCount: () => (DATA.datasets || []).length,
+    importRows: () => (IMPORT ? IMPORT.rows.length : 0)
   };
 }
 init();
