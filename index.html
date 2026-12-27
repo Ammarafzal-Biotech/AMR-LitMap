@@ -185,6 +185,45 @@
     tbody td{padding:10px 12px}
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  /* ---- evidence-driven portal: motto, tabs, external results, evidence, paging ---- */
+  .motto{background:linear-gradient(90deg,#0b2b36,#0b1b28);border-bottom:1px solid #155e75}
+  .moto-in{max-width:var(--max);margin:0 auto;padding:18px 20px}
+  .motto-text{font-size:19px;line-height:1.35;color:#dff3f8;margin:0}
+  .motto-text strong{color:#7dd3fc}
+  .motto-sub{color:#a9c6d2;font-size:13.5px;margin:6px 0 0}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .tabbtn{background:var(--card-2);color:var(--muted);border:1px solid var(--line);
+          border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer}
+  .tabbtn:hover{border-color:#2b6b7d;color:var(--text)}
+  .tabbtn[aria-selected="true"]{background:#123b4a;border-color:var(--acc);color:#bff3ff}
+  .tabpanel{display:none}
+  .tabpanel.active{display:block}
+  .loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:14px 2px}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid #2b6b7d;
+           border-top-color:var(--acc);animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .err{border:1px solid #7f1d1d;background:#241214;color:#fecaca;border-radius:10px;
+       padding:12px 14px;font-size:14px}
+  .note{border:1px solid var(--line);background:var(--card-2);border-radius:10px;
+        padding:12px 14px;font-size:13.5px;color:var(--muted)}
+  .extcard{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .extcard .meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--faint);margin:6px 0 8px}
+  .extcard .ident{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:#a9e6ff}
+  .extcard .src{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+  .extcard .link a{margin-right:12px;font-size:13.5px}
+  .pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
+  .pager button{padding:6px 11px;font-size:13px}
+  .evidence-table td,.evidence-table th{vertical-align:top}
+  .class-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;
+             border:1px solid var(--line);white-space:nowrap}
+  .class-annotation{color:#fde68a;border-color:#713f12;background:#241c0e}
+  .class-similarity{color:#a5f3fc;border-color:#155e75;background:#0b2b36}
+  .class-curated{color:#bbf7d0;border-color:#14532d;background:#10241a}
+  .class-literature{color:#e9d5ff;border-color:#4c1d95;background:#1b1230}
+  .class-experimental{color:#bae6fd;border-color:#075985;background:#0b2230}
+  .class-unresolved{color:#fecaca;border-color:#7f1d1d;background:#2b1214}
 </style>
 </head>
 <body>
@@ -198,6 +237,14 @@
     <div class="badges" id="badges"></div>
   </div>
 </header>
+
+
+<div class="motto">
+  <div class="moto-in">
+    <p class="motto-text">“From Gene Discovery to Evidence-Based Resistance Intelligence.”</p>
+    <p class="motto-sub">AMR-LitMap connects genomic annotations, sequence evidence, scientific literature and curated resistance databases to distinguish potential antimicrobial resistance candidates from experimentally supported resistance determinants.</p>
+  </div>
+</div>
 
 <div class="searchbar">
   <div class="wrap">
@@ -227,7 +274,21 @@
 <main>
   <div class="wrap">
 
-    <div class="grid2" style="margin-bottom:22px">
+    
+<div class="wrap" style="margin-top:18px">
+  <div class="tabs" role="tablist" aria-label="Result types">
+    <button class="tabbtn" role="tab" aria-selected="true" data-tab="local">Local results</button>
+    <button class="tabbtn" role="tab" aria-selected="false" data-tab="external">External databases</button>
+    <button class="tabbtn" role="tab" aria-selected="false" data-tab="literature">Literature</button>
+    <button class="tabbtn" role="tab" aria-selected="false" data-tab="evidence">Evidence</button>
+  </div>
+  <label class="tiny muted" style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+    <input type="checkbox" id="extToggle" checked>
+    Include live external databases (PubMed E-utilities, UniProt) when searching
+  </label>
+</div>
+
+<div class="grid2" style="margin-bottom:22px">
       <div class="alert crit" id="mecA"></div>
       <div class="alert info" id="network"></div>
       <div class="alert info" id="discrepancy"></div>
@@ -301,6 +362,7 @@
             <tbody id="candBody"></tbody>
           </table>
         </div>
+        <div class="pager" id="candPager"></div>
       </div>
     </div>
 
@@ -330,10 +392,63 @@
             <tbody id="litBody"></tbody>
           </table>
         </div>
+        <div class="pager" id="litPager"></div>
       </div>
     </div>
 
-    <div class="section">
+    
+<div class="section" id="externalSection" style="display:none">
+  <div class="section-head">
+    <h2>External database results</h2>
+    <div class="hint">Live queries to NCBI E-utilities (PubMed) and UniProt REST. Retrieved in your browser; each card shows its source, identifier and retrieval date.</div>
+    <div class="note" style="margin-top:10px">These are bibliographic and protein records retrieved from public databases. They are <b>not</b> AMR-LitMap evidence classifications and do not by themselves establish resistance; see the Evidence tab.</div>
+    <div class="note" style="margin-top:10px"><b>Source availability:</b> PubMed E-utilities and UniProt REST are queried live from the browser because they return CORS headers. Europe PMC REST returns no CORS headers, so it is not called from the browser and is linked instead. CARD and NCBI AMRFinderPlus are reference databases and downloads rather than browser APIs, so the portal links to them, and any reference-database version or retrieval date used in analyses is recorded in data/metadata. NCBI Gene and NCBI Protein record pages are linked for annotation review.</div>
+  </div>
+  <div class="card">
+    <div id="extStatus" class="note">Enter a search term and run a search to query external databases.</div>
+    <div id="extResults"></div>
+    <div style="margin:12px 0 0"><button type="button" id="extCsv" class="secondary">Export external results (CSV)</button></div>
+    <div class="pager" id="extPager" style="display:none">
+      <button id="extPrev" type="button" class="secondary">Previous</button>
+      <span id="extPageInfo"></span>
+      <button id="extNext" type="button" class="secondary">Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="evidenceSection" style="display:none">
+  <div class="section-head">
+    <h2>Evidence assessment</h2>
+    <div class="hint">Every local candidate is labelled by evidence class. Annotation and similarity alone do not confirm resistance.</div>
+  </div>
+  <div class="card" style="padding:16px">
+    <div class="note" style="margin-bottom:14px">
+      <b>Rules applied:</b> a gene is not confirmed because its annotation says “resistance”, because a protein is similar,
+      because an abstract mentions it, because a related organism carries it, or because a local BLAST hit exists.
+      Curated-database and experimental evidence are the only classes that could support confirmation, and neither is available for these 13 records.
+    </div>
+    <div class="table-wrap">
+      <table class="table-unresolved evidence-table">
+        <colgroup>
+          <col style="width:150px"><col style="width:200px"><col style="width:220px">
+          <col style="width:220px"><col><col style="width:300px">
+        </colgroup>
+        <thead><tr>
+          <th scope="col">Protein / locus</th><th scope="col">Organism</th><th scope="col">Evidence class</th>
+          <th scope="col">What the evidence is</th><th scope="col">Limitations</th><th scope="col">Status</th>
+        </tr></thead>
+        <tbody id="evidenceBody"></tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <b>Organism-specific notes:</b> mecA is not among the 13 candidates. The only mecA-named locus, AA076_04890 / AKJ16851.1,
+      is annotated as a competence negative regulator and was classified NOT_RESISTANCE_mecA; the mecA status of the project is UNRESOLVED.
+      FmtA and FmtB are not treated as canonical mecA, and a homologous protein is not automatically a confirmed resistance determinant.
+    </div>
+  </div>
+</div>
+
+<div class="section">
       <div class="section-head">
         <h2>Unresolved issues</h2>
         <div class="hint">Scientific limitations are preserved and are not resolved by this portal.</div>
@@ -562,35 +677,46 @@ function statusPill(s){
   return `<span class="pill ${cls}">${esc(s)}</span>`;
 }
 
+const PAGE_SIZE = 10;
+const state2 = { pageC: 1, pageL: 1, extPage: 1 };
+let extSeq = 0;
+
+function pageSlice(arr, page, size){
+  const start = (page - 1) * size;
+  return { rows: arr.slice(start, start + size), page, pages: Math.max(1, Math.ceil(arr.length / size)) };
+}
+
+function pagerHtml(page, pages, total){
+  return `<button type="button" class="secondary" data-prev ${page <= 1 ? "disabled" : ""}>Previous</button>` +
+    `<span>Page ${page} of ${pages} · ${total} record(s)</span>` +
+    `<button type="button" class="secondary" data-next ${page >= pages ? "disabled" : ""}>Next</button>`;
+}
+
+function renderPager(id, page, pages, total, handler){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = pagerHtml(page, pages, total);
+  el.querySelectorAll("[data-prev],[data-next]").forEach(b => {
+    b.addEventListener("click", () => {
+      if (b.hasAttribute("disabled")) return;
+      handler(b.dataset.prev ? "prev" : "next");
+    });
+  });
+}
+
 function renderResults(){
   if (!DATA) return;
   const { cands, lits } = results();
   const total = cands.length + lits.length;
+  const c = pageSlice(cands, state2.pageC, PAGE_SIZE);
+  const l = pageSlice(lits, state2.pageL, PAGE_SIZE);
 
-  $("#candBody").innerHTML = cands.length
-    ? cands.map(c => `<tr>
-        <td class="nowrap mono">${esc(c.ProteinID)}</td>
-        <td class="nowrap">${esc(c.LocusTag)}</td>
-        <td>${esc(c.Product)}</td>
-        <td class="muted-small">${esc(c.Category)}</td>
-        <td>${gradePill(c.Grade)}</td>
-        <td class="mono muted-small">${show(c.BestNonSelfHit)}</td>
-        <td class="nowrap">${show(c.BestNonSelfIdentity)}</td>
-        <td class="nowrap">${show(c.BestNonSelfCoverage)}</td>
-        <td>${statusPill(c.ConfirmationStatus)}</td>
-      </tr>`).join("")
+  $("#candBody").innerHTML = c.rows.length
+    ? c.rows.map(candRow).join("")
     : '<tr><td colspan="9" class="muted">No candidate records match this search and these filters.</td></tr>';
 
-  $("#litBody").innerHTML = lits.length
-    ? lits.map(l => `<tr>
-        <td class="nowrap mono">${esc(l.pmid)}</td>
-        <td class="nowrap">${esc(l.year)}</td>
-        <td class="title-cell">${show(l.title)}</td>
-        <td>${show(l.species)}</td>
-        <td>${show(l.genes)}</td>
-        <td>${show(l.mechanisms)}</td>
-        <td>${show(l.antibiotics)}</td>
-      </tr>`).join("")
+  $("#litBody").innerHTML = l.rows.length
+    ? l.rows.map(litRow).join("")
     : '<tr><td colspan="7" class="muted">No literature records match this search and these filters.</td></tr>';
 
   $("#counts").textContent =
@@ -605,6 +731,15 @@ function renderResults(){
       `Try a shorter term, switch category, or press Clear. This does not mean the term is absent from the literature in general.`;
   } else nr.style.display = "none";
 
+  renderPager("candPager", c.page, c.pages, cands.length, dir => {
+    state2.pageC = dir === "prev" ? Math.max(1, state2.pageC - 1) : Math.min(c.pages, state2.pageC + 1);
+    renderResults();
+  });
+  renderPager("litPager", l.page, l.pages, lits.length, dir => {
+    state2.pageL = dir === "prev" ? Math.max(1, state2.pageL - 1) : Math.min(l.pages, state2.pageL + 1);
+    renderResults();
+  });
+
   const unr = DATA.unresolved || [];
   $("#unrBody").innerHTML = unr.length
     ? unr.map(u => `<tr>
@@ -616,7 +751,241 @@ function renderResults(){
         <td class="muted-small">${esc(u.next || u.Next || "")}</td>
       </tr>`).join("")
     : '<tr><td colspan="6" class="muted">No unresolved issues recorded.</td></tr>';
+
+  renderEvidence();
 }
+
+function candRow(c){
+  return `<tr>
+        <td class="nowrap mono">${esc(c.ProteinID)}</td>
+        <td class="nowrap">${esc(c.LocusTag)}</td>
+        <td>${esc(c.Product)}</td>
+        <td class="muted-small">${esc(c.Category)}</td>
+        <td>${gradePill(c.Grade)}</td>
+        <td class="mono muted-small">${show(c.BestNonSelfHit)}</td>
+        <td class="nowrap">${show(c.BestNonSelfIdentity)}</td>
+        <td class="nowrap">${show(c.BestNonSelfCoverage)}</td>
+        <td>${statusPill(c.ConfirmationStatus)}</td>
+      </tr>`;
+}
+
+function litRow(l){
+  return `<tr>
+        <td class="nowrap mono">${esc(l.pmid)}</td>
+        <td class="nowrap">${esc(l.year)}</td>
+        <td class="title-cell">${show(l.title)}</td>
+        <td>${show(l.species)}</td>
+        <td>${show(l.genes)}</td>
+        <td>${show(l.mechanisms)}</td>
+        <td>${show(l.antibiotics)}</td>
+      </tr>`;
+}
+
+function evidenceClass(c){
+  if (c.ConfirmationStatus === "CONFIRMED") return "class-curated";
+  if (String(c.Grade).startsWith("G2")) return "class-similarity";
+  return "class-annotation";
+}
+function evidenceLabel(c){
+  if (c.ConfirmationStatus === "CONFIRMED") return "Curated reference-database match";
+  if (String(c.Grade).startsWith("G2")) return "Sequence similarity (paralog-supported)";
+  return "Annotation-only";
+}
+function renderEvidence(){
+  $("#evidenceBody").innerHTML = (DATA.candidates || []).map(c => `<tr>
+        <td class="mono">${esc(c.ProteinID)}<div class="tiny muted">${esc(c.LocusTag)}</div></td>
+        <td>Staphylococcus aureus (source genome CP011526.1)</td>
+        <td><span class="class-pill ${evidenceClass(c)}">${esc(evidenceLabel(c))}</span></td>
+        <td class="muted-small">${esc(c.GradingBasis)}</td>
+        <td class="muted-small">No curated reference-database match was computed; no experimental evidence is present in this dataset. Similarity to a paralog is not resistance.</td>
+        <td>${statusPill(c.ConfirmationStatus)}</td>
+      </tr>`).join("");
+}
+
+/* ---------------- external live search (NCBI E-utilities + UniProt) ---------------- */
+const EPMC_PROXY = ""; // Europe PMC returns no CORS headers; set a proxy URL here if you deploy one.
+
+async function fetchJSON(url, ms = 12000){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try{
+    const r = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
+    if (r.status === 429) throw new Error("Rate limited by the source (HTTP 429). Wait a moment and retry.");
+    if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
+    return await r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function pubmedSearch(term, retmax = 8){
+  const base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+  const s = await fetchJSON(base + "esearch.fcgi?" + new URLSearchParams(
+    { db: "pubmed", term, retmode: "json", retmax }));
+  const ids = s?.esearchresult?.idlist || [];
+  if (!ids.length) return [];
+  const sum = await fetchJSON(base + "esummary.fcgi?" + new URLSearchParams(
+    { db: "pubmed", id: ids.join(","), retmode: "json" }));
+  const out = [];
+  ids.forEach(id => {
+    const r = sum?.result?.[id];
+    if (!r) return;
+    out.push({
+      source: "NCBI PubMed (E-utilities)",
+      id: `PMID ${id}`,
+      idUrl: `https://pubmed.ncbi.nlm.nih.gov/${id}/`,
+      title: r.title || "",
+      org: r.fulljournalname || r.source || "",
+      orgLabel: "Journal",
+      extra: [r.pubdate, r.volume ? `Vol. ${r.volume}` : "", r.pages ? `p. ${r.pages}` : ""].filter(Boolean).join(" · "),
+      evidence: (r.authors && r.authors.length ? `${r.authors[0].name} et al.` : "") + " · publication record",
+      retrieved: new Date().toISOString()
+    });
+  });
+  return out;
+}
+
+async function uniprotSearch(term, size = 8){
+  const url = "https://rest.uniprot.org/uniprotkb/search?" + new URLSearchParams({
+    query: term, format: "json", size,
+    fields: "accession,id,protein_name,organism_name,gene_names,cc_function,length,reviewed"
+  });
+  const j = await fetchJSON(url);
+  return (j.results || []).map(r => ({
+    source: "UniProt REST",
+    id: r.primaryAccession || r.id,
+    idUrl: `https://www.uniprot.org/uniprotkb/${r.primaryAccession || r.id}/entry`,
+    title: r.proteinDescription?.recommendedName?.fullName?.value || r.proteinDescription?.ecName?.value || r.geneNames?.values?.[0]?.value || r.geneNames?.[0]?.value || "Unnamed protein",
+    org: r.organism?.scientificName || "—",
+    extra: [r.reviewed ? "Reviewed" : "Unreviewed", r.sequence?.length ? `${r.sequence.length} aa` : ""].filter(Boolean).join(" · "),
+    evidence: (r.comments || []).find(c => c.commentType === "FUNCTION")?.texts?.[0]?.value?.slice(0, 400) || "No functional comment returned.",
+    retrieved: new Date().toISOString()
+  }));
+}
+
+function extCard(r){
+  return `<div class="extcard">
+    <div class="src">${esc(r.source)}</div>
+    <div class="ident">${esc(r.id)}</div>
+    <div style="margin:6px 0">${esc(r.title)}</div>
+    <div class="meta">
+      <span>${esc(r.orgLabel || "Organism")}: ${esc(r.org || "—")}</span>
+      <span>Accession / PMID: ${esc(r.id)}</span>
+      <span>Retrieved: ${esc(new Date(r.retrieved).toLocaleString())}</span>
+    </div>
+    <div class="tiny muted" style="margin-bottom:8px"><b>Evidence:</b> ${esc(r.evidence || "—")}</div>
+    <div class="link"><a href="${esc(r.idUrl)}" target="_blank" rel="noopener noreferrer">Open source record</a></div>
+  </div>`;
+}
+
+async function runExternal(term){
+  const status = document.getElementById("extStatus");
+  const box = document.getElementById("extResults");
+  const pager = document.getElementById("extPager");
+  if (!term){
+    status.style.display = "block"; status.className = "note";
+    status.textContent = "Enter a search term and run a search to query external databases.";
+    box.innerHTML = ""; pager.style.display = "none"; return;
+  }
+  if (!$("#extToggle").checked){
+    status.style.display = "block"; status.className = "note";
+    status.textContent = "External databases are disabled by the checkbox. Enable them to run live queries.";
+    box.innerHTML = ""; pager.style.display = "none"; return;
+  }
+
+  status.style.display = "block"; status.className = "note";
+  status.innerHTML = '<div class="loading"><span class="spinner"></span> Querying NCBI E-utilities and UniProt…</div>';
+  const seq = ++extSeq;
+  box.innerHTML = ""; pager.style.display = "none";
+
+  const key = term.trim().toLowerCase();
+  const cached = state2._extCache || (state2._extCache = new Map());
+  if (cached.has(key)) return renderExtResults(cached.get(key), key, []);
+
+  const [pm, up] = await Promise.allSettled([pubmedSearch(term), uniprotSearch(term)]);
+  const results = [];
+  const errors = [];
+  if (pm.status === "fulfilled") results.push(...pm.value);
+  else errors.push(`PubMed: ${pm.reason.message || pm.reason}`);
+  if (up.status === "fulfilled") results.push(...up.value);
+  else errors.push(`UniProt: ${up.reason.message || up.reason}`);
+
+  if (EPMC_PROXY){
+    try{
+      const r = await fetchJSON(EPMC_PROXY + encodeURIComponent(term), 15000);
+      const hits = (r.resultList || r.results || []).slice(0, 8);
+      results.push(...hits.map(h => ({
+        source: "Europe PMC",
+        id: h.pubMedId ? `PMID ${h.pubMedId}` : (h.id || "record"),
+        idUrl: h.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${h.pmid}/` : (h.url || "#"),
+        title: h.title || "",
+        org: h.journalTitle || "—",
+        extra: h.pubYear || "",
+        evidence: (h.abstractText || "").slice(0, 400) || "No abstract returned.",
+        retrieved: new Date().toISOString()
+      })));
+    }catch(e){ errors.push("Europe PMC: " + e.message); }
+  }
+
+  cached.set(key, results);
+  if (seq === extSeq) renderExtResults(results, key, errors, seq);
+}
+
+function renderExtResults(results, key, errors, seq){
+  if (seq !== undefined && seq !== extSeq) return;
+  const box = document.getElementById("extResults");
+  const status = document.getElementById("extStatus");
+  const pager = document.getElementById("extPager");
+  state2._extLast = results;
+  if (!results.length){
+    box.innerHTML = '<div class="note">No external records were returned for this term. ' +
+      (errors && errors.length ? "Errors: " + esc(errors.join(" · ")) : "This is not evidence that the term is absent from the databases.") + "</div>";
+    status.className = "note";
+    status.textContent = `External query complete for “${esc(key)}”: 0 records.`;
+    pager.style.display = "none";
+    return;
+  }
+  const total = results.length;
+  const pages = Math.max(1, Math.ceil(total / 5));
+  state2.extPage = Math.min(state2.extPage, pages);
+  const slice = results.slice((state2.extPage - 1) * 5, state2.extPage * 5);
+  box.innerHTML = slice.map(extCard).join("") +
+    (errors && errors.length ? `<div class="note" style="margin-top:10px">Some sources did not respond: ${esc(errors.join(" · "))}</div>` : "");
+  status.className = "note";
+  status.textContent = `External results for “${esc(key)}”: ${total} record(s) across sources.`;
+  pager.style.display = "flex";
+  document.getElementById("extPageInfo").textContent = `Page ${state2.extPage} of ${pages}`;
+  document.getElementById("extPrev").disabled = state2.extPage <= 1;
+  document.getElementById("extNext").disabled = state2.extPage >= pages;
+}
+
+/* ---------------- tabs ---------------- */
+function activateTab(name){
+  $$(".tabbtn").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  const map = { local: ["candidatesSection", "literatureSection"],
+                external: ["externalSection"],
+                literature: ["literatureSection"],
+                evidence: ["evidenceSection"] };
+  ["candidatesSection", "literatureSection", "externalSection", "evidenceSection"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (map[name] || []).includes(id) ? "" : "none";
+  });
+  if (name === "external") runExternal(state.q.trim());
+}
+
+$$(".tabbtn").forEach(b => b.addEventListener("click", () => activateTab(b.dataset.tab)));
+$("#extToggle").addEventListener("change", () => { if ($("#extToggle").checked && state.q.trim()) runExternal(state.q.trim()); });
+$("#extPrev").addEventListener("click", () => { state2.extPage = Math.max(1, state2.extPage - 1); runExternal(state.q.trim()); });
+$("#extNext").addEventListener("click", () => { state2.extPage++; runExternal(state.q.trim()); });
+
+$("#extCsv").addEventListener("click", () => {
+  const rows = state2._extLast || [];
+  if (!rows.length) return;
+  download("amrlitmap_external_results.csv",
+    csvRows(rows.map(r => ({ source: r.source, identifier: r.id, title: r.title, organism: r.org,
+      extra: r.extra, evidence: r.evidence, link: r.idUrl, retrieved: r.retrieved })),
+      ["source", "identifier", "title", "organism", "extra", "evidence", "link", "retrieved"]));
+});
 
 function renderFilters(){
   const species = [...new Set(DATA.literature.map(l => l.species).filter(v => !isNA(v)))].sort();
@@ -889,14 +1258,27 @@ $("#dlAll").addEventListener("click", () => {
     csvRows(rows, ["record_type","query_id","value","grade","status","detail"]));
 });
 
-$("#q").addEventListener("input", e => { state.q = e.target.value; renderResults(); });
+let _extTimer = null;
+let _extLast = null;
+function scheduleExternal(){
+  clearTimeout(_extTimer);
+  _extTimer = setTimeout(() => {
+    const q = state.q.trim();
+    if (!q || !$("#extToggle").checked) return;
+    if (q.toLowerCase() === _extLast) return;
+    _extLast = q.toLowerCase();
+    runExternal(q);
+  }, 700);
+}
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderResults(); scheduleExternal(); });
 $("#cat").addEventListener("change", e => { state.cat = e.target.value; renderResults(); });
 $("#reset").addEventListener("click", () => {
   state.q = ""; state.cat = "all"; state.grade = "all"; state.conf = "all";
   state.species = "all"; state.mechanism = "all"; state.antibiotic = "all";
   $("#q").value = ""; $("#cat").value = "all";
   ["fGrade","fConf","fSpecies","fMech","fAb"].forEach(id => { const el = $("#" + id); if (el) el.value = "all"; });
-  renderResults();
+  state2.extPage = 1; _extLast = null;
+  renderResults(); scheduleExternal();
 });
 $("#dsq").addEventListener("input", applyDatasetFilters);
 $("#dsType").addEventListener("change", applyDatasetFilters);
