@@ -1869,8 +1869,11 @@ function bindDatasetButtons(){
     b.addEventListener("click", () => viewDataset(b.dataset.view, b.dataset.type, b.dataset.name)));
 }
 
+function publicDatasets(){
+  return (DATA.datasets || []).filter(d => !/PHASEB_unresolved_issues\.csv/i.test(d.path || ""));
+}
 function renderDatasets(){
-  const list = DATA.datasets || [];
+  const list = publicDatasets();
   $("#dsSummary").textContent =
     `${list.length} files: ${list.filter(d => d.type === "CSV").length} CSV, ` +
     `${list.filter(d => d.type === "FASTA").length} FASTA, ${list.filter(d => d.type === "TSV").length} TSV. ` +
@@ -1883,7 +1886,7 @@ function applyDatasetFilters(){
   if (!DATA) return;
   const q = norm($("#dsq").value);
   const t = $("#dsType").value;
-  const rows = (DATA.datasets || []).filter(d =>
+  const rows = publicDatasets().filter(d =>
     (t === "all" || d.type === t) &&
     (!q || norm(d.path).includes(q) || norm(d.description || "").includes(q)));
   $("#dsBody").innerHTML = rows.length ? rows.map(datasetRow).join("")
