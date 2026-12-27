@@ -1,0 +1,14 @@
+{
+ "gene": "mecA",
+ "status": "UNRESOLVED",
+ "may_claim_absence": false,
+ "basis": [
+  "No reference-database search was performed (no AMR database available; no network).",
+  "The only mecA-named locus in CP011526.1 is AA076_04890 / AKJ16851.1, product 'competence negative regulator MecA'.",
+  "phase23_manual_verification.csv classifies that locus NOT_RESISTANCE_mecA and excludes it from the AMR count.",
+  "The 182-row mecA audit is an intra-genome self-search (181/182 hits against CP011526.1) and is not a genome scan.",
+  "mecA_resistance_reference.fasta is not a clean CDS (2,207 bp, not divisible by 3, 108 internal stops in frame 1) and must not be used as a query."
+ ],
+ "explicit_statement": "mecA presence or absence in DSM 20231 is UNRESOLVED. This report does not claim that mecA is absent.",
+ "next_step": "Re-fetch/verify NG_047938.1, build a validated AMR reference, and run a thresholded search with explicit positive/negative reporting."
+}

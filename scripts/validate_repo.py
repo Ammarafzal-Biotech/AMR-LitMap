@@ -675,6 +675,81 @@ def check_phasea() -> None:
     else:
         _add("WARN", "PA-020", "mecA reference repair attempt not recorded")
 
+
+# -----------------------------------------------------------------------------
+# Phase B artifacts (grading, discrepancy, mecA UNRESOLVED, unresolved register,
+# dashboard, deck)
+# -----------------------------------------------------------------------------
+def check_phaseb() -> None:
+    base = ROOT / "data/exports/phase24"
+    grad_p = base / "AMR_Candidate_Grading_PHASEB.csv"
+    disc_p = ROOT / "reports/PHASEB_AKJ18246_1_discrepancy.json"
+    mec_p = ROOT / "reports/PHASEB_mecA_status_UNRESOLVED.json"
+    unr_p = ROOT / "reports/PHASEB_unresolved_issues.csv"
+    dash_p = ROOT / "reports/PHASEB_dashboard.html"
+    deck_p = ROOT / "reports/PHASEB_Presentation.html"
+
+    grad = _read_csv(grad_p)
+    if len(grad) != 13:
+        _add("WARN", "PB-001", f"grading table has {len(grad)} rows, expected 13")
+    else:
+        confirmed = sum(1 for r in grad if r.get("ConfirmationStatus") == "CONFIRMED")
+        if confirmed:
+            _add("ERROR", "PB-002", f"{confirmed} candidate(s) marked CONFIRMED without a reference search")
+        else:
+            _add("INFO", "PB-003", "grading results",
+                 f"13 rows, {confirmed} confirmed, "
+                 f"{sum(1 for r in grad if r['Grade'].startswith('G2'))} G2, "
+                 f"{sum(1 for r in grad if r['Grade'].startswith('G1'))} G1")
+
+    if (base / "PHASEB_AKJ18246_1_discrepancy.csv").exists() and disc_p.exists():
+        d = json.loads((ROOT / "reports/PHASEB_AKJ18246_1_discrepancy.json").read_text(encoding="utf-8"))
+        if d.get("status") == "RESOLVED_BY_DEFINITION":
+            _add("INFO", "PB-004", "AKJ18246.1 discrepancy", "resolved by definition (self vs non-self hit)")
+        else:
+            _add("WARN", "PB-005", "AKJ18246.1 discrepancy not resolved")
+    else:
+        _add("WARN", "PB-006", "AKJ18246.1 discrepancy record missing")
+
+    if mec_p.exists():
+        try:
+            m = json.loads(mec_p.read_text(encoding="utf-8"))
+            if m.get("status") == "UNRESOLVED" and m.get("may_claim_absence") is False:
+                _add("INFO", "PB-007", "mecA status", "UNRESOLVED; absence explicitly not claimed")
+            else:
+                _add("ERROR", "PB-008", "mecA status is not correctly recorded as UNRESOLVED")
+        except Exception as exc:  # noqa: BLE001
+            _add("ERROR", "PB-009", f"mecA status file unreadable: {exc}")
+    else:
+        _add("ERROR", "PB-010", "mecA status record missing")
+
+    unr = _read_csv(unr_p)
+    if len(unr) < 10:
+        _add("WARN", "PB-011", f"unresolved register has {len(unr)} entries")
+    else:
+        _add("INFO", "PB-012", "unresolved register", f"{len(unr)} entries")
+
+    if dash_p.exists():
+        html = dash_p.read_text(encoding="utf-8", errors="replace")
+        if "https://" in html or "http://" in html:
+            _add("WARN", "PB-013", "dashboard contains an external reference")
+        if "UNRESOLVED" not in html:
+            _add("WARN", "PB-014", "dashboard does not state mecA UNRESOLVED")
+        else:
+            _add("INFO", "PB-015", "dashboard", "self-contained check passed (no external refs, states UNRESOLVED)")
+    else:
+        _add("WARN", "PB-016", "dashboard HTML missing")
+
+    if deck_p.exists():
+        deck = deck_p.read_text(encoding="utf-8", errors="replace")
+        n = deck.count('class="slide"')
+        if n != 10:
+            _add("WARN", "PB-017", f"presentation has {n} slides, expected 10")
+        else:
+            _add("INFO", "PB-018", "presentation", "10 slides")
+    else:
+        _add("WARN", "PB-019", "presentation HTML missing")
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="AMR-LitMap repository integrity gate")
     ap.add_argument("--strict", action="store_true",
@@ -684,7 +759,7 @@ def main() -> int:
 
     for fn in [check_hygiene, check_literature, check_candidates, check_validation,
                check_network, check_empty_outputs, check_reproducibility, check_docs,
-               check_phasea]:
+               check_phasea, check_phaseb]:
         try:
             fn()
         except Exception as exc:  # noqa: BLE001

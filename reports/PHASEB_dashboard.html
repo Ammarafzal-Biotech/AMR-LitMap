@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMR-LitMap — Phase B dashboard (lightweight, self-contained)</title>
+<style>
+:root{--bg:#0f1720;--card:#182430;--txt:#e6edf3;--dim:#9fb0bd;--acc:#4cc2ff;--ok:#3ddc84;--warn:#ffb020;--bad:#ff5c5c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px 24px;border-bottom:1px solid #26333f}
+h1{margin:0;font-size:20px}h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:12px;margin-top:4px}
+main{padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid #26333f;border-radius:12px;padding:16px}
+.card h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.kpi{font-size:26px;font-weight:700}.kpi small{font-size:12px;color:var(--dim);font-weight:400;display:block}
+.bar{height:10px;background:#0b1219;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.bar>i{display:block;height:100%;background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #22303c;vertical-align:top}
+th{color:var(--dim);font-weight:600;position:sticky;top:0;background:var(--card)}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;border:1px solid}
+.g1{color:var(--warn);border-color:#5a4415}.g2{color:var(--acc);border-color:#1d4a63}
+.g3{color:var(--dim);border-color:#33414d}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.dim{color:var(--dim)}
+.alert{border:1px solid #5a4415;background:#1d1a12;border-radius:10px;padding:12px;margin-top:12px;font-size:12px}
+.alert.crit{border-color:#5a1d1d;background:#1d1212}
+code{background:#0b1219;padding:1px 5px;border-radius:4px;font-size:11px}
+footer{padding:16px 24px 40px;color:var(--dim);font-size:12px}
+</style></head><body>
+<header>
+  <h1>AMR-LitMap — Phase B dashboard <span>(reference-independent)</span></h1>
+  <div class="sub">Self-contained HTML, no external assets, no build step. Data embedded from local verified outputs.</div>
+</header>
+<main>
+  <div class="card"><h2>Evidence cascade</h2>
+    <div id="cascade"></div>
+  </div>
+
+  <div class="card"><h2>Candidates</h2>
+    <div class="kpi" id="kcand">-</div>
+    <div class="sub" id="kcand2">-</div>
+  </div>
+
+  <div class="card"><h2>mecA status</h2>
+    <div class="kpi bad" id="kmec">UNRESOLVED<small>never claimed absent</small></div>
+    <div class="sub" id="kmec2">-</div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1"><h2>Candidate grading (13 rows)</h2>
+    <table><thead><tr><th>ProteinID</th><th>LocusTag</th><th>Product</th><th>Grade</th>
+    <th>Best non-self hit</th><th>Identity</th><th>Coverage</th><th>Status</th></tr></thead>
+    <tbody id="candbody"></tbody></table>
+    <div class="alert"><b>G1</b> annotation only · <b>G2</b> paralog-supported (local, non-self hit ≥30% identity / ≥50% coverage) · <b>G3</b> unresolved.
+    0 rows are CONFIRMED. No reference-database search was run.</div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1"><h2>AKJ18246.1 BLASTP discrepancy</h2>
+    <div class="alert" id="disc"></div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1"><h2>Network</h2>
+    <div class="sub" id="net"></div>
+    <div style="margin-top:10px">
+      <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#2b4a63;vertical-align:middle"></span> Staphylococcus aureus
+      <span style="margin:0 10px;color:var(--dim)">—</span>
+      <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#6b2b2b;vertical-align:middle"></span> mecA
+      <div class="sub" style="margin-top:6px">1 edge · abstract-supported, later downgraded to context-only · validated edges: 0</div>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1"><h2>Unresolved issues</h2>
+    <table><thead><tr><th>ID</th><th>Issue</th><th>Status</th><th>Severity</th><th>Next</th></tr></thead>
+    <tbody id="unrbody"></tbody></table>
+  </div>
+</main>
+<footer>
+  <div><b>Guarantees:</b> no candidate is labelled confirmed; mecA is UNRESOLVED; self-hits are never treated as evidence;
+  no network statistic is computed from a one-edge graph.</div>
+  <div style="margin-top:8px">Reproduce: <code>python scripts/run_all.py --stage all</code> · Gate: <code>python scripts/validate_repo.py</code></div>
+</footer>
+<script>
+const DATA = {"cascade": {"records": 113, "metadata_complete": 113, "annotated": 27, "curated": 16, "graded": 13, "validated_edges": 0}, "candidates": [{"ProteinID": "AKJ16765.1", "LocusTag": "AA076_04460", "Product": "beta-lactamase", "Category": "Beta-lactamase candidate", "Grade": "G2_CANDIDATE_PARALOG_SUPPORTED", "SelfHitBitscore": "337", "BestNonSelfHit": "CP011526.1_AKJ17705.1", "BestNonSelfIdentity": "37.306", "BestNonSelfCoverage": "99", "BestNonSelfEvalue": "3.59e-24", "BestNonSelfBitscore": "90.5", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ16851.1", "LocusTag": "AA076_04890", "Product": "competence negative regulator MecA", "Category": "Non-AMR competence regulator", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "492", "BestNonSelfHit": "", "BestNonSelfIdentity": "", "BestNonSelfCoverage": "", "BestNonSelfEvalue": "", "BestNonSelfBitscore": "", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ16910.1", "LocusTag": "AA076_05200", "Product": "methicillin resistance protein FmtA", "Category": "Cell-wall-associated protein", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "774", "BestNonSelfHit": "CP011526.1_AKJ18284.1", "BestNonSelfIdentity": "32.512", "BestNonSelfCoverage": "47", "BestNonSelfEvalue": "2.31e-22", "BestNonSelfBitscore": "94.7", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ17040.1", "LocusTag": "AA076_05875", "Product": "penicillin-binding protein", "Category": "Penicillin-binding protein", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "1405", "BestNonSelfHit": "CP011526.1_AKJ17436.1", "BestNonSelfIdentity": "25.942", "BestNonSelfCoverage": "53", "BestNonSelfEvalue": "3.76e-11", "BestNonSelfBitscore": "62.4", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ17109.1", "LocusTag": "AA076_06220", "Product": "methicillin resistance protein", "Category": "Methicillin-associated candidate", "Grade": "G2_CANDIDATE_PARALOG_SUPPORTED", "SelfHitBitscore": "801", "BestNonSelfHit": "CP011526.1_AKJ18246.1", "BestNonSelfIdentity": "60.591", "BestNonSelfCoverage": "98", "BestNonSelfEvalue": "2.26e-173", "BestNonSelfBitscore": "487", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ17436.1", "LocusTag": "AA076_07890", "Product": "penicillin-binding protein", "Category": "Penicillin-binding protein", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "1350", "BestNonSelfHit": "CP011526.1_AKJ17040.1", "BestNonSelfIdentity": "25.499", "BestNonSelfCoverage": "63", "BestNonSelfEvalue": "2.87e-11", "BestNonSelfBitscore": "62.8", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ17705.1", "LocusTag": "AA076_09270", "Product": "beta-lactamase", "Category": "Beta-lactamase candidate", "Grade": "G2_CANDIDATE_PARALOG_SUPPORTED", "SelfHitBitscore": "260", "BestNonSelfHit": "CP011526.1_AKJ16765.1", "BestNonSelfIdentity": "34.343", "BestNonSelfCoverage": "52", "BestNonSelfEvalue": "4.10e-09", "BestNonSelfBitscore": "50.1", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ17985.1", "LocusTag": "AA076_10935", "Product": "methicillin resistance protein FmtB", "Category": "Cell-wall-associated protein", "Grade": "G2_CANDIDATE_PARALOG_SUPPORTED", "SelfHitBitscore": "3873", "BestNonSelfHit": "CP011526.1_AKJ17640.1", "BestNonSelfIdentity": "34.149", "BestNonSelfCoverage": "77", "BestNonSelfEvalue": "1.13e-177", "BestNonSelfBitscore": "599", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ17994.1", "LocusTag": "AA076_11025", "Product": "multidrug resistance protein SepA", "Category": "Efflux/multidrug-associated candidate", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "252", "BestNonSelfHit": "", "BestNonSelfIdentity": "", "BestNonSelfCoverage": "", "BestNonSelfEvalue": "", "BestNonSelfBitscore": "", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ18188.1", "LocusTag": "AA076_12005", "Product": "multidrug efflux protein", "Category": "Efflux/multidrug-associated candidate", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "395", "BestNonSelfHit": "", "BestNonSelfIdentity": "", "BestNonSelfCoverage": "", "BestNonSelfEvalue": "", "BestNonSelfBitscore": "", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ18246.1", "LocusTag": "AA076_12315", "Product": "methicillin resistance protein", "Category": "Methicillin-associated candidate", "Grade": "G2_CANDIDATE_PARALOG_SUPPORTED", "SelfHitBitscore": "837", "BestNonSelfHit": "CP011526.1_AKJ17109.1", "BestNonSelfIdentity": "60.591", "BestNonSelfCoverage": "98", "BestNonSelfEvalue": "0.0", "BestNonSelfBitscore": "516", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ18284.1", "LocusTag": "AA076_12510", "Product": "beta-lactamase", "Category": "Beta-lactamase candidate", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "868", "BestNonSelfHit": "CP011526.1_AKJ16910.1", "BestNonSelfIdentity": "30.603", "BestNonSelfCoverage": "45", "BestNonSelfEvalue": "1.10e-22", "BestNonSelfBitscore": "96.3", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}, {"ProteinID": "AKJ18469.1", "LocusTag": "AA076_13455", "Product": "metallo-beta-lactamase", "Category": "Metallo-beta-lactamase candidate", "Grade": "G1_CANDIDATE_ANNOTATION_ONLY", "SelfHitBitscore": "473", "BestNonSelfHit": "", "BestNonSelfIdentity": "", "BestNonSelfCoverage": "", "BestNonSelfEvalue": "", "BestNonSelfBitscore": "", "ReferenceDB": "not run (no AMR database, no network)", "ConfirmationStatus": "NOT_CONFIRMED", "GradingBasis": "annotation + local paralog evidence only; reference-independent"}], "counts": {"total": 13, "g1": 8, "g2": 5, "confirmed": 0}, "mecA": {"gene": "mecA", "status": "UNRESOLVED", "may_claim_absence": false, "basis": ["No reference-database search was performed (no AMR database available; no network).", "The only mecA-named locus in CP011526.1 is AA076_04890 / AKJ16851.1, product 'competence negative regulator MecA'.", "phase23_manual_verification.csv classifies that locus NOT_RESISTANCE_mecA and excludes it from the AMR count.", "The 182-row mecA audit is an intra-genome self-search (181/182 hits against CP011526.1) and is not a genome scan.", "mecA_resistance_reference.fasta is not a clean CDS (2,207 bp, not divisible by 3, 108 internal stops in frame 1) and must not be used as a query."], "explicit_statement": "mecA presence or absence in DSM 20231 is UNRESOLVED. This report does not claim that mecA is absent.", "next_step": "Re-fetch/verify NG_047938.1, build a validated AMR reference, and run a thresholded search with explicit positive/negative reporting."}, "discrepancy": {"status": "RESOLVED_BY_DEFINITION", "pair": ["AKJ17109.1", "AKJ18246.1"], "identity": "60.591", "coverage": "98"}, "unresolved": [{"id": "UNRES-001", "issue": "mecA presence/absence in DSM 20231", "status": "OPEN_BLOCKED", "severity": "high", "detail": "No reference-database search; reference FASTA invalid; no network.", "impact": "Cannot confirm or exclude mecA.", "next": "Verified reference CDS + thresholded search"}, {"id": "UNRES-002", "issue": "mecA_CORRECTED_182_RECORD_AUDIT.csv (108 rows with QueryCoverage > 1.0)", "status": "OPEN_BLOCKED", "severity": "high", "detail": "Values >1.0 are impossible for a single local alignment; needs a re-run of the search.", "impact": "Audit artefact cannot support any claim.", "next": "Re-run search with corrected reporting"}, {"id": "UNRES-003", "issue": "10 zero-byte outputs and 5 header-only CSVs", "status": "OPEN_PARTIAL", "severity": "medium", "detail": "Documented in PHASEA_empty_outputs_register.csv; nucleotide CDS outputs and independent verification formats not produced.", "impact": "No nucleotide-level or independent verification evidence.", "next": "Implement extractor + verification run"}, {"id": "UNRES-004", "issue": "AMR_Candidate_Gene_Master_FIXED.csv has 12 rows (AKJ18188.1 missing)", "status": "RESOLVED_PHASEA", "severity": "low", "detail": "Restored in AMR_Candidate_Gene_Master_PHASEA_13.csv; old file left untouched.", "impact": "None for new work; legacy file still inconsistent.", "next": "Mark old file superseded"}, {"id": "UNRES-005", "issue": "Two summary CSVs sum to 12 against a 13-row master", "status": "RESOLVED_PHASEA", "severity": "low", "detail": "PHASEA summaries are identical and sum to 13; legacy files remain.", "impact": "Legacy summaries misleading if used.", "next": "Mark superseded"}, {"id": "UNRES-006", "issue": "AKJ18246.1 BestHit definitional difference", "status": "RESOLVED_PHASEB", "severity": "low", "detail": "Top hit (self) vs best non-self hit; documented in PHASEB_AKJ18246_1_discrepancy.csv.", "impact": "None once both columns are used.", "next": "Carry BestNonSelfHit in all exports"}, {"id": "UNRES-007", "issue": "AMR_Local_BLASTP.tsv lacks a header row", "status": "OPEN", "severity": "low", "detail": "First line is data; column semantics undocumented.", "impact": "Parsing risk for downstream tooling.", "next": "Regenerate with header"}, {"id": "UNRES-008", "issue": "Two application entry points (root app.py vs app/app.py)", "status": "OPEN", "severity": "medium", "detail": "Different feature sets; canonical entry point not decided.", "impact": "Confusing onboarding; duplicated maintenance.", "next": "Designate canonical entry point"}, {"id": "UNRES-009", "issue": "Root 43237902_*abstract.txt contain unrelated paper text", "status": "OPEN", "severity": "medium", "detail": "Abstract files do not match the CBDV paper; PDF is correct.", "impact": "Mis-citation risk if abstract files are used.", "next": "Archive correct abstract; deprecate root files"}, {"id": "UNRES-010", "issue": "boltzmann_test.py contains a placeholder API-key literal", "status": "OPEN", "severity": "low", "detail": "Replace with environment lookup before any public push.", "impact": "Leak risk if pushed as-is.", "next": "Harden before push"}, {"id": "UNRES-011", "issue": "biofilm formation coded as a resistance mechanism; bladder in raw genes", "status": "OPEN_PARTIAL", "severity": "medium", "detail": "v4 normalized table fixes both for new work; raw source tables preserved.", "impact": "Legacy exports can overstate mechanisms/genes.", "next": "Migrate canonical table to v4"}, {"id": "UNRES-012", "issue": "Two strains conflated in narrative (DSM 20231 vs ST228)", "status": "OPEN", "severity": "medium", "detail": "CP011526.1/CP011527.1 vs NC_0205xx; no strain field in master tables.", "impact": "Taxonomic/strains error if merged.", "next": "Add strain/accession fields"}], "network": {"nodes": ["Staphylococcus aureus", "mecA"], "edges": 1, "label": "abstract-supported; later downgraded to context-only; validated_edges=0"}};
+const g1 = (n) => n === 1 ? "1 row" : n + " rows";
+function cascade() {
+  const c = DATA.cascade, max = Math.max(c.records, 1);
+  const items = [
+    ["Records retrieved", c.records, "acc"],
+    ["Metadata-complete", c.metadata_complete, "acc"],
+    ["Any annotation", c.annotated, "warn"],
+    ["Curated candidates", c.curated, "warn"],
+    ["Graded (Phase B)", c.graded, "ok"],
+    ["Validated edges", c.validated_edges, "bad"]
+  ];
+  document.getElementById("cascade").innerHTML = items.map(([label, val, cls]) =>
+    `<div><div class="sub">${label}: <b>${val}</b></div>
+     <div class="bar"><i style="width:${(val/max)*100}%;background:var(--${cls})"></i></div></div>`
+  ).join("");
+}
+function candidates() {
+  document.getElementById("kcand").innerHTML = `${DATA.counts.total}<small>candidates graded</small>`;
+  document.getElementById("kcand2").textContent =
+    `${DATA.counts.g2} paralog-supported (G2) · ${DATA.counts.g1} annotation-only (G1) · ${DATA.counts.confirmed} confirmed`;
+  const body = document.getElementById("candbody");
+  body.innerHTML = DATA.candidates.map(r => {
+    const cls = r.Grade.startsWith("G2") ? "g2" : r.Grade.startsWith("G1") ? "g1" : "g3";
+    return `<tr><td>${r.ProteinID}</td><td>${r.LocusTag}</td><td>${r.Product}</td>
+      <td><span class="badge ${cls}">${r.Grade}</span></td>
+      <td class="dim">${r.BestNonSelfHit || "—"}</td>
+      <td>${r.BestNonSelfIdentity || "—"}</td>
+      <td>${r.BestNonSelfCoverage || "—"}</td>
+      <td class="bad">${r.ConfirmationStatus}</td></tr>`;
+  }).join("");
+}
+function mec() {
+  document.getElementById("kmec2").textContent =
+    "No reference-database search. Locus AA076_04890 is annotated 'competence negative regulator MecA' and is NOT_RESISTANCE_mecA. " +
+    "The 182-hit audit is a self-genome search, not a scan. Presence and absence are both undetermined.";
+}
+function discrepancy() {
+  const d = DATA.discrepancy;
+  document.getElementById("disc").innerHTML =
+    `<b>Status: ${d.status}.</b> The two files differ by definition, not by error. ` +
+    `The master records the top hit including the self-hit (bitscore 837); ` +
+    `AMR_BLASTP_Best_Hits.csv records the best non-self hit, the reciprocal paralog ` +
+    `${d.pair[1]} at ${d.identity}% identity over ${d.coverage}% coverage. ` +
+    `Both are preserved; <b>a self-hit is never treated as evidence</b>. Recommendation: carry BestNonSelfHit explicitly.`;
+}
+function unresolved() {
+  document.getElementById("unrbody").innerHTML = DATA.unresolved.map(u =>
+    `<tr><td>${u.id}</td><td>${u.issue}</td><td><span class="${u.status.startsWith('RESOLVED')?'ok':'warn'}">${u.status}</span></td>
+      <td class="${u.severity==='high'?'bad':u.severity==='medium'?'warn':'dim'}">${u.severity}</td>
+      <td class="dim">${u.next}</td></tr>`).join("");
+}
+function net() {
+  document.getElementById("net").textContent =
+    `Nodes: ${DATA.network.nodes.join(" + ")} · Edges: ${DATA.network.edges} · ${DATA.network.label}`;
+}
+cascade(); candidates(); mec(); discrepancy(); unresolved(); net();
+</script></body></html>

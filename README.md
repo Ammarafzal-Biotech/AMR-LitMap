@@ -290,3 +290,27 @@ If you use this workspace, cite the underlying primary sources individually
 (notably PMID 43219936 for the experimental pairs) and the genome accessions
 (CP011526.1, CP011527.1, NG_047938.1). Do not cite the repository as evidence of
 AMR prevalence.
+
+---
+
+## Phase B (2026-12-27) — reference-independent, no network
+
+Completed with existing verified local data only: no downloads, no push.
+
+- AKJ18246.1 discrepancy **resolved by definition**: master reports the top hit including self
+  (bitscore 837); `AMR_BLASTP_Best_Hits.csv` reports the best non-self paralog AKJ17109.1
+  (60.591% identity, 98% coverage). Reciprocal pair. See `reports/PHASEB_AKJ18246_1_discrepancy.csv`.
+- Candidate grading (`data/exports/phase24/AMR_Candidate_Grading_PHASEB.csv`):
+  5 G2 paralog-supported, 8 G1 annotation-only, **0 confirmed**, 0 unresolved.
+  Rule: G2 = non-self hit >=30% identity and >=50% coverage. Not tuned against any reference.
+- **mecA status: UNRESOLVED.** Presence and absence are both undetermined. This repository does not claim mecA is absent.
+  The only mecA-named locus (AA076_04890) is a competence regulator annotated NOT_RESISTANCE_mecA;
+  the 182-row mecA audit is an intra-genome self-search, not a scan; the reference FASTA is not a clean CDS.
+- Dashboard: `reports/PHASEB_dashboard.html` (self-contained, no external assets, data assertions pass).
+- Figures: `reports/figures/phasecb_{cascade,grading,network}.png`.
+- Slides: `reports/PHASEB_Presentation.html` (10 slides) and `reports/PHASEB_Presentation_Outline.md`.
+  No `.pptx` (python-pptx and LibreOffice unavailable; no network to install).
+- Unresolved register: `reports/PHASEB_unresolved_issues.csv` (12 items).
+- Full report: `reports/PHASEB_FINAL_REPORT.md`.
+
+Gate: non-strict PASS; strict FAIL while OPEN_BLOCKED items remain (by design).

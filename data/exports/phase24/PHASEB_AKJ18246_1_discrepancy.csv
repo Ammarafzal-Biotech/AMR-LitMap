@@ -1,0 +1,5 @@
+item,query,subject,identity,aln,qlen,slen,coverage,evalue,bitscore,interpretation
+AMR_BLASTP_All_Hits_Audit.csv,AKJ18246.1,CP011526.1_AKJ18246.1,100.000,416,416,416,100,0.0,837,self-hit; top hit by bit score
+AMR_BLASTP_All_Hits_Audit.csv,AKJ18246.1,CP011526.1_AKJ17109.1,60.591,406,416,414,98,0.0,516,best NON-self hit; reciprocal paralog pair
+AMR_FINAL_INTEGRATED_MASTER.csv,AKJ18246.1,CP011526.1_AKJ18246.1,,,,,,,,BestHit column = top hit including self (consistent with All_Hits)
+AMR_BLASTP_Best_Hits.csv,AKJ18246.1,CP011526.1_AKJ17109.1,60.591,406,416,414,98,0.0,516,"reports best NON-self hit; differs by definition, not by error"

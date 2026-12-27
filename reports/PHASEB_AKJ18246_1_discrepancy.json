@@ -1,0 +1,19 @@
+{
+ "topic": "AKJ18246.1 BLASTP 'best hit' discrepancy",
+ "status": "RESOLVED_BY_DEFINITION",
+ "detail": "AMR_BLASTP_All_Hits_Audit.csv shows two relevant hits for query AKJ18246.1: a self-hit (CP011526.1_AKJ18246.1, 100% identity, 416/416, 100% coverage, e=0.0, bitscore 837) and a non-self hit to AKJ17109.1 (60.591% identity, 406/414, 98% coverage, e=0.0, bitscore 516). AMR_FINAL_INTEGRATED_MASTER.BestHit records the self-hit, i.e. the top hit by bit score. AMR_BLASTP_Best_Hits.csv records AKJ17109.1, i.e. the top non-self hit. Both are internally consistent; they answer different questions.",
+ "conclusion": "No data error. The master reports the top hit including self; the Best_Hits file reports the best non-self hit.",
+ "implication": "A self-hit is not evidence of AMR function. For interpretation, the non-self paralog (AKJ17109.1, 60.591% identity over 98% coverage) is the informative signal, and the two are reciprocal best hits.",
+ "recommendation": [
+  "Carry both fields explicitly: BestHit (includes self) and BestNonSelfHit (excludes self).",
+  "Add a flag indicating whether the reported best hit is a self-hit.",
+  "Never present a self-hit as confirmation."
+ ],
+ "reciprocal_pair": [
+  "AKJ17109.1",
+  "AKJ18246.1"
+ ],
+ "reciprocal_identity": "60.591",
+ "reciprocal_coverage": "98",
+ "note_related_defect": "AMR_Local_BLASTP.tsv has no header row (first line is data); column names are undocumented."
+}
