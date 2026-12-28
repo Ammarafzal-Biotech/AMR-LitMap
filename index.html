@@ -940,7 +940,13 @@ function renderLinkage(){
       if (!id) return;
       const nid = "x:" + k + ":" + id;
       addNode(nid, r.title || id, "external", { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
-      if (r.org && r.org !== "—" && !isNA(r.org)) addEdge(nid, "o:" + lnorm(r.org), "organism association", r.source || k, "Curated database evidence", "Record-reported");
+      if (r.org && r.org !== "—" && !isNA(r.org)){
+        const orgId = "o:" + lnorm(r.org);
+        // Create the organism endpoint before adding its edge; otherwise the
+        // renderer drops the edge because its target node does not exist.
+        addNode(orgId, r.org, "organism");
+        addEdge(nid, orgId, "organism association", r.source || k, "Curated database evidence", "Record-reported");
+      }
     });
   });
   const arr = Array.from(nodes.values()).slice(0, 36);
