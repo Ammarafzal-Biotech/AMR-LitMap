@@ -885,6 +885,7 @@ function renderLinkage(){
   if (det) det.textContent = "";
 
   const { cands, lits } = results();
+  const queryTerm = String(state.q || "").trim().toLowerCase();
   const nodes = new Map();
   const edges = new Map();
   const ext = state2._srcLast || {};
@@ -907,8 +908,10 @@ function renderLinkage(){
     const geneTokens = String(l.genes || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     const geneHit = geneTokens.includes(queryTerm);
     const context = [l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ").toLowerCase();
+    const species = String(l.species || "").toLowerCase();
     const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam)/i.test(context);
-    return geneHit && amrContext;
+    const targetOrganism = /staphylococcus aureus|s\\.? aureus|mrsa/.test(species + " " + context);
+    return geneHit && amrContext && targetOrganism;
   });
 
   mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
@@ -1587,6 +1590,8 @@ async function runLive(term){
     return;
   }
   const seq = ++liveSeq;
+  // Start every query with an empty source cache; never mix records from prior searches.
+  state2._srcLast = {};
   Object.keys(SRC_UI).forEach(k => {
     const st = document.getElementById(SRC_UI[k].status);
     if (st){ st.className = "note"; st.innerHTML = '<div class="loading"><span class="spinner"></span> Querying ' + k + '…</div>'; }
