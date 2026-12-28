@@ -885,7 +885,6 @@ function renderLinkage(){
   if (det) det.textContent = "";
 
   const { cands, lits } = results();
-  const queryTerm = String(state.q || "").trim().toLowerCase();
   const nodes = new Map();
   const edges = new Map();
   const ext = state2._srcLast || {};
