@@ -888,7 +888,7 @@ function renderLinkage(){
   const nodes = new Map();
   const edges = new Map();
   const ext = state2._srcLast || {};
-  const mapQuery = String(state2._srcQuery || state.q || "").trim();
+  const mapQuery = String(state2._srcQuery || document.getElementById("researcherGeneQuery")?.value || document.getElementById("q")?.value || state.q || "").trim();
 
   function addNode(id, label, type, extra){
     if (!id) return;
@@ -936,7 +936,7 @@ function renderLinkage(){
   });
 
   const queryNodeId = "q:" + String(mapQuery || "").trim().toLowerCase();
-  if (String(mapQuery || "").trim()) addNode(queryNodeId, String(mapQuery).trim(), "term", { kind: "query" });
+  if (mapQuery) addNode(queryNodeId, mapQuery, "term", { kind: "query" });
   Object.keys(ext).forEach(k => {
     if (k === "pubmed") return;
     (ext[k] || []).forEach(r => {
@@ -1628,7 +1628,9 @@ async function runLive(term){
   // Keep the active query alongside its source cache so graph rendering
   // never depends on a search-box value that may have been cleared or changed.
   state2._srcQuery = q;
+  state.q = q;
   state2._srcLast = {};
+  renderLinkage(); // immediately show the query hub while external providers load
   Object.keys(SRC_UI).forEach(k => {
     const st = document.getElementById(SRC_UI[k].status);
     if (st){ st.className = "note"; st.innerHTML = '<div class="loading"><span class="spinner"></span> Querying ' + k + '…</div>'; }
@@ -2178,6 +2180,8 @@ if (researcherMapButton && researcherMapInput){
     if (!term){ status.textContent = "Enter a gene symbol, gene name or protein accession first."; researcherMapInput.focus(); return; }
     document.getElementById("q").value = term;
     state.q = term;
+    state2._srcQuery = term;
+    state2._srcLast = {};
     document.getElementById("extToggle").checked = true;
     renderResults();
     status.textContent = "Searching public records for " + term + "…";
