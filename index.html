@@ -901,7 +901,17 @@ function renderLinkage(){
 
   cands.forEach(c => addNode("g:" + c.ProteinID, c.ProteinID, "genome",
     { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag }));
-  lits.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
+  const queryTerm = String(state.q || "").trim();
+  const queryIsGene = /^[A-Za-z][A-Za-z0-9_-]{1,24}$/.test(queryTerm);
+  const mapLiterature = queryIsGene ? lits.filter(l => {
+    const geneText = String(l.genes || "").toLowerCase();
+    const geneHit = new RegExp("(^|[^a-z0-9])" + queryTerm.toLowerCase().replace(/[.*+?^$()|[\]\\]/g, "\\  lits.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
+    { pmid: l.pmid, doi: l.doi, link: l.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + l.pmid + "/" : "", org: l.species }));") + "([^a-z0-9]|$)").test(geneText);
+    const context = [l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ").toLowerCase();
+    const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam)/i.test(context);
+    return geneHit && amrContext;
+  }) : lits;
+  mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
     { pmid: l.pmid, doi: l.doi, link: l.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + l.pmid + "/" : "", org: l.species }));
 
   Object.keys(ext).forEach(k => {
@@ -1531,7 +1541,7 @@ function isTargetOrganism(value){
   return v === "staphylococcus aureus" || v === "s aureus" || v.includes("[staphylococcus aureus]");
 }
 function filterSourceRows(k, rows, term){
-  if (k === "gene" || k === "protein" || k === "uniprot") return rows.filter(r => isTargetOrganism(r.org));
+  if (k === "gene" || k === "protein") return rows.filter(r => isTargetOrganism(r.org));\n  if (k === "uniprot") return rows.filter(r => isTargetOrganism(r.org) && r.title && r.title !== "Unnamed protein");
   if (k === "pubmed") {
     const q = String(term || "").toLowerCase();
     return rows.filter(r => {
