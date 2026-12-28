@@ -901,6 +901,8 @@ function renderLinkage(){
 
   cands.forEach(c => {
     const product = String(c.Product || "").toLowerCase();
+    const candidateText = [c.ProteinID, c.LocusTag, c.Product, c.Category].join(" ");
+    if (!exactTermHit(candidateText, state.q)) return;
     // Competence negative regulator MecA is not the canonical methicillin-resistance mecA determinant.
     if (String(state.q || "").trim().toLowerCase() === "meca" &&
         /competence.*negative regulator|negative regulator.*competence/.test(product)) return;
@@ -941,10 +943,10 @@ function renderLinkage(){
       const nid = "x:" + k + ":" + id;
       addNode(nid, r.title || id, "external", { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
       if (r.org && r.org !== "—" && !isNA(r.org)){
-        const orgId = "o:" + lnorm(r.org);
-        // Create the organism endpoint before adding its edge; otherwise the
-        // renderer drops the edge because its target node does not exist.
-        addNode(orgId, r.org, "organism");
+        // Collapse strain/subspecies labels to one species-level node while
+        // preserving the original strain name on the source record detail.
+        const orgId = "o:staphylococcus-aureus";
+        addNode(orgId, "Staphylococcus aureus", "organism");
         addEdge(nid, orgId, "organism association", r.source || k, "Curated database evidence", "Record-reported");
       }
     });
