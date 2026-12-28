@@ -350,10 +350,10 @@
         <span><i class="lg lit"></i>Literature / publication</span>
       </div>
       <div id="linkageDetail" class="tiny" style="margin-top:8px"></div>
-    </div>    <div class="grid2" style="margin-bottom:22px">
-      <div class="alert crit" id="mecA"></div>
-      <div class="alert info" id="network"></div>
-      <div class="alert info" id="discrepancy"></div>
+    </div>
+    <div class="section" id="graphInterpretationSection">
+      <div class="section-head"><h2>Graph Interpretation</h2><div class="hint">Automatically updated from the current gene search and displayed graph.</div></div>
+      <div class="card" id="graphInterpretation"><span class="muted">Search a gene to generate its graph interpretation.</span></div>
     </div>
 
     <div class="section">
@@ -877,6 +877,37 @@ function linkTypeLabel(t){
   return ({genome:"Genome-derived candidate", literature:"Literature record", external:"External database record", organism:"Organism", term:"Term mentioned in a record"})[t] || t;
 }
 
+function renderGraphInterpretation(query, nodeMap, edgeMap){
+  const panel = document.getElementById("graphInterpretation");
+  if (!panel) return;
+  const nodes = Array.from((nodeMap || new Map()).values());
+  const edges = Array.from((edgeMap || new Map()).values());
+  const count = type => nodes.filter(n => n.type === type).length;
+  const external = count("external"), literature = count("literature");
+  const genome = count("genome"), organisms = count("organism"), terms = count("term");
+  const q = String(query || "").trim();
+  if (!q){
+    panel.innerHTML = '<span class="muted">Search a gene to generate its graph interpretation.</span>';
+    return;
+  }
+  const relationCounts = {};
+  edges.forEach(e => { const key = String(e.rel || "record relationship"); relationCounts[key] = (relationCounts[key] || 0) + 1; });
+  const relationText = Object.keys(relationCounts).length
+    ? Object.entries(relationCounts).map(([k,v]) => esc(k) + " (" + v + ")").join("; ")
+    : "No record-supported connections were returned.";
+  const evidenceTypes = [...new Set(edges.map(e => e.category).filter(Boolean))];
+  const evidenceText = evidenceTypes.length ? evidenceTypes.map(esc).join(", ") : "No supporting evidence category is available.";
+  const statements = [];
+  statements.push("<p><b>Search:</b> " + esc(q) + ". The graph contains " + nodes.length + " displayed node(s) and " + edges.length + " record-supported connection(s).</p>");
+  statements.push("<p><b>Retrieved records:</b> " + genome + " genome candidate(s), " + external + " external database record(s), " + literature + " literature record(s), " + organisms + " organism node(s), and " + terms + " term node(s).</p>");
+  statements.push("<p><b>Connections:</b> " + relationText + "</p>");
+  statements.push("<p><b>Evidence categories:</b> " + evidenceText + "</p>");
+  if (!edges.length) statements.push("<p><b>Interpretation:</b> The query is present, but no supported relationship was established from the records currently returned. This is not evidence that the gene or mechanism is absent.</p>");
+  else statements.push("<p><b>Interpretation:</b> The displayed links describe database-record matches or literature/organism context. They should not be interpreted as experimentally confirmed gene interactions or proof of antimicrobial resistance.</p>");
+  statements.push("<p><b>Limitations:</b> Database matches depend on the search terms, organism filters and records returned at the time of retrieval. Review each source record before drawing a biological conclusion.</p>");
+  panel.innerHTML = statements.join("");
+}
+
 function renderLinkage(){
   const box = document.getElementById("linkageMap");
   const msg = document.getElementById("linkageMessage");
@@ -962,6 +993,7 @@ function renderLinkage(){
   if (!arr.length){
     box.innerHTML = "";
     msg.textContent = "No supported relationships were found for this search. Try another gene or explore the available literature.";
+    renderGraphInterpretation(mapQuery, nodes, edges);
     return;
   }
 
@@ -1106,6 +1138,8 @@ function renderLinkage(){
     });
     window.addEventListener("mouseup", () => { drag = null; });
   }
+
+  renderGraphInterpretation(mapQuery, nodes, edges);
 
   if (!LINK._controls){
     LINK._controls = true;
