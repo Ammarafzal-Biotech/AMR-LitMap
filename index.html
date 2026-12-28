@@ -943,10 +943,9 @@ function renderLinkage(){
   });
   const mapLiterature = lits.filter(l => {
     const hay = [l.genes, l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ");
-    const geneHit = exactTermHit(l.genes, mapQuery);
-    const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam|fosfomycin)/i.test(hay);
-    const organismContext = isTargetOrganism(l.species) || /(staphylococcus aureus|s\.? aureus|mrsa)/i.test(hay);
-    return geneHit && amrContext && organismContext;
+    const geneHit = geneAliasHit([l.genes, l.title, l.abstract].join(" "), mapQuery);
+    const amrContext = /(antimicrobial|antibiotic|resistan|beta.?lactam|carbapenem|bla[A-Z0-9-]+)/i.test(hay);
+    return geneHit && amrContext;
   });
 
   mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
@@ -1635,10 +1634,9 @@ function filterSourceRows(k, rows, term){
   if (k === "pubmed"){
     return rows.filter(r => {
       const hay = [r.title, r.evidence, r.extra].join(" ").toLowerCase();
-      const geneHit = exactTermHit(hay, term);
-      const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam|fosfomycin)/i.test(hay);
-      const organismContext = /(staphylococcus aureus|s\.? aureus|mrsa)/i.test(hay);
-      return geneHit && amrContext && organismContext;
+      const geneHit = geneAliasHit(hay, term);
+      const amrContext = /(antimicrobial|antibiotic|resistan|beta.?lactam|carbapenem|bla[A-Z0-9-]+)/i.test(hay);
+      return geneHit && amrContext;
     });
   }
   return rows;
