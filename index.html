@@ -1202,6 +1202,7 @@ window.addEventListener("resize", () => {
 
 function renderResults(){
   if (!DATA) return;
+  const mapQuery = String(state.q || "").trim();
   const { cands, lits } = results();
   const total = cands.length + lits.length;
   const c = pageSlice(cands, state2.pageC, PAGE_SIZE);
