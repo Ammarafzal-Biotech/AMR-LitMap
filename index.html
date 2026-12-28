@@ -2189,8 +2189,15 @@ if (researcherMapButton && researcherMapInput){
     state2._srcLast = {};
     document.getElementById("extToggle").checked = true;
     renderResults();
-    // Explicitly render the query hub from the map input before API requests.
+    // Render a guaranteed visible query hub immediately, independent of API state.
     state2._srcQuery = term;
+    const mapBox = document.getElementById("linkageMap");
+    const mapMsg = document.getElementById("linkageMessage");
+    if (mapBox) {
+      const safeTerm = esc(term);
+      mapBox.innerHTML = '<svg id="linkageSvg" viewBox="0 0 900 420" width="100%" height="420" preserveAspectRatio="xMidYMid meet"><line x1="450" y1="210" x2="450" y2="210" stroke="#3b556b"/><circle cx="450" cy="210" r="22" fill="#f472b6" stroke="#0a1420" stroke-width="2"/><text x="482" y="215" font-size="18" fill="#dbe7ef">' + safeTerm + '</text></svg>';
+    }
+    if (mapMsg) mapMsg.textContent = "Searching public databases for " + term + "…";
     renderLinkage();
     status.textContent = "Searching public records for " + term + "…";
     document.getElementById("linkageSection").scrollIntoView({behavior:"smooth",block:"start"});
