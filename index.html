@@ -1540,7 +1540,8 @@ function friendlyError(e){
 
 function isTargetOrganism(value){
   const v = String(value || "").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
-  return /^(staphylococcus aureus|s\.? aureus|\[?staphylococcus aureus\]?)$/.test(v);
+  return /(^|[^a-z])staphylococcus aureus([^a-z]|$)/.test(v) ||
+         /(^|[^a-z])s\.? aureus([^a-z]|$)/.test(v);
 }
 function exactTermHit(text, term){
   const q = String(term || "").trim().toLowerCase();
@@ -2155,7 +2156,12 @@ if (researcherMapButton && researcherMapInput){
     renderResults();
     status.textContent = "Searching public records for " + term + "…";
     document.getElementById("linkageSection").scrollIntoView({behavior:"smooth",block:"start"});
-    runLive(term).then(() => { status.textContent = "Map updated for " + term + ". Click nodes to inspect sources. Only record-supported links are shown; no unsupported biological interactions are inferred."; });
+    runLive(term).then(() => {
+      status.textContent = "Search finished for " + term + ". Check the source panels and map for returned records.";
+    }).catch(err => {
+      status.textContent = "Search error: " + (err && err.message ? err.message : String(err));
+      console.error("AMR-LitMap search failed", err);
+    });
   });
   researcherMapInput.addEventListener("keydown", e => { if (e.key === "Enter") researcherMapButton.click(); });
 }
