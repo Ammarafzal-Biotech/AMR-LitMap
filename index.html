@@ -2184,6 +2184,9 @@ if (researcherMapButton && researcherMapInput){
     state2._srcLast = {};
     document.getElementById("extToggle").checked = true;
     renderResults();
+    // Explicitly render the query hub from the map input before API requests.
+    state2._srcQuery = term;
+    renderLinkage();
     status.textContent = "Searching public records for " + term + "…";
     document.getElementById("linkageSection").scrollIntoView({behavior:"smooth",block:"start"});
     runLive(term).then(() => {
