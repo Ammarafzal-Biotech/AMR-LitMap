@@ -1009,23 +1009,28 @@ function renderLinkage(){
     return;
   }
 
-  const W = Math.max(320, Math.round(box.clientWidth || 900));
-  const H = Math.max(320, Math.round(box.clientHeight || 420));
+  const W = Math.max(900, Math.round(box.clientWidth || 1200));
+  const laneOf = n => {
+    if (n.kind === "query") return 0;
+    if (n.type === "genome" || (n.type === "external" && !/pubmed|epmc/i.test(n.source || ""))) return 1;
+    if (n.type === "organism") return 2;
+    if (n.type === "term") return 3;
+    return 4;
+  };
+  const lanes = [[], [], [], [], []];
+  arr.forEach(n => lanes[laneOf(n)].push(n));
+  const maxRows = Math.max(1, ...lanes.map(x => x.length));
+  const H = Math.max(420, 92 + maxRows * 62);
+  const laneX = [Math.round(W * 0.07), Math.round(W * 0.27), Math.round(W * 0.46), Math.round(W * 0.65), Math.round(W * 0.84)];
+  const laneTitles = ["QUERY", "GENE / PROTEIN", "ORGANISM", "BIOLOGICAL TERMS", "LITERATURE"];
   LINK.w = W;
   LINK.h = H;
-  const cx = W / 2;
-  const cy = H / 2;
-  const hub = arr.find(n => n.id === ("q:" + String(mapQuery || "").trim().toLowerCase()));
-  const ring = arr.filter(n => !hub || n.id !== hub.id);
-  if (hub){ hub.x = cx; hub.y = cy; }
-
-  // Deterministic radial placement is fast, stable and works on narrow screens.
-  const radiusX = Math.min(W * 0.34, Math.max(58, W / 2 - 118));
-  const radiusY = Math.min(H * 0.34, Math.max(58, H / 2 - 42));
-  ring.forEach((n, i) => {
-    const angle = (i / Math.max(1, ring.length)) * Math.PI * 2 - Math.PI / 2;
-    n.x = cx + Math.cos(angle) * radiusX;
-    n.y = cy + Math.sin(angle) * radiusY;
+  box.style.height = H + "px";
+  lanes.forEach((lane, col) => {
+    lane.forEach((n, row) => {
+      n.x = laneX[col];
+      n.y = 66 + row * 62;
+    });
   });
 
   const visibleNodes = new Map(arr.map(n => [n.id, n]));
@@ -1034,7 +1039,7 @@ function renderLinkage(){
     .slice(0, 48);
   const visibleEdges = new Map(eArr.map(e => [[e.a, e.b].sort().join("\\u0001"), e]));
 
-  box.innerHTML = '<svg id="linkageSvg" viewBox="0 0 ' + W + " " + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><g id="linkageViewport"></g></svg>';
+  box.innerHTML = '<svg id="linkageSvg" viewBox="0 0 ' + W + " " + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMin meet"><g id="linkageViewport"></g></svg>';
   LINK.vp = document.getElementById("linkageViewport");
   LINK.nodes = visibleNodes;
   LINK.edges = visibleEdges;
@@ -1071,8 +1076,11 @@ function renderLinkage(){
     return '<circle r="10" ' + common + '/>';
   }
 
-  const showEdgeLabels = eArr.length <= 10;
+  const showEdgeLabels = eArr.length <= 3;
   let html = "";
+  laneTitles.forEach((title, i) => {
+    html += '<text x="' + laneX[i] + '" y="26" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1" fill="#8da6b8">' + title + '</text>';
+  });
   eArr.forEach(e => {
     const a = nodes.get(e.a), b = nodes.get(e.b);
     if (!a || !b) return;
@@ -1085,7 +1093,7 @@ function renderLinkage(){
   arr.forEach(n => {
     html += '<g class="node ' + n.type + '" data-node-id="' + esc(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
       shapeEl(n, color[n.type] || "#22d3ee") +
-      '<text x="14" y="3" font-size="10" fill="#dbe7ef">' + esc(n.label.slice(0, 24)) + "</text></g>";
+      '<text x="14" y="3" font-size="10" fill="#dbe7ef">' + esc(n.label.slice(0, 22)) + "</text></g>";
   });
   LINK.vp.innerHTML = html;
   applyLinkView();
