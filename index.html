@@ -901,46 +901,27 @@ function renderLinkage(){
 
   cands.forEach(c => addNode("g:" + c.ProteinID, c.ProteinID, "genome",
     { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag }));
-  const queryTerm = String(state.q || "").trim();
-  const queryLower = queryTerm.toLowerCase();
-  const queryIsGene = /^[A-Za-z][A-Za-z0-9_-]{1,24}$/.test(queryTerm);
-  const safeGene = queryLower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const mapLiterature = queryIsGene ? lits.filter(l => {
-    const geneText = String(l.genes || "").toLowerCase();
-    const geneHit = new RegExp("(^|[^a-z0-9])" + safeGene + "([^a-z0-9]|$)").test(geneText);
+  const queryTerm = String(state.q || "").trim().toLowerCase();
+  const mapLiterature = lits.filter(l => {
+    if (!queryTerm) return true;
+    const geneTokens = String(l.genes || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const geneHit = geneTokens.includes(queryTerm);
     const context = [l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ").toLowerCase();
     const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam)/i.test(context);
     return geneHit && amrContext;
-  }) : lits;
+  });
 
   mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
     { pmid: l.pmid, doi: l.doi, link: l.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + l.pmid + "/" : "", org: l.species }));
 
-  const acceptedExternal = [];
-  Object.keys(ext).forEach(k => {
-    (ext[k] || []).forEach(r => {
-      const label = String(r.title || "").trim();
-      if (k === "uniprot" && (!label || /^unnamed protein$/i.test(label))) return;
-      if (k === "pubmed") return; // PubMed evidence is represented by the filtered literature records above.
-      acceptedExternal.push({ key: k, record: r });
-      const id = r.id || r.identifier || "";
-      if (!id) return;
-      const nid = "x:" + k + ":" + id;
-      addNode(nid, label || id, "external",
-        { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
-      if (r.org && r.org !== "—" && !isNA(r.org))
-        addEdge(nid, "o:" + lnorm(r.org), "organism association", r.source || k, "Curated database evidence", "Record-reported");
-    });
-  });
-
   const orgs = new Set();
-  mapLiterature.forEach(l => { if (!isNA(l.species)) orgs.add(l.species); });
-  acceptedExternal.forEach(x => { const o = x.record.org; if (o && o !== "—" && !isNA(o)) orgs.add(o); });
+  mapLiterature.forEach(l => {
+    if (!isNA(l.species)) orgs.add(l.species);
+  });
   orgs.forEach(o => addNode("o:" + lnorm(o), o, "organism"));
 
   mapLiterature.forEach(l => {
-    if (!isNA(l.species))
-      addEdge("p:" + l.pmid, "o:" + lnorm(l.species), "organism association", "Embedded literature", "Literature-supported", "Not experimentally validated");
+    if (!isNA(l.species)) addEdge("p:" + l.pmid, "o:" + lnorm(l.species), "organism association", "Embedded literature", "Literature-supported", "Not experimentally validated");
     ["genes", "mechanisms", "antibiotics"].forEach(k => lterms(l[k]).forEach(t => {
       addNode("t:" + k + ":" + lnorm(t), t, "term", { kind: k });
       addEdge("p:" + l.pmid, "t:" + k + ":" + lnorm(t), "mentions term", "Embedded literature", "Literature-supported", "Not experimentally validated");
@@ -949,11 +930,21 @@ function renderLinkage(){
 
   cands.forEach(c => {
     mapLiterature.forEach(l => {
-      if (litMatches(c).includes(l))
-        addEdge("g:" + c.ProteinID, "p:" + l.pmid, "literature association", "Embedded literature", "Literature-supported", "Not experimentally validated");
+      if (litMatches(c).includes(l)) addEdge("g:" + c.ProteinID, "p:" + l.pmid, "literature association", "Embedded literature", "Literature-supported", "Not experimentally validated");
     });
   });
 
+  Object.keys(ext).forEach(k => {
+    if (k === "pubmed") return;
+    (ext[k] || []).forEach(r => {
+      if (k === "uniprot" && (!r.title || /^unnamed protein$/i.test(String(r.title).trim()))) return;
+      const id = r.id || r.identifier;
+      if (!id) return;
+      const nid = "x:" + k + ":" + id;
+      addNode(nid, r.title || id, "external", { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
+      if (r.org && r.org !== "—" && !isNA(r.org)) addEdge(nid, "o:" + lnorm(r.org), "organism association", r.source || k, "Curated database evidence", "Record-reported");
+    });
+  });
   const arr = Array.from(nodes.values()).slice(0, 36);
   if (!arr.length){
     box.innerHTML = "";
