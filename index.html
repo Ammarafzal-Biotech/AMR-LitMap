@@ -1625,21 +1625,28 @@ function geneAliasHit(text, term){
   }
   return false;
 }
+// Strict AMR determinant matching: avoid substring collisions such as
+// bacterial blaKPC-2 vs the unrelated Drosophila Kpc2 protein.
+function strictAmrGeneHit(text, term){
+  const q = String(term || "").trim().replace(/^bla/i, "");
+  const m = q.match(/^(ctx-m|kpc|ndm|oxa|vim|imp|tem|shv)[\s._-]*([a-z0-9]+)$/i);
+  if (!m) return geneAliasHit(text, term);
+  const pattern = new RegExp("(?:^|[^a-z0-9])(?:bla[\\s._-]*)?" + m[1] +
+    "[\\s._-]*" + m[2] + "(?:$|[^a-z0-9])", "i");
+  const hay = String(text || "");
+  const exactAlias = pattern.test(hay);
+  const amrContext = /carbapenemase|beta.?lactamase|antimicrobial resistance|antibiotic resistance|drug resistance|resistance determinant|resistant to|bla[A-Z0-9._-]+/i.test(hay);
+  return exactAlias && amrContext;
+}
 function filterSourceRows(k, rows, term){
-  if (k === "gene" || k === "protein"){
-    return rows.filter(r => geneAliasHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
-  }
-  if (k === "uniprot"){
-    return rows.filter(r => r.title && !/^unnamed protein$/i.test(String(r.title).trim()) &&
-      geneAliasHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
+  if (k === "gene" || k === "protein" || k === "uniprot"){
+    return rows.filter(r => {
+      if (k === "uniprot" && (!r.title || /^unnamed protein$/i.test(String(r.title).trim()))) return false;
+      return strictAmrGeneHit([r.title, r.evidence, r.extra].join(" "), term);
+    });
   }
   if (k === "pubmed"){
-    return rows.filter(r => {
-      const hay = [r.title, r.evidence, r.extra].join(" ").toLowerCase();
-      const geneHit = geneAliasHit(hay, term);
-      const amrContext = /(antimicrobial|antibiotic|resistan|beta.?lactam|carbapenem|bla[A-Z0-9-]+)/i.test(hay);
-      return geneHit && amrContext;
-    });
+    return rows.filter(r => strictAmrGeneHit([r.title, r.evidence, r.extra].join(" "), term));
   }
   return rows;
 }
