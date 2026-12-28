@@ -1399,10 +1399,10 @@ async function eutilsSummary(db, ids){
   return ids.map(id => res[id]).filter(Boolean);
 }
 
-// This portal is configured around the Staphylococcus aureus genome.
+// Search all taxa by default: AMR determinants such as blaKPC-2 are commonly found outside S. aureus.
 function organismScopedQuery(term, field = "All Fields"){
   const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
-  return safe + "[" + field + "] AND txid1280[Organism:exp]";
+  return safe + "[" + field + "]";
 }
 
 async function geneSearch(term, retmax = 8){
@@ -1441,7 +1441,7 @@ async function proteinSearch(term, retmax = 8){
 
 async function pubmedSearch(term, retmax = 8){
   const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
-  const query = '(' + safe + '[Title/Abstract]) AND ("Staphylococcus aureus"[Title/Abstract] OR "Staphylococcus aureus"[MeSH Terms]) AND (resistance OR resistant OR antimicrobial OR antibiotic)';
+  const query = '(' + safe + '[Title/Abstract]) AND (resistance OR resistant OR antimicrobial OR antibiotic OR beta-lactamase OR carbapenem)';
   const { count, ids } = await eutilsSearch("pubmed", query, retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const summaries = await eutilsSummary("pubmed", ids);
@@ -1485,7 +1485,7 @@ async function pubmedSearch(term, retmax = 8){
 async function uniprotSearch(term, size = 8){
   const safe = String(term || "").replace(/["\\\\]/g, " ").trim();
   const url = "https://rest.uniprot.org/uniprotkb/search?" + new URLSearchParams({
-    query: 'gene:' + safe + ' AND organism_id:1280', format: "json", size,
+    query: '(gene:' + safe + ' OR protein_name:' + safe + ')', format: "json", size,
     fields: "accession,id,protein_name,organism_name,gene_names,cc_function,length,reviewed"
   });
   const j = await fetchJSON(url);
@@ -1612,14 +1612,25 @@ function exactTermHit(text, term){
   const tokens = hay.match(/[a-z0-9]+(?:[-_.][a-z0-9]+)*/g) || [];
   return tokens.includes(q);
 }
+function geneAliasHit(text, term){
+  const q = String(term || "").toLowerCase().replace(/\\s+/g, "");
+  const hay = String(text || "").toLowerCase().replace(/\\s+/g, "");
+  const aliases = new Set([q]);
+  if (/^bla/.test(q)) aliases.add(q.slice(3));
+  else if (/^(kpc|ndm|oxa|vim|imp|tem|shv|ctx-m)[-_]?[a-z0-9]+$/.test(q)) aliases.add("bla" + q);
+  aliases.add(q.replace(/[-_.]/g, ""));
+  for (const a of aliases){
+    if (a && (hay.includes(a) || hay.includes(a.replace(/^bla/, "")))) return true;
+  }
+  return false;
+}
 function filterSourceRows(k, rows, term){
   if (k === "gene" || k === "protein"){
-    return rows.filter(r => isTargetOrganism(r.org) && exactTermHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
+    return rows.filter(r => geneAliasHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
   }
   if (k === "uniprot"){
-    return rows.filter(r => isTargetOrganism(r.org) && r.title &&
-      !/^unnamed protein$/i.test(String(r.title).trim()) &&
-      exactTermHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
+    return rows.filter(r => r.title && !/^unnamed protein$/i.test(String(r.title).trim()) &&
+      geneAliasHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
   }
   if (k === "pubmed"){
     return rows.filter(r => {
