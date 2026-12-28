@@ -899,8 +899,14 @@ function renderLinkage(){
     if (!edges.has(key)) edges.set(key, { a, b, rel: rel || "association", source: source || "", category: category || "Record-supported", validation: validation || "Unvalidated" });
   }
 
-  cands.forEach(c => addNode("g:" + c.ProteinID, c.ProteinID, "genome",
-    { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag }));
+  cands.forEach(c => {
+    const product = String(c.Product || "").toLowerCase();
+    // Competence negative regulator MecA is not the canonical methicillin-resistance mecA determinant.
+    if (String(state.q || "").trim().toLowerCase() === "meca" &&
+        /competence.*negative regulator|negative regulator.*competence/.test(product)) return;
+    addNode("g:" + c.ProteinID, c.ProteinID, "genome",
+      { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag });
+  });
   const mapLiterature = lits.filter(l => {
     const hay = [l.genes, l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ");
     const geneHit = exactTermHit(l.genes, state.q);
