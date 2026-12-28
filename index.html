@@ -1401,11 +1401,13 @@ async function eutilsSummary(db, ids){
 // Search all taxa by default: AMR determinants such as blaKPC-2 are commonly found outside S. aureus.
 function organismScopedQuery(term, field = "All Fields"){
   const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
-  return safe + "[" + field + "]";
+  const core = safe.replace(/^bla/i, "");
+  const aliases = [...new Set([safe, core, core.replace(/-/g, " ")].filter(Boolean))];
+  return "(" + aliases.map(t => '"' + t + '"[' + field + ']').join(" OR ") + ")";
 }
 
 async function geneSearch(term, retmax = 8){
-  const { count, ids } = await eutilsSearch("gene", organismScopedQuery(term, "Gene Name"), retmax);
+  const { count, ids } = await eutilsSearch("gene", organismScopedQuery(term, "All Fields"), retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const rows = (await eutilsSummary("gene", ids)).map(r => ({
     source: "NCBI Gene",
@@ -1505,10 +1507,11 @@ async function uniprotSearch(term, size = 8){
 }
 
 async function epmcSearch(term){
-  if (!EPMC_PROXY) return { rows: [], error: "no public HTTPS proxy is configured. Run locally with python proxy_epmc.py --port 8765 for development; localhost is not a production endpoint." };
-  const root = EPMC_PROXY.replace(/\/epmc\/?.*$/, "").replace(/\?.*$/, "");
-  const scoped = `(TITLE:"${term}" OR ABSTRACT:"${term}")`;
-  const j = await fetchJSON(root + "/epmc?query=" + encodeURIComponent(scoped), 20000);
+  const scoped = 'TITLE_ABS:"' + String(term || "").replace(/["\\]/g, " ") + '"';
+  const url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + new URLSearchParams({
+    query: scoped, format: "json", pageSize: "8", resultType: "core"
+  });
+  const j = await fetchJSON(url, 20000);
   const list = (j.resultList && j.resultList.result) || j.results || [];
   const rows = list.map(h => ({
     source: "Europe PMC",
