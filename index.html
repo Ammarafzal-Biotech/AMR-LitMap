@@ -901,16 +901,12 @@ function renderLinkage(){
 
   cands.forEach(c => addNode("g:" + c.ProteinID, c.ProteinID, "genome",
     { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag }));
-  const queryTerm = String(state.q || "").trim().toLowerCase();
   const mapLiterature = lits.filter(l => {
-    if (!queryTerm) return true;
-    const geneTokens = String(l.genes || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-    const geneHit = geneTokens.includes(queryTerm);
-    const context = [l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ").toLowerCase();
-    const species = String(l.species || "").toLowerCase();
-    const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam)/i.test(context);
-    const targetOrganism = /staphylococcus aureus|s\\.? aureus|mrsa/.test(species + " " + context);
-    return geneHit && amrContext && targetOrganism;
+    const hay = [l.genes, l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ");
+    const geneHit = exactTermHit(l.genes, state.q);
+    const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam|fosfomycin)/i.test(hay);
+    const organismContext = isTargetOrganism(l.species) || /(staphylococcus aureus|s\.? aureus|mrsa)/i.test(hay);
+    return geneHit && amrContext && organismContext;
   });
 
   mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
@@ -928,12 +924,6 @@ function renderLinkage(){
       addNode("t:" + k + ":" + lnorm(t), t, "term", { kind: k });
       addEdge("p:" + l.pmid, "t:" + k + ":" + lnorm(t), "mentions term", "Embedded literature", "Literature-supported", "Not experimentally validated");
     }));
-  });
-
-  cands.forEach(c => {
-    mapLiterature.forEach(l => {
-      if (litMatches(c).includes(l)) addEdge("g:" + c.ProteinID, "p:" + l.pmid, "literature association", "Embedded literature", "Literature-supported", "Not experimentally validated");
-    });
   });
 
   Object.keys(ext).forEach(k => {
@@ -1543,21 +1533,36 @@ function friendlyError(e){
 }
 
 function isTargetOrganism(value){
-  const v = String(value || "").toLowerCase().replace(/[_-]+/g, " ").trim();
-  return v === "staphylococcus aureus" || v === "s aureus" || v.includes("[staphylococcus aureus]");
+  const v = String(value || "").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return /^(staphylococcus aureus|s\.? aureus|\[?staphylococcus aureus\]?)$/.test(v);
+}
+function exactTermHit(text, term){
+  const q = String(term || "").trim().toLowerCase();
+  if (!q) return false;
+  const hay = String(text || "").toLowerCase();
+  const tokens = hay.match(/[a-z0-9]+(?:[-_.][a-z0-9]+)*/g) || [];
+  return tokens.includes(q);
 }
 function filterSourceRows(k, rows, term){
-  if (k === "gene" || k === "protein") return rows.filter(r => isTargetOrganism(r.org));\n  if (k === "uniprot") return rows.filter(r => isTargetOrganism(r.org) && r.title && r.title !== "Unnamed protein");
-  if (k === "pubmed") {
-    const q = String(term || "").toLowerCase();
+  if (k === "gene" || k === "protein"){
+    return rows.filter(r => isTargetOrganism(r.org) && exactTermHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
+  }
+  if (k === "uniprot"){
+    return rows.filter(r => isTargetOrganism(r.org) && r.title &&
+      !/^unnamed protein$/i.test(String(r.title).trim()) &&
+      exactTermHit([r.title, r.evidence, r.extra, r.id].join(" "), term));
+  }
+  if (k === "pubmed"){
     return rows.filter(r => {
       const hay = [r.title, r.evidence, r.extra].join(" ").toLowerCase();
-      return hay.includes(q) && /(staphylococcus aureus|mrsa|antimicrobial resistance|antibiotic resistance)/i.test(hay);
+      const geneHit = exactTermHit(hay, term);
+      const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam|fosfomycin)/i.test(hay);
+      const organismContext = /(staphylococcus aureus|s\.? aureus|mrsa)/i.test(hay);
+      return geneHit && amrContext && organismContext;
     });
   }
   return rows;
 }
-
 async function runSource(k, term, seq){
   const ui = SRC_UI[k];
   const st = document.getElementById(ui.status);
