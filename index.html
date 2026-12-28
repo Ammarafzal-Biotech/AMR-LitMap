@@ -321,6 +321,11 @@
     <button type="button" id="liveCsv" class="secondary" style="margin-left:12px">Export live results (CSV)</button>
 </div>
 
+<div class="section" id="researcherMapSearch"><div class="card">
+<div class="section-head"><h2>Build a Gene Map</h2><div class="hint">Search any gene or protein and map the public records returned by connected databases.</div></div>
+<div class="searchrow"><label class="sr" for="researcherGeneQuery">Gene or protein to map</label><input id="researcherGeneQuery" type="search" placeholder="Enter any gene (e.g. blaTEM, gyrA, mecA, TP53)…" aria-label="Gene or protein to map"><button id="buildResearcherMap" type="button">Build my gene map</button></div>
+<div class="tiny muted" id="researcherMapStatus" style="margin-top:8px">Searches live NCBI Gene, Protein and PubMed, plus UniProt where available. Search matches are not proof of biological interactions.</div>
+</div></div>
 <div class="section" id="linkageSection">
       <div class="section-head">
         <h2>Gene Relationship Map</h2>
@@ -2081,6 +2086,24 @@ document.addEventListener("click", (e) => {
 });
 
 init();
+
+const researcherMapInput = document.getElementById("researcherGeneQuery");
+const researcherMapButton = document.getElementById("buildResearcherMap");
+if (researcherMapButton && researcherMapInput){
+  researcherMapButton.addEventListener("click", () => {
+    const term = researcherMapInput.value.trim();
+    const status = document.getElementById("researcherMapStatus");
+    if (!term){ status.textContent = "Enter a gene symbol, gene name or protein accession first."; researcherMapInput.focus(); return; }
+    document.getElementById("q").value = term;
+    state.q = term;
+    document.getElementById("extToggle").checked = true;
+    renderResults();
+    status.textContent = "Searching public records for " + term + "…";
+    document.getElementById("linkageSection").scrollIntoView({behavior:"smooth",block:"start"});
+    runLive(term).then(() => { status.textContent = "Map updated for " + term + ". Click nodes to inspect sources. Only record-supported links are shown; no unsupported biological interactions are inferred."; });
+  });
+  researcherMapInput.addEventListener("keydown", e => { if (e.key === "Enter") researcherMapButton.click(); });
+}
 </script>
 
 <script>
