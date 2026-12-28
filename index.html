@@ -938,8 +938,11 @@ function renderLinkage(){
     // Competence negative regulator MecA is not the canonical methicillin-resistance mecA determinant.
     if (String(mapQuery || "").trim().toLowerCase() === "meca" &&
         /competence.*negative regulator|negative regulator.*competence/.test(product)) return;
-    addNode("g:" + c.ProteinID, c.ProteinID, "genome",
+    const candidateId = "g:" + c.ProteinID;
+    addNode(candidateId, c.ProteinID, "genome",
       { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag });
+    if (mapQuery) addEdge("q:" + mapQuery.toLowerCase(), candidateId,
+      "matches candidate annotation", "Embedded candidate dataset", "Candidate-record match", "Annotation match; not curated confirmation");
   });
   const mapLiterature = lits.filter(l => {
     const hay = [l.genes, l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ");
@@ -948,8 +951,13 @@ function renderLinkage(){
     return geneHit && amrContext;
   });
 
-  mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
-    { pmid: l.pmid, doi: l.doi, link: l.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + l.pmid + "/" : "", org: l.species }));
+  mapLiterature.forEach(l => {
+    const paperId = "p:" + l.pmid;
+    addNode(paperId, l.title || "PMID " + l.pmid, "literature",
+      { pmid: l.pmid, doi: l.doi, link: l.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + l.pmid + "/" : "", org: l.species });
+    if (mapQuery) addEdge("q:" + mapQuery.toLowerCase(), paperId,
+      "query term matched literature record", "Embedded literature dataset", "Literature retrieval match", "Textual match; inspect publication");
+  });
 
   const orgs = new Set();
   mapLiterature.forEach(l => {
@@ -1076,7 +1084,7 @@ function renderLinkage(){
     return '<circle r="10" ' + common + '/>';
   }
 
-  const showEdgeLabels = eArr.length <= 3;
+  const showEdgeLabels = eArr.length <= 8;
   let html = "";
   laneTitles.forEach((title, i) => {
     html += '<text x="' + laneX[i] + '" y="26" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1" fill="#8da6b8">' + title + '</text>';
