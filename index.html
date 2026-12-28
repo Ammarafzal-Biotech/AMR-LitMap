@@ -1613,8 +1613,8 @@ function exactTermHit(text, term){
   return tokens.includes(q);
 }
 function geneAliasHit(text, term){
-  const q = String(term || "").toLowerCase().replace(/\\s+/g, "");
-  const hay = String(text || "").toLowerCase().replace(/\\s+/g, "");
+  const q = String(term || "").toLowerCase().replace(/\s+/g, "");
+  const hay = String(text || "").toLowerCase().replace(/\s+/g, "");
   const aliases = new Set([q]);
   if (/^bla/.test(q)) aliases.add(q.slice(3));
   else if (/^(kpc|ndm|oxa|vim|imp|tem|shv|ctx-m)[-_]?[a-z0-9]+$/.test(q)) aliases.add("bla" + q);
