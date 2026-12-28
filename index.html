@@ -916,6 +916,17 @@ function renderLinkage(){
 
   Object.keys(ext).forEach(k => {
     (ext[k] || []).forEach(r => {
+      // Apply a final map-level relevance gate so stale or previously cached
+      // source rows cannot bypass the source-panel filters.
+      if (k === "uniprot" && (!r.title || r.title === "Unnamed protein")) return;
+      if (k === "pubmed") {
+        const q = String(state.q || "").trim().toLowerCase();
+        const title = String(r.title || "").toLowerCase();
+        const evidence = String(r.evidence || "").toLowerCase();
+        const exactTitleHit = q && title.includes(q);
+        const amrTitleContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam)/i.test(title);
+        if (!exactTitleHit || !amrTitleContext) return;
+      }
       const id = r.id || r.identifier || ("x" + Math.random().toString(36).slice(2));
       const nid = "x:" + k + ":" + id;
       addNode(nid, r.title || r.id || k, "external",
