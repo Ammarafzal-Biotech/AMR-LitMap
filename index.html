@@ -147,7 +147,7 @@
 
   .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
   #mecA{height:auto;min-height:0;align-self:start;margin-top:8px;padding:10px 12px}
-  .linkage-map{position:relative;width:100%;height:420px;min-height:260px;border:1px solid var(--line);border-radius:12px;background:#0b1622;overflow:hidden}
+  .linkage-map{position:relative;width:100%;height:420px;min-height:320px;border:1px solid var(--line);border-radius:12px;background:#0b1622;overflow:hidden}.linkage-map .map-empty{min-height:320px;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
   .linkage-map svg{display:block;width:100%;height:100%}
   .linkage-map .node{cursor:pointer}
   .linkage-map .node circle{stroke:#0a1420;stroke-width:1.5}
@@ -168,7 +168,7 @@
   .lg.ab{background:#fbbf24;clip-path:polygon(50% 0,100% 100%,0 100%)}
   .lg.org{background:#a78bfa;clip-path:polygon(50% 0%,61% 25%,61% 75%,50% 100%,39% 75%,39% 25%)}
   .lg.lit{background:#4ade80;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-  @media (max-width:640px){.linkage-map{height:320px;min-height:240px}}
+  @media (max-width:640px){.linkage-map{height:360px;min-height:320px}.linkage-map .node text{font-size:9px}}
   .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
   .rescard{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:16px}
   .rescard .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -995,64 +995,53 @@ function renderLinkage(){
       }
     });
   });
+  // Keep the visible graph and its edges in one consistent node set.
+  // Previously edges could reference nodes beyond the 22-node display limit;
+  // the force layout then propagated undefined coordinates and produced NaN SVG transforms.
   const arr = Array.from(nodes.values()).slice(0, 22);
   if (!arr.length){
-    box.innerHTML = "";
-    msg.textContent = "No supported relationships were found for this search. Try another gene or explore the available literature.";
+    box.innerHTML = '<div class="map-empty">Enter a gene above to build a source-linked relationship map.</div>';
+    msg.textContent = "No query selected yet.";
+    LINK.ready = false;
+    LINK.nodes = new Map();
+    LINK.edges = new Map();
     renderGraphInterpretation(mapQuery, nodes, edges);
     return;
   }
 
-  const W = Math.max(320, box.clientWidth || 900);
-  const H = Math.max(240, box.clientHeight || 420);
-  LINK.w = W; LINK.h = H;
-  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
-  // Place the searched term in the centre and distribute evidence records
-  // around it. Keep all nodes inside the visible graph viewport.
+  const W = Math.max(320, Math.round(box.clientWidth || 900));
+  const H = Math.max(320, Math.round(box.clientHeight || 420));
+  LINK.w = W;
+  LINK.h = H;
+  const cx = W / 2;
+  const cy = H / 2;
   const hub = arr.find(n => n.id === ("q:" + String(mapQuery || "").trim().toLowerCase()));
   const ring = arr.filter(n => !hub || n.id !== hub.id);
   if (hub){ hub.x = cx; hub.y = cy; }
+
+  // Deterministic radial placement is fast, stable and works on narrow screens.
+  const radiusX = Math.min(W * 0.34, Math.max(58, W / 2 - 118));
+  const radiusY = Math.min(H * 0.34, Math.max(58, H / 2 - 42));
   ring.forEach((n, i) => {
-    const a = (i / Math.max(1, ring.length)) * Math.PI * 2;
-    n.x = cx + Math.cos(a) * R;
-    n.y = cy + Math.sin(a) * R * 0.72;
+    const angle = (i / Math.max(1, ring.length)) * Math.PI * 2 - Math.PI / 2;
+    n.x = cx + Math.cos(angle) * radiusX;
+    n.y = cy + Math.sin(angle) * radiusY;
   });
 
-  const eArr = Array.from(edges.values()).filter(e => nodes.has(e.a) && nodes.has(e.b)).slice(0, 48);
-  for (let it = 0; it < 32; it++){
-    for (let i = 0; i < arr.length; i++){
-      for (let j = i + 1; j < arr.length; j++){
-        const a = arr[i], b = arr[j];
-        let dx = b.x - a.x, dy = b.y - a.y;
-        let d2 = dx * dx + dy * dy;
-        if (d2 < 0.01){ dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = dx * dx + dy * dy + 0.01; }
-        const force = 1200 / d2;
-        dx *= force; dy *= force;
-        a.x -= dx; a.y -= dy; b.x += dx; b.y += dy;
-      }
-    }
-    eArr.forEach(e => {
-      const a = nodes.get(e.a), b = nodes.get(e.b);
-      if (!a || !b) return;
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-      const f = (d - 70) * 0.01;
-      a.x += dx / d * f; a.y += dy / d * f;
-      b.x -= dx / d * f; b.y -= dy / d * f;
-    });
-    arr.forEach(n => {
-      if (hub && n.id === hub.id) return;
-      n.x += (cx - n.x) * 0.01; n.y += (cy - n.y) * 0.01;
-    });
-  }
-  arr.forEach(n => {
-    n.x = Math.max(28, Math.min(W - 190, n.x));
-    n.y = Math.max(28, Math.min(H - 28, n.y));
-  });
+  const visibleNodes = new Map(arr.map(n => [n.id, n]));
+  const eArr = Array.from(edges.values())
+    .filter(e => visibleNodes.has(e.a) && visibleNodes.has(e.b))
+    .slice(0, 48);
+  const visibleEdges = new Map(eArr.map(e => [[e.a, e.b].sort().join("\\u0001"), e]));
 
-  box.innerHTML = '<svg id="linkageSvg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid meet"><g id="linkageViewport"></g></svg>';
+  box.innerHTML = '<svg id="linkageSvg" viewBox="0 0 ' + W + " " + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"><g id="linkageViewport"></g></svg>';
   LINK.vp = document.getElementById("linkageViewport");
-  LINK.nodes = nodes; LINK.edges = edges; LINK.ready = true;
+  LINK.nodes = visibleNodes;
+  LINK.edges = visibleEdges;
+  LINK.ready = true;
+  LINK.scale = 1;
+  LINK.tx = 0;
+  LINK.ty = 0;
 
   const color = { genome: "#22d3ee", literature: "#4ade80", external: "#fbbf24", organism: "#a78bfa", term: "#f472b6" };
   function shapeFor(n){
@@ -1082,7 +1071,7 @@ function renderLinkage(){
     return '<circle r="10" ' + common + '/>';
   }
 
-  const showEdgeLabels = edges.size <= 10;
+  const showEdgeLabels = eArr.length <= 10;
   let html = "";
   eArr.forEach(e => {
     const a = nodes.get(e.a), b = nodes.get(e.b);
@@ -1101,10 +1090,10 @@ function renderLinkage(){
   LINK.vp.innerHTML = html;
   applyLinkView();
 
-  if (edges.size === 0){
-    msg.textContent = "No validated relationships are available for this search yet.";
+  if (eArr.length === 0){
+    msg.textContent = "Showing the search term. No source-supported relationships were returned; this is not evidence of absence.";
   } else {
-    msg.textContent = edges.size + " relationship" + (edges.size === 1 ? "" : "s") + " supported by the records returned by this search.";
+    msg.textContent = eArr.length + " source-supported relationship" + (eArr.length === 1 ? "" : "s") + " shown. These links are database/literature associations, not experimental validation.";
   }
 
   if (!LINK._bound){
@@ -1112,7 +1101,7 @@ function renderLinkage(){
     box.addEventListener("click", e => {
       const g = e.target.closest(".node");
       if (!g || !det) return;
-      const n = nodes.get(g.dataset.nodeId);
+      const n = LINK.nodes && LINK.nodes.get(g.dataset.nodeId);
       if (!n) return;
       const src = n.link ? ' <a href="' + esc(n.link) + '" target="_blank" rel="noopener">Open source record</a>' : "";
       det.innerHTML = "<b>" + esc(linkTypeLabel(n.type)) + ":</b> " + esc(n.label) +
