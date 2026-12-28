@@ -1526,6 +1526,22 @@ function friendlyError(e){
   return m;
 }
 
+function isTargetOrganism(value){
+  const v = String(value || "").toLowerCase().replace(/[_-]+/g, " ").trim();
+  return v === "staphylococcus aureus" || v === "s aureus" || v.includes("[staphylococcus aureus]");
+}
+function filterSourceRows(k, rows, term){
+  if (k === "gene" || k === "protein" || k === "uniprot") return rows.filter(r => isTargetOrganism(r.org));
+  if (k === "pubmed") {
+    const q = String(term || "").toLowerCase();
+    return rows.filter(r => {
+      const hay = [r.title, r.evidence, r.extra].join(" ").toLowerCase();
+      return hay.includes(q) && /(staphylococcus aureus|mrsa|antimicrobial resistance|antibiotic resistance)/i.test(hay);
+    });
+  }
+  return rows;
+}
+
 async function runSource(k, term, seq){
   const ui = SRC_UI[k];
   const st = document.getElementById(ui.status);
@@ -1533,7 +1549,8 @@ async function runSource(k, term, seq){
   try{
     const res = await SRC_JOBS[k](term);
     if (seq !== undefined && seq !== liveSeq) return;
-    const rows = Array.isArray(res) ? res : (res.rows || []);
+    const rawRows = Array.isArray(res) ? res : (res.rows || []);
+    const rows = filterSourceRows(k, rawRows, term);
     const err = Array.isArray(res) ? null : (res.error || null);
     renderSource(k, rows, err);
   }catch(e){
