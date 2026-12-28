@@ -888,7 +888,7 @@ function renderLinkage(){
   const nodes = new Map();
   const edges = new Map();
   const ext = state2._srcLast || {};
-  const mapQuery = String(state2._srcQuery || document.getElementById("researcherGeneQuery")?.value || document.getElementById("q")?.value || state.q || "").trim();
+  const mapQuery = String(document.getElementById("researcherGeneQuery")?.value || state2._srcQuery || document.getElementById("q")?.value || state.q || "").trim();
 
   function addNode(id, label, type, extra){
     if (!id) return;
@@ -935,8 +935,11 @@ function renderLinkage(){
     }));
   });
 
-  const queryNodeId = "q:" + String(mapQuery || "").trim().toLowerCase();
-  if (mapQuery) addNode(queryNodeId, mapQuery, "term", { kind: "query" });
+  const queryNodeId = "q:" + mapQuery.toLowerCase();
+  if (mapQuery) addNode(queryNodeId, mapQuery, "term", { kind: "query", source: "Search query" });
+  if (mapQuery && !ext.gene?.length && !ext.protein?.length && !ext.uniprot?.length && !mapLiterature.length) {
+    msg.textContent = "Searching public databases for " + mapQuery + "… The query node is shown while records load.";
+  }
   Object.keys(ext).forEach(k => {
     if (k === "pubmed") return;
     (ext[k] || []).forEach(r => {
@@ -1630,6 +1633,8 @@ async function runLive(term){
   state2._srcQuery = q;
   state.q = q;
   state2._srcLast = {};
+  const mapInput = document.getElementById("researcherGeneQuery");
+  if (mapInput) mapInput.value = q;
   renderLinkage(); // immediately show the query hub while external providers load
   Object.keys(SRC_UI).forEach(k => {
     const st = document.getElementById(SRC_UI[k].status);
