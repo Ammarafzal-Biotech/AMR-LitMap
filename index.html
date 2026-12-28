@@ -324,7 +324,7 @@
 <div class="section" id="researcherMapSearch"><div class="card">
 <div class="section-head"><h2>Build a Gene Map</h2><div class="hint">Search any gene or protein and map the public records returned by connected databases.</div></div>
 <div class="searchrow"><label class="sr" for="researcherGeneQuery">Gene or protein to map</label><input id="researcherGeneQuery" type="search" placeholder="Enter any gene (e.g. blaTEM, gyrA, mecA, TP53)…" aria-label="Gene or protein to map"><button id="buildResearcherMap" type="button">Build my gene map</button></div>
-<div class="tiny muted" id="researcherMapStatus" style="margin-top:8px">Searches live NCBI Gene, Protein and PubMed, plus UniProt where available. Search matches are not proof of biological interactions.</div>
+<div class="tiny muted" id="researcherMapStatus" style="margin-top:8px">Searches are scoped to Staphylococcus aureus (taxid 1280); PubMed is also filtered for AMR context. Search matches are not proof of biological interactions.</div>
 </div></div>
 <div class="section" id="linkageSection">
       <div class="section-head">
@@ -931,7 +931,7 @@ function renderLinkage(){
     lits.forEach(l => { if (litMatches(c).includes(l)) addEdge("g:" + c.ProteinID, "p:" + l.pmid, "literature association", "Embedded literature", "Literature-supported", "Not experimentally validated"); });
   });
 
-  const arr = Array.from(nodes.values());
+  const arr = Array.from(nodes.values()).slice(0, 36);
   if (!arr.length){
     box.innerHTML = "";
     msg.textContent = "No supported relationships were found for this search. Try another gene or explore the available literature.";
@@ -948,8 +948,8 @@ function renderLinkage(){
     n.y = cy + Math.sin(a) * R * 0.72;
   });
 
-  const eArr = Array.from(edges.values());
-  for (let it = 0; it < 70; it++){
+  const eArr = Array.from(edges.values()).filter(e => nodes.has(e.a) && nodes.has(e.b)).slice(0, 80);
+  for (let it = 0; it < 32; it++){
     for (let i = 0; i < arr.length; i++){
       for (let j = i + 1; j < arr.length; j++){
         const a = arr[i], b = arr[j];
@@ -1325,8 +1325,14 @@ async function eutilsSummary(db, ids){
   return ids.map(id => res[id]).filter(Boolean);
 }
 
+// This portal is configured around the Staphylococcus aureus genome.
+function organismScopedQuery(term, field = "All Fields"){
+  const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
+  return safe + "[" + field + "] AND txid1280[Organism:exp]";
+}
+
 async function geneSearch(term, retmax = 8){
-  const { count, ids } = await eutilsSearch("gene", term, retmax);
+  const { count, ids } = await eutilsSearch("gene", organismScopedQuery(term, "Gene Name"), retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const rows = (await eutilsSummary("gene", ids)).map(r => ({
     source: "NCBI Gene",
@@ -1343,7 +1349,7 @@ async function geneSearch(term, retmax = 8){
 }
 
 async function proteinSearch(term, retmax = 8){
-  const { count, ids } = await eutilsSearch("protein", term, retmax);
+  const { count, ids } = await eutilsSearch("protein", organismScopedQuery(term), retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const rows = (await eutilsSummary("protein", ids)).map(r => ({
     source: "NCBI Protein",
@@ -1360,7 +1366,9 @@ async function proteinSearch(term, retmax = 8){
 }
 
 async function pubmedSearch(term, retmax = 8){
-  const { count, ids } = await eutilsSearch("pubmed", term, retmax);
+  const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
+  const query = '(' + safe + '[Title/Abstract]) AND ("Staphylococcus aureus"[Title/Abstract] OR "Staphylococcus aureus"[MeSH Terms]) AND (resistance OR resistant OR antimicrobial OR antibiotic)';
+  const { count, ids } = await eutilsSearch("pubmed", query, retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const summaries = await eutilsSummary("pubmed", ids);
   const rows = summaries.map(r => ({
@@ -1401,8 +1409,9 @@ async function pubmedSearch(term, retmax = 8){
 }
 
 async function uniprotSearch(term, size = 8){
+  const safe = String(term || "").replace(/["\\\\]/g, " ").trim();
   const url = "https://rest.uniprot.org/uniprotkb/search?" + new URLSearchParams({
-    query: term, format: "json", size,
+    query: 'gene:' + safe + ' AND organism_id:1280', format: "json", size,
     fields: "accession,id,protein_name,organism_name,gene_names,cc_function,length,reviewed"
   });
   const j = await fetchJSON(url);
