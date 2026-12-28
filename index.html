@@ -1902,14 +1902,8 @@ function renderBadges(){
 }
 
 function renderAlerts(){
-  $("#mecA").innerHTML = `<b>mecA status: Unresolved</b><br>Current evidence is insufficient to determine whether the<br>canonical methicillin-resistance gene (mecA) is present<br>in this genome. Further validation is required.`;
-  const n = DATA.network || { edges: 0 };
-  $("#network").innerHTML = `<b>Network evidence status</b><br>
-    Validated edges: 0<br>
-    Abstract-supported relationships: ${n.edges}<br>
-    Context-only relationships: ${n.edges}<br>
-    <span class="tiny">One abstract-supported edge was later classified context-only; these are not additive; see the linkage map for record-level connections, and no validated edges are claimed.</span>`;
-  $("#discrepancy").innerHTML = `<b>AKJ18246.1:</b> ${DATA.discrepancy.note}`;
+  // Genome-level alert cards were removed from the dashboard.
+  // Gene-specific interpretation is rendered beneath the relationship map.
 }
 
 const RESOURCES = [
@@ -2189,7 +2183,7 @@ async function init(){
     $("#counts").textContent = "Data load failed.";
     return;
   }
-  renderBadges(); renderAlerts(); renderResources(); renderFilters(); renderResults(); renderDatasets();
+  renderBadges(); renderResources(); renderFilters(); renderResults(); renderDatasets();
 
   window.AMR = {
     get state(){ return state; },
