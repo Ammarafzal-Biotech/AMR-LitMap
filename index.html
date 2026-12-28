@@ -888,6 +888,7 @@ function renderLinkage(){
   const nodes = new Map();
   const edges = new Map();
   const ext = state2._srcLast || {};
+  const mapQuery = String(state2._srcQuery || state.q || "").trim();
 
   function addNode(id, label, type, extra){
     if (!id) return;
@@ -902,16 +903,16 @@ function renderLinkage(){
   cands.forEach(c => {
     const product = String(c.Product || "").toLowerCase();
     const candidateText = [c.ProteinID, c.LocusTag, c.Product, c.Category].join(" ");
-    if (!exactTermHit(candidateText, state.q)) return;
+    if (!exactTermHit(candidateText, mapQuery)) return;
     // Competence negative regulator MecA is not the canonical methicillin-resistance mecA determinant.
-    if (String(state.q || "").trim().toLowerCase() === "meca" &&
+    if (String(mapQuery || "").trim().toLowerCase() === "meca" &&
         /competence.*negative regulator|negative regulator.*competence/.test(product)) return;
     addNode("g:" + c.ProteinID, c.ProteinID, "genome",
       { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag });
   });
   const mapLiterature = lits.filter(l => {
     const hay = [l.genes, l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ");
-    const geneHit = exactTermHit(l.genes, state.q);
+    const geneHit = exactTermHit(l.genes, mapQuery);
     const amrContext = /(antimicrobial|antibiotic|methicillin|resistan|mrsa|beta.?lactam|fosfomycin)/i.test(hay);
     const organismContext = isTargetOrganism(l.species) || /(staphylococcus aureus|s\.? aureus|mrsa)/i.test(hay);
     return geneHit && amrContext && organismContext;
@@ -934,8 +935,8 @@ function renderLinkage(){
     }));
   });
 
-  const queryNodeId = "q:" + String(state.q || "").trim().toLowerCase();
-  if (String(state.q || "").trim()) addNode(queryNodeId, String(state.q).trim(), "term", { kind: "query" });
+  const queryNodeId = "q:" + String(mapQuery || "").trim().toLowerCase();
+  if (String(mapQuery || "").trim()) addNode(queryNodeId, String(mapQuery).trim(), "term", { kind: "query" });
   Object.keys(ext).forEach(k => {
     if (k === "pubmed") return;
     (ext[k] || []).forEach(r => {
@@ -943,7 +944,7 @@ function renderLinkage(){
       const id = r.id || r.identifier;
       if (!id) return;
       const nid = "x:" + k + ":" + id;
-      const displayName = k === "gene" ? String(r.title || state.q) + " · " + id :
+      const displayName = k === "gene" ? String(r.title || mapQuery) + " · " + id :
         (String(r.title || id) + " · " + id);
       addNode(nid, displayName, "external", { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
       if (queryNodeId) addEdge(queryNodeId, nid, "database record match", r.source || k, "Database retrieval", "Record-reported");
@@ -967,7 +968,7 @@ function renderLinkage(){
   const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
   // Place the searched term in the centre and distribute evidence records
   // around it. Keep all nodes inside the visible graph viewport.
-  const hub = arr.find(n => n.id === ("q:" + String(state.q || "").trim().toLowerCase()));
+  const hub = arr.find(n => n.id === ("q:" + String(mapQuery || "").trim().toLowerCase()));
   const ring = arr.filter(n => !hub || n.id !== hub.id);
   if (hub){ hub.x = cx; hub.y = cy; }
   ring.forEach((n, i) => {
@@ -1214,13 +1215,13 @@ function renderResults(){
   $("#counts").textContent =
     `Showing ${cands.length} candidate and ${lits.length} literature record(s) — ${total} total of ${DATA.candidates.length} + ${DATA.literature.length}.`;
   $("#modeNote").textContent = `Embedded dataset search (13 candidates + 113 literature records)` +
-    (state.q.trim() ? ` · query: “${state.q.trim()}”` : "") +
+    (mapQuery.trim() ? ` · query: “${mapQuery.trim()}”` : "") +
     ` · Category: ${CATEGORY_LABEL[state.cat] || "All records"} · External NCBI/PubMed/UniProt/Europe PMC searches run separately.`;
 
   const nr = $("#noResults");
   if (total === 0){
     nr.style.display = "block";
-    nr.innerHTML = `<b>No results.</b> Nothing in the embedded AMR-LitMap data matches “${esc(state.q.trim())}” under the current category and filters. ` +
+    nr.innerHTML = `<b>No results.</b> Nothing in the embedded AMR-LitMap data matches “${esc(mapQuery.trim())}” under the current category and filters. ` +
       `Try a shorter term, switch category, or press Clear. This does not mean the term is absent from the literature in general.`;
   } else nr.style.display = "none";
 
@@ -1624,7 +1625,9 @@ async function runLive(term){
     return;
   }
   const seq = ++liveSeq;
-  // Start every query with an empty source cache; never mix records from prior searches.
+  // Keep the active query alongside its source cache so graph rendering
+  // never depends on a search-box value that may have been cleared or changed.
+  state2._srcQuery = q;
   state2._srcLast = {};
   Object.keys(SRC_UI).forEach(k => {
     const st = document.getElementById(SRC_UI[k].status);
