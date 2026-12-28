@@ -1690,14 +1690,22 @@ async function runSource(k, term, seq){
 async function runLive(term){
   const q = term.trim();
   if (!q){
+    state2._srcQuery = "";
     Object.keys(SRC_UI).forEach(k => {
       const st = document.getElementById(SRC_UI[k].status);
-      if (st){ st.className = "note"; st.textContent = "Invalid query: enter a gene, protein accession or organism."; }
+      if (st){ st.className = "note"; st.textContent = "Ready — enter a gene, protein accession or organism, then run a search."; }
       const box = document.getElementById(SRC_UI[k].box);
-      if (box) box.innerHTML = '<div class="note">No query run. Enter a gene, protein ID, accession or organism.</div>';
+      if (box) box.innerHTML = '<div class="note">Waiting for a search. No database request has been sent yet.</div>';
       const pg = document.getElementById(SRC_UI[k].pager);
       if (pg) pg.style.display = "none";
     });
+    const mapBox = document.getElementById("linkageMap");
+    const mapMsg = document.getElementById("linkageMessage");
+    if (mapBox) mapBox.innerHTML = '<div class="map-empty">Enter a gene or protein above and select “Build my gene map” to display its query node and source-supported records.</div>';
+    if (mapMsg) mapMsg.textContent = "Waiting for a query. No relationships are inferred or fabricated.";
+    LINK.ready = false;
+    LINK.nodes = new Map();
+    LINK.edges = new Map();
     return;
   }
   const seq = ++liveSeq;
