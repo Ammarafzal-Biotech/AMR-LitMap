@@ -971,7 +971,6 @@ function renderLinkage(){
     msg.textContent = "Searching public databases for " + mapQuery + "… The query node is shown while records load.";
   }
   Object.keys(ext).forEach(k => {
-    if (k === "pubmed") return;
     (ext[k] || []).forEach(r => {
       if (k === "uniprot" && (!r.title || /^unnamed protein$/i.test(String(r.title).trim()))) return;
       const id = r.id || r.identifier;
@@ -982,9 +981,9 @@ function renderLinkage(){
       addNode(nid, displayName, "external", { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
       if (queryNodeId) addEdge(queryNodeId, nid, "database record match", r.source || k, "Database retrieval", "Record-reported");
       if (r.org && r.org !== "—" && !isNA(r.org)){
-        const orgId = "o:staphylococcus-aureus";
-        addNode(orgId, "Staphylococcus aureus", "organism");
-        addEdge(nid, orgId, "organism association", r.source || k, "Curated database evidence", "Record-reported");
+        const orgId = "o:" + lnorm(r.org);
+        addNode(orgId, r.org, "organism");
+        addEdge(nid, orgId, "organism association", r.source || k, "Database-reported taxonomy", "Record-reported; not experimental validation");
       }
     });
   });
@@ -1486,7 +1485,7 @@ async function pubmedSearch(term, retmax = 8){
 async function uniprotSearch(term, size = 8){
   const safe = String(term || "").replace(/["\\\\]/g, " ").trim();
   const url = "https://rest.uniprot.org/uniprotkb/search?" + new URLSearchParams({
-    query: '(gene:' + safe + ' OR protein_name:' + safe + ')', format: "json", size,
+    query: '"' + safe.replace(/^bla/i, "") + '"', format: "json", size,
     fields: "accession,id,protein_name,organism_name,gene_names,cc_function,length,reviewed"
   });
   const j = await fetchJSON(url);
