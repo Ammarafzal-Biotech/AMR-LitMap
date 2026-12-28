@@ -1398,20 +1398,40 @@ async function eutilsSummary(db, ids){
 }
 
 // Search all taxa by default: AMR determinants such as blaKPC-2 are commonly found outside S. aureus.
-function organismScopedQuery(term, field = "All Fields"){
-  const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
-  const core = safe.replace(/^bla/i, "");
-  const aliases = [...new Set([safe, core, core.replace(/-/g, " ")].filter(Boolean))];
-  return "(" + aliases.map(t => '"' + t + '"[' + field + ']').join(" OR ") + ")";
+function amrAliases(term){
+  const raw = String(term || "").trim().replace(/^bla/i, "");
+  const m = raw.match(/^(ctx-m|kpc|ndm|oxa|vim|imp|tem|shv)[\s._-]*([a-z0-9]+)$/i);
+  if (!m) return [...new Set([String(term || "").trim(), raw].filter(Boolean))];
+  const fam = m[1].toUpperCase(), variant = m[2];
+  return [...new Set([
+    "bla" + fam + "-" + variant,
+    fam + "-" + variant,
+    fam + variant,
+    "bla" + fam + variant
+  ])];
+}
+function ncbiAmrQuery(term, field){
+  const aliases = amrAliases(term).map(v => '"' + v.replace(/"/g, "") + '"[' + field + ']');
+  return "(" + aliases.join(" OR ") + ")";
+}
+function uniprotAmrQuery(term){
+  const aliases = amrAliases(term).map(v => v.replace(/^bla/i, ""));
+  const clauses = aliases.flatMap(v => ['gene:"' + v + '"','protein_name:"' + v + '"']);
+  return "(taxonomy_id:2) AND (" + [...new Set(clauses)].join(" OR ") + ")";
 }
 
-async function geneSearch(term, retmax = 8){
-  const { count, ids } = await eutilsSearch("gene", organismScopedQuery(term, "All Fields"), retmax);
+function organismScopedQuery(term, field = "All Fields"){
+  return ncbiAmrQuery(term, field);
+}
+
+async function geneSearch(term, retmax = 12){
+  const { count, ids } = await eutilsSearch("gene", ncbiAmrQuery(term, "All Fields"), retmax);
   if (!ids.length) return { rows: [], count, error: null };
-  const rows = (await eutilsSummary("gene", ids)).map(r => ({
+  const summaries = await eutilsSummary("gene", ids);
+  const rows = summaries.map(r => ({
     source: "NCBI Gene",
-    id: `Gene ${r.uid}`,
-    idUrl: `https://www.ncbi.nlm.nih.gov/gene/${r.uid}/`,
+    id: "Gene " + r.uid,
+    idUrl: "https://www.ncbi.nlm.nih.gov/gene/" + r.uid + "/",
     title: r.name || "—",
     org: (r.organism && (r.organism.scientificName || r.organism.scientificname)) || r.taxname || "—",
     orgLabel: "Organism",
@@ -1422,43 +1442,44 @@ async function geneSearch(term, retmax = 8){
   return { rows, count, error: null };
 }
 
-async function proteinSearch(term, retmax = 8){
-  const { count, ids } = await eutilsSearch("protein", organismScopedQuery(term), retmax);
-  if (!ids.length) return { rows: [], count, error: null };
-  const rows = (await eutilsSummary("protein", ids)).map(r => ({
+async function proteinSearch(term, retmax = 20){
+  // Protein titles are the most useful field for beta-lactamase name lookups.
+  let search = await eutilsSearch("protein", ncbiAmrQuery(term, "Title"), retmax);
+  if (!search.ids.length) search = await eutilsSearch("protein", ncbiAmrQuery(term, "All Fields"), retmax);
+  if (!search.ids.length) return { rows: [], count: search.count, error: null };
+  const summaries = await eutilsSummary("protein", search.ids);
+  const rows = summaries.map(r => ({
     source: "NCBI Protein",
     id: r.accessionversion || r.uid,
-    idUrl: `https://www.ncbi.nlm.nih.gov/protein/${r.uid}/`,
+    idUrl: "https://www.ncbi.nlm.nih.gov/protein/" + r.uid + "/",
     title: r.title || "—",
-    org: (r.organism && (r.organism.scientificName || r.organism.scientificname)) || "—",
+    org: (r.organism && (r.organism.scientificName || r.organism.scientificname)) || r.taxname || "—",
     orgLabel: "Organism",
-    extra: [r.slen ? `${r.slen} aa` : ""].filter(Boolean).join(" · "),
+    extra: [r.slen ? r.slen + " aa" : "", r.accessionversion || ""].filter(Boolean).join(" · "),
     evidence: r.title || "Protein record from NCBI Protein",
     retrieved: new Date().toISOString()
   }));
-  return { rows, count, error: null };
+  return { rows, count: search.count, error: null };
 }
 
-async function pubmedSearch(term, retmax = 8){
-  const safe = String(term || "").replace(/["\\[\\]]/g, " ").trim();
-  const query = '(' + safe + '[Title/Abstract]) AND (resistance OR resistant OR antimicrobial OR antibiotic OR beta-lactamase OR carbapenem)';
+async function pubmedSearch(term, retmax = 12){
+  const aliases = amrAliases(term).map(v => '"' + v.replace(/"/g, "") + '"[Title/Abstract]');
+  const query = "(" + aliases.join(" OR ") + ') AND (carbapenemase OR beta-lactamase OR antimicrobial resistance OR antibiotic resistance OR resistant)';
   const { count, ids } = await eutilsSearch("pubmed", query, retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const summaries = await eutilsSummary("pubmed", ids);
   const rows = summaries.map(r => ({
     source: "PubMed",
-    id: `PMID ${r.uid}`,
-    idUrl: `https://pubmed.ncbi.nlm.nih.gov/${r.uid}/`,
+    id: "PMID " + r.uid,
+    idUrl: "https://pubmed.ncbi.nlm.nih.gov/" + r.uid + "/",
     title: r.title || "—",
     org: r.fulljournalname || r.source || "—",
     orgLabel: "Journal",
-    extra: [r.pubdate, r.volume ? `Vol. ${r.volume}` : "", r.pages ? `p. ${r.pages}` : ""].filter(Boolean).join(" · "),
-    evidence: (r.authors && r.authors.length ? `${r.authors[0].name} et al.` : "") + " · publication record",
+    extra: [r.pubdate, r.volume ? "Vol. " + r.volume : "", r.pages ? "p. " + r.pages : ""].filter(Boolean).join(" · "),
+    evidence: (r.authors && r.authors.length ? r.authors[0].name + " et al." : "") + " · publication record",
     retrieved: new Date().toISOString()
   }));
-
-  // Abstracts via efetch, only where the source returns them.
-  const sub = ids.slice(0, 3);
+  const sub = ids.slice(0, 5);
   try{
     const xml = await fetchText(EU_BASE + "efetch.fcgi?" + new URLSearchParams(
       { db: "pubmed", id: sub.join(","), retmode: "xml" }), 20000);
@@ -1468,7 +1489,7 @@ async function pubmedSearch(term, retmax = 8){
       const idEl = art.getElementsByTagName("ArticleId")[0];
       const uid = idEl ? idEl.getAttribute("Id") : "";
       const texts = [...art.getElementsByTagName("AbstractText")].map(e => e.textContent).filter(Boolean).join(" ");
-      if (uid && texts) abs[uid] = texts.slice(0, 1200);
+      if (uid && texts) abs[uid] = texts.slice(0, 1800);
     });
     rows.forEach(r => {
       const uid = String(r.id).replace("PMID ", "");
@@ -1476,54 +1497,59 @@ async function pubmedSearch(term, retmax = 8){
       else r.evidence = "Publication record; no abstract returned by efetch.";
     });
   }catch(e){
-    rows.forEach(r => { if (!r.evidence || r.evidence.indexOf("publication record") === 0)
-      r.evidence = "Publication record; abstract fetch unavailable (" + e.message + ")."; });
+    rows.forEach(r => { r.evidence = "Publication record; abstract retrieval unavailable: " + String(e.message || e); });
   }
   return { rows, count, error: null };
 }
 
-async function uniprotSearch(term, size = 8){
-  const safe = String(term || "").replace(/["\\\\]/g, " ").trim();
+async function uniprotSearch(term, size = 12){
+  const query = uniprotAmrQuery(term);
   const url = "https://rest.uniprot.org/uniprotkb/search?" + new URLSearchParams({
-    query: '"' + safe.replace(/^bla/i, "") + '"', format: "json", size,
+    query, format: "json", size,
     fields: "accession,id,protein_name,organism_name,gene_names,cc_function,length,reviewed"
   });
-  const j = await fetchJSON(url);
-  return (j.results || []).map(r => ({
-    source: "UniProt",
-    id: r.primaryAccession || r.id,
-    idUrl: `https://www.uniprot.org/uniprotkb/${r.primaryAccession || r.id}/entry`,
-    title: r.proteinDescription?.recommendedName?.fullName?.value ||
-           r.proteinDescription?.ecName?.value ||
-           r.geneNames?.values?.[0]?.value || r.geneNames?.[0]?.value || "Unnamed protein",
-    org: r.organism?.scientificName || "—",
-    orgLabel: "Organism",
-    extra: [r.reviewed ? "Reviewed" : "Unreviewed", r.geneNames?.values?.[0]?.value || r.geneNames?.[0]?.value || "",
-            r.sequence?.length ? `${r.sequence.length} aa` : ""].filter(Boolean).join(" · "),
-    evidence: (r.comments || []).find(c => c.commentType === "FUNCTION")?.texts?.[0]?.value?.slice(0, 800) || "No functional comment returned.",
-    retrieved: new Date().toISOString()
-  }));
+  const j = await fetchJSON(url, 20000);
+  const rows = (j.results || []).map(r => {
+    const geneNames = (r.genes || []).flatMap(g => [g.geneName?.value, ...(g.synonyms || []).map(x => x.value)]).filter(Boolean);
+    const proteinName = r.proteinDescription?.recommendedName?.fullName?.value ||
+      r.proteinDescription?.submissionNames?.[0]?.fullName?.value ||
+      r.proteinDescription?.ecName?.value || "Unnamed protein";
+    const fn = (r.comments || []).find(c => c.commentType === "FUNCTION")?.texts?.map(t => t.value).join(" ") || "";
+    return {
+      source: "UniProt",
+      id: r.primaryAccession || r.uniProtkbId || r.id,
+      idUrl: "https://www.uniprot.org/uniprotkb/" + (r.primaryAccession || r.id) + "/entry",
+      title: proteinName,
+      org: r.organism?.scientificName || "—",
+      orgLabel: "Organism",
+      extra: [r.entryType === "UniProtKB reviewed (Swiss-Prot)" ? "Reviewed" : "Unreviewed", geneNames.join(", "), r.sequence?.length ? r.sequence.length + " aa" : ""].filter(Boolean).join(" · "),
+      evidence: fn.slice(0, 1200) || "No functional comment returned.",
+      retrieved: new Date().toISOString()
+    };
+  });
+  return { rows, count: Number(j.results?.length || 0), error: null };
 }
 
 async function epmcSearch(term){
-  const scoped = 'TITLE_ABS:"' + String(term || "").replace(/["\\]/g, " ") + '"';
+  const aliases = amrAliases(term).map(v => 'TITLE_ABS:"' + v.replace(/"/g, " ") + '"');
+  const query = "(" + aliases.join(" OR ") + ') AND (carbapenemase OR beta-lactamase OR resistance OR resistant)';
   const url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + new URLSearchParams({
-    query: scoped, format: "json", pageSize: "8", resultType: "core"
+    query, format: "json", pageSize: "15", resultType: "core"
   });
   const j = await fetchJSON(url, 20000);
   const list = (j.resultList && j.resultList.result) || j.results || [];
   const rows = list.map(h => ({
     source: "Europe PMC",
-    id: h.pmid ? `PMID ${h.pmid}` : (h.id || "record"),
-    idUrl: h.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${h.pmid}/` : (h.url || "#"),
+    id: h.pmid ? "PMID " + h.pmid : (h.id || "record"),
+    idUrl: h.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + h.pmid + "/" : (h.doi ? "https://doi.org/" + h.doi : (h.url || "#")),
     title: h.title || "—",
     org: h.journalTitle || "—",
     orgLabel: "Journal",
-    extra: [h.authorString, h.pubYear].filter(Boolean).join(" · "),
-    evidence: (h.abstractText || "").slice(0, 1200) || "No abstract returned by Europe PMC.",
+    extra: [h.authorString, h.pubYear, h.doi ? "DOI " + h.doi : ""].filter(Boolean).join(" · "),
+    evidence: (h.abstractText || "").slice(0, 1800) || "No abstract returned by Europe PMC.",
     retrieved: new Date().toISOString()
   }));
-  return { rows, error: null };
+  return { rows, count: Number(j.hitCount || rows.length), error: null };
 }
 
 function extCard(r){
@@ -1631,25 +1657,22 @@ function strictAmrGeneHit(text, term){
   const q = String(term || "").trim().replace(/^bla/i, "");
   const m = q.match(/^(ctx-m|kpc|ndm|oxa|vim|imp|tem|shv)[\s._-]*([a-z0-9]+)$/i);
   if (!m) return geneAliasHit(text, term);
-  const pattern = new RegExp("(?:^|[^a-z0-9])(?:bla[\\s._-]*)?" + m[1] +
-    "[\\s._-]*" + m[2] + "(?:$|[^a-z0-9])", "i");
+  const pattern = new RegExp("(?:^|[^a-z0-9])(?:bla[\s._-]*)?" + m[1] +
+    "[\s._-]*" + m[2] + "(?:$|[^a-z0-9])", "i");
   const hay = String(text || "");
   const exactAlias = pattern.test(hay);
   const amrContext = /carbapenemase|beta.?lactamase|antimicrobial resistance|antibiotic resistance|drug resistance|resistance determinant|resistant to|bla[A-Z0-9._-]+/i.test(hay);
   return exactAlias && amrContext;
 }
 function filterSourceRows(k, rows, term){
-  if (k === "gene" || k === "protein" || k === "uniprot"){
-    return rows.filter(r => {
-      if (k === "uniprot" && (!r.title || /^unnamed protein$/i.test(String(r.title).trim()))) return false;
-      return strictAmrGeneHit([r.title, r.evidence, r.extra].join(" "), term);
-    });
-  }
-  if (k === "pubmed"){
-    return rows.filter(r => strictAmrGeneHit([r.title, r.evidence, r.extra].join(" "), term));
-  }
-  return rows;
+  return rows.filter(r => {
+    const text = [r.title, r.evidence, r.extra].join(" ");
+    if (k === "gene" || k === "protein" || k === "uniprot" || k === "pubmed" || k === "epmc")
+      return strictAmrGeneHit(text, term);
+    return true;
+  });
 }
+
 async function runSource(k, term, seq){
   const ui = SRC_UI[k];
   const st = document.getElementById(ui.status);
