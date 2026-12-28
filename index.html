@@ -1045,7 +1045,7 @@ function renderLinkage(){
   const eArr = Array.from(edges.values())
     .filter(e => visibleNodes.has(e.a) && visibleNodes.has(e.b))
     .slice(0, 48);
-  const visibleEdges = new Map(eArr.map(e => [[e.a, e.b].sort().join("\\u0001"), e]));
+  const visibleEdges = new Map(eArr.map(e => [[e.a, e.b].sort().join("\u0001"), e]));
 
   box.innerHTML = '<svg id="linkageSvg" viewBox="0 0 ' + W + " " + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMin meet"><g id="linkageViewport"></g></svg>';
   LINK.vp = document.getElementById("linkageViewport");
