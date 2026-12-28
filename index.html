@@ -979,7 +979,15 @@ function renderLinkage(){
       const displayName = k === "gene" ? String(r.title || mapQuery) + " · " + id :
         (String(r.title || id) + " · " + id);
       addNode(nid, displayName, "external", { source: r.source || k, id, link: r.idUrl || r.link, org: r.org, retrieved: r.retrieved, evidenceType: "Database record" });
-      if (queryNodeId) addEdge(queryNodeId, nid, "database record match", r.source || k, "Database retrieval", "Record-reported");
+      const relationBySource = {
+        gene: ["NCBI gene annotation", "Gene database annotation", "Record-reported"],
+        protein: ["protein record match", "Protein database annotation", "Record-reported"],
+        uniprot: ["UniProt protein annotation", "Protein function annotation", "Database-annotated; not functional validation"],
+        pubmed: ["publication mentions query", "Literature retrieval", "Publication-level evidence; inspect abstract"],
+        epmc: ["Europe PMC publication match", "Literature retrieval", "Publication-level evidence; inspect abstract"]
+      };
+      const relInfo = relationBySource[k] || ["source record match", "Database retrieval", "Record-reported"];
+      if (queryNodeId) addEdge(queryNodeId, nid, relInfo[0], r.source || k, relInfo[1], relInfo[2]);
       if (r.org && r.org !== "—" && !isNA(r.org)){
         const orgId = "o:" + lnorm(r.org);
         addNode(orgId, r.org, "organism");
@@ -987,7 +995,7 @@ function renderLinkage(){
       }
     });
   });
-  const arr = Array.from(nodes.values()).slice(0, 36);
+  const arr = Array.from(nodes.values()).slice(0, 22);
   if (!arr.length){
     box.innerHTML = "";
     msg.textContent = "No supported relationships were found for this search. Try another gene or explore the available literature.";
@@ -1010,7 +1018,7 @@ function renderLinkage(){
     n.y = cy + Math.sin(a) * R * 0.72;
   });
 
-  const eArr = Array.from(edges.values()).filter(e => nodes.has(e.a) && nodes.has(e.b)).slice(0, 80);
+  const eArr = Array.from(edges.values()).filter(e => nodes.has(e.a) && nodes.has(e.b)).slice(0, 48);
   for (let it = 0; it < 32; it++){
     for (let i = 0; i < arr.length; i++){
       for (let j = i + 1; j < arr.length; j++){
@@ -1074,7 +1082,7 @@ function renderLinkage(){
     return '<circle r="10" ' + common + '/>';
   }
 
-  const showEdgeLabels = edges.size <= 80;
+  const showEdgeLabels = edges.size <= 10;
   let html = "";
   eArr.forEach(e => {
     const a = nodes.get(e.a), b = nodes.get(e.b);
@@ -1088,7 +1096,7 @@ function renderLinkage(){
   arr.forEach(n => {
     html += '<g class="node ' + n.type + '" data-node-id="' + esc(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
       shapeEl(n, color[n.type] || "#22d3ee") +
-      '<text x="14" y="3" font-size="10" fill="#dbe7ef">' + esc(n.label.slice(0, 34)) + "</text></g>";
+      '<text x="14" y="3" font-size="10" fill="#dbe7ef">' + esc(n.label.slice(0, 24)) + "</text></g>";
   });
   LINK.vp.innerHTML = html;
   applyLinkView();
