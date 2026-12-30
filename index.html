@@ -393,6 +393,13 @@
           </label>
         </div>
         <div class="filter-hint" id="filterHint"></div>
+        <div class="card" style="margin-top:12px;padding:14px">
+          <b>Explore mechanism literature beyond AMR-LitMap dataset</b>
+          <p class="tiny muted">Search the selected mechanism in Europe PMC. External papers are shown separately and do not alter the 113 embedded records or confirm resistance.</p>
+          <button id="searchMechanismExternal" class="secondary" type="button">Search selected mechanism in literature</button>
+          <div id="mechanismExternalStatus" class="filter-hint" aria-live="polite"></div>
+          <div id="mechanismExternalResults"></div>
+        </div>
         <div class="searchmeta" style="margin-top:14px">
           <button id="dlAll" class="secondary" type="button">Filtered view CSV</button>
           <span class="faint tiny">Exports are generated in this browser.</span>
@@ -824,6 +831,51 @@ function mechanismMatches(record, selected){
   const rule=MECHANISM_PATTERNS.find(x=>x[0]===selected);
   if(!rule) return false;
   return rule[1].test([record.mechanisms,record.title,record.abstract,record.genes].join(" "));
+}
+const MECHANISM_SEARCH_TERMS = {
+  "biofilm formation": '"biofilm formation" OR biofilm',
+  "antibiotic inactivation / enzymatic degradation": '"antibiotic inactivation" OR beta-lactamase OR carbapenemase OR "aminoglycoside modifying enzyme"',
+  "target alteration / modification": '"target modification" OR "target alteration" OR "altered drug target" OR PBP2a',
+  "target replacement / bypass": '"target replacement" OR "metabolic bypass" OR "pathway bypass"',
+  "reduced permeability / porin loss": '"reduced permeability" OR porin OR "outer membrane permeability"',
+  "active efflux": '"efflux pump" OR "drug efflux" OR "multidrug efflux"',
+  "target overproduction": '"target overproduction" OR "target overexpression"',
+  "mutation-mediated resistance": '"mutation-mediated resistance" OR "resistance-associated mutation" OR "target-site mutation"',
+  "horizontal gene transfer": '"horizontal gene transfer" OR conjugation OR transformation OR transduction',
+  "integron / transposon-mediated resistance": 'integron OR transposon OR "insertion sequence"',
+  "stress response / persistence": '"antibiotic persistence" OR persister OR "stress response" OR tolerance',
+  "quorum sensing / virulence-associated": '"quorum sensing" OR "virulence-associated"',
+  "membrane modification": '"membrane modification" OR "lipid A modification" OR "cell envelope modification"',
+  "ribosomal protection": '"ribosomal protection" OR "ribosome protection protein"',
+  "enzymatic target modification": '"rRNA methylation" OR "target methylation" OR "drug target modification"',
+  "DNA gyrase / topoisomerase alteration": '"DNA gyrase" OR topoisomerase OR gyrA OR parC'
+};
+async function searchExternalMechanism(){
+  const select=document.getElementById("fMech");
+  const status=document.getElementById("mechanismExternalStatus");
+  const box=document.getElementById("mechanismExternalResults");
+  const selected=select?select.value:"all";
+  if(!selected||selected==="all"){status.textContent="Select a mechanism first.";return;}
+  const terms=MECHANISM_SEARCH_TERMS[selected]||('"'+selected.replace(/"/g,"")+'"');
+  status.textContent="Searching Europe PMC for: "+selected+" …";
+  box.innerHTML="";
+  const query="("+terms+") AND (TITLE_ABS:antimicrobial OR TITLE_ABS:antibiotic OR TITLE_ABS:bacterial OR TITLE_ABS:resistance OR TITLE_ABS:pathogen)";
+  const url="https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+new URLSearchParams({query,format:"json",resultType:"core",pageSize:"20",sort:"FIRST_PDATE_D desc"});
+  try{
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Europe PMC HTTP "+response.status);
+    const data=await response.json();
+    const records=(data.resultList&&data.resultList.result)||[];
+    status.textContent="External Europe PMC results: "+(data.hitCount||records.length)+" total; showing "+records.length+". These are external literature matches, not AMR-LitMap validated evidence.";
+    box.innerHTML=records.length?records.map(r=>{
+      const id=r.pmid?"PMID "+r.pmid:(r.pmcid||r.doi||"Europe PMC record");
+      const link=r.pmid?"https://pubmed.ncbi.nlm.nih.gov/"+encodeURIComponent(r.pmid)+"/":r.doi?"https://doi.org/"+encodeURIComponent(r.doi):"https://europepmc.org/search?query="+encodeURIComponent(r.title||selected);
+      return '<div class="extcard"><div class="src">Europe PMC · external literature</div><b>'+esc(r.title||"Untitled")+'</b><div class="meta">'+esc([r.authorString,r.journalTitle,r.pubYear,id].filter(Boolean).join(" · "))+'</div><div class="tiny muted">'+esc((r.abstractText||"Abstract not available.").slice(0,1400))+'</div><div class="link"><a href="'+link+'" target="_blank" rel="noopener noreferrer">Open publication</a></div></div>';
+    }).join(""):'<div class="note">No records returned for this query. Try another mechanism or broader terms.</div>';
+  }catch(error){
+    status.textContent="External search failed: "+error.message;
+    box.innerHTML='<div class="note warn">Could not reach Europe PMC. Your embedded dataset is unchanged.</div>';
+  }
 }
 function litHaystack(l){
   return [l.pmid, l.title, l.journal, l.year, l.doi, l.species, l.genes,
@@ -2382,6 +2434,9 @@ document.addEventListener("click", (e) => {
 });
 
 init();
+
+const mechanismExternalButton=document.getElementById("searchMechanismExternal");
+if(mechanismExternalButton) mechanismExternalButton.addEventListener("click",searchExternalMechanism);
 
 const researcherMapInput = document.getElementById("researcherGeneQuery");
 const researcherMapButton = document.getElementById("buildResearcherMap");
