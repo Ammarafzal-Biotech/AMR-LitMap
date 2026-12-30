@@ -1466,21 +1466,18 @@ function hostGeneAliases(term){
 }
 function isHostGeneQuery(term){return !!hostGeneAliases(term);}
 function exactHostGeneHit(text,term){
-  const aliases=hostGeneAliases(term)||[String(term||"")], hay=String(text||"");
+  const aliases=hostGeneAliases(term)||[String(term||"")];
+  const hay=String(text||"").toLowerCase();
   return aliases.some(alias=>{
-    const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,"\\function amrAliases(term){
-  const raw = String(term || "").trim().replace(/^bla/i, "");
-  const m = raw.match(/^(ctx-m|kpc|ndm|oxa|vim|imp|tem|shv)[\s._-]*([a-z0-9]+)$/i);
-  if (!m) return [...new Set([String(term || "").trim(), raw].filter(Boolean))];
-  const fam = m[1].toUpperCase(), variant = m[2];
-  return [...new Set([
-    "bla" + fam + "-" + variant,
-    fam + "-" + variant,
-    fam + variant,
-    "bla" + fam + variant
-  ])];
-}");
-    return new RegExp("(^|[^A-Za-z0-9])"+escaped+"([^A-Za-z0-9]|$)","i").test(hay);
+    const needle=String(alias).toLowerCase();
+    let at=hay.indexOf(needle);
+    while(at!==-1){
+      const before=at>0?hay[at-1]:"";
+      const after=hay[at+needle.length]||"";
+      if(!/[a-z0-9]/i.test(before)&&!/[a-z0-9]/i.test(after)) return true;
+      at=hay.indexOf(needle,at+1);
+    }
+    return false;
   });
 }
 function ncbiAmrQuery(term, field){
