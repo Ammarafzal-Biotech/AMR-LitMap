@@ -29,6 +29,21 @@ label{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-siz
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;margin-top:35px}
 @media(max-width:600px){h1{font-size:22px}.wrap{padding:17px 13px}.panel{padding:14px}}
+
+/* Light theme aligned with main AMR-LitMap portal */
+:root{--bg:#f4f7fb;--panel:#fff;--panel2:#f7f9fc;--line:#d8e1eb;--text:#172536;--muted:#536579;--cyan:#0f766e;--blue:#1769aa}
+body{background:var(--bg)!important;color:var(--text)!important}
+header{background:#fff!important;border-color:var(--line)!important}
+.panel,.article{background:#fff!important;border-color:var(--line)!important}
+input[type=search]{background:#fff!important;color:var(--text)!important;border-color:#cbd5e1!important}
+button{background:#e8f2fb!important;color:#174d78!important;border-color:#c6d9eb!important}
+button:hover{background:#dcecf9!important}
+.status{background:#f8fafc!important;color:var(--muted)!important;border-color:var(--line)!important}
+.status.warn{background:#fff8e8!important;color:#805400!important;border-color:#ead5a5!important}
+.muted,.meta,.abstract{color:#536579!important}
+.tag{background:#eaf4fb!important;color:#155e91!important;border-color:#c9dfef!important}
+footer{border-color:var(--line)!important}
+a{color:#1769aa!important}
 </style>
 </head>
 <body>
