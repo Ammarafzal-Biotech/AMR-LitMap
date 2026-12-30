@@ -945,12 +945,12 @@ function renderLinkage(){
     addNode("g:" + c.ProteinID, c.ProteinID, "genome",
       { sub: c.Product, grade: c.Grade, status: c.ConfirmationStatus, locus: c.LocusTag });
   });
-  const hostQuery = /^(TP53|P53|NFKB1|RELA|STAT3|TNF|IL6|EGFR|MYC)$/i.test(mapQuery);
-  const mapLiterature = lits.filter(l => {
-    const hay = [l.genes, l.title, l.abstract, l.mechanisms, l.antibiotics].join(" ");
-    const geneHit = geneAliasHit([l.genes, l.title, l.abstract].join(" "), mapQuery);
-    const amrContext = /(antimicrobial|antibiotic|resistan|beta.?lactam|carbapenem|bla[A-Z0-9-]+)/i.test(hay);
-    return geneHit && (hostQuery || amrContext);
+  const hostQuery=isHostGeneQuery(mapQuery);
+  const mapLiterature=lits.filter(l=>{
+    const hay=[l.genes,l.title,l.abstract,l.mechanisms,l.antibiotics].join(" ");
+    const geneHit=hostQuery?exactHostGeneHit([l.genes,l.title,l.abstract].join(" "),mapQuery):geneAliasHit([l.genes,l.title,l.abstract].join(" "),mapQuery);
+    const amrContext=/(antimicrobial|antibiotic|resistan|beta.?lactam|carbapenem|bla[A-Z0-9-]+)/i.test(hay);
+    return geneHit&&(hostQuery||amrContext);
   });
 
   mapLiterature.forEach(l => addNode("p:" + l.pmid, l.title || "PMID " + l.pmid, "literature",
@@ -1452,14 +1452,45 @@ function amrAliases(term){
     "bla" + fam + variant
   ])];
 }
+function hostGeneAliases(term){
+  const map={
+    TP53:["TP53","p53","tumor protein p53","tumour protein p53","cellular tumor antigen p53","tumor suppressor p53"],
+    P53:["TP53","p53","tumor protein p53","tumour protein p53","cellular tumor antigen p53","tumor suppressor p53"],
+    NFKB1:["NFKB1","NF-kappa-B p105 subunit","NF-kappaB1"],
+    RELA:["RELA","p65","NF-kappa-B p65 subunit"],
+    STAT3:["STAT3","signal transducer and activator of transcription 3"],
+    TNF:["TNF","tumor necrosis factor","tumour necrosis factor"],
+    IL6:["IL6","interleukin 6"], EGFR:["EGFR","epidermal growth factor receptor"], MYC:["MYC","c-Myc"]
+  };
+  return map[String(term||"").trim().toUpperCase()] || null;
+}
+function isHostGeneQuery(term){return !!hostGeneAliases(term);}
+function exactHostGeneHit(text,term){
+  const aliases=hostGeneAliases(term)||[String(term||"")], hay=String(text||"");
+  return aliases.some(alias=>{
+    const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,"\\function amrAliases(term){
+  const raw = String(term || "").trim().replace(/^bla/i, "");
+  const m = raw.match(/^(ctx-m|kpc|ndm|oxa|vim|imp|tem|shv)[\s._-]*([a-z0-9]+)$/i);
+  if (!m) return [...new Set([String(term || "").trim(), raw].filter(Boolean))];
+  const fam = m[1].toUpperCase(), variant = m[2];
+  return [...new Set([
+    "bla" + fam + "-" + variant,
+    fam + "-" + variant,
+    fam + variant,
+    "bla" + fam + variant
+  ])];
+}");
+    return new RegExp("(^|[^A-Za-z0-9])"+escaped+"([^A-Za-z0-9]|$)","i").test(hay);
+  });
+}
 function ncbiAmrQuery(term, field){
   const aliases = amrAliases(term).map(v => '"' + v.replace(/"/g, "") + '"[' + field + ']');
   return "(" + aliases.join(" OR ") + ")";
 }
 function uniprotAmrQuery(term){
-  const aliases = amrAliases(term).map(v => v.replace(/^bla/i, ""));
-  const clauses = aliases.flatMap(v => ['gene:"' + v + '"','protein_name:"' + v + '"']);
-  return "(taxonomy_id:2) AND (" + [...new Set(clauses)].join(" OR ") + ")";
+  const aliases=(isHostGeneQuery(term)?hostGeneAliases(term):amrAliases(term)).map(v=>v.replace(/^bla/i,""));
+  const clauses=aliases.flatMap(v=>['gene:"'+v+'"','protein_name:"'+v+'"']);
+  return (isHostGeneQuery(term)?"(taxonomy_id:9606)":"(taxonomy_id:2)")+" AND ("+[...new Set(clauses)].join(" OR ")+")";
 }
 
 function organismScopedQuery(term, field = "All Fields"){
@@ -1467,7 +1498,9 @@ function organismScopedQuery(term, field = "All Fields"){
 }
 
 async function geneSearch(term, retmax = 12){
-  const { count, ids } = await eutilsSearch("gene", ncbiAmrQuery(term, "All Fields"), retmax);
+  const host=isHostGeneQuery(term);
+  const query=host?'('+hostGeneAliases(term).map(v=>'"'+v.replace(/"/g,"")+'"[All Fields]').join(" OR ")+') AND Homo sapiens[Organism]':ncbiAmrQuery(term,"All Fields");
+  const { count, ids } = await eutilsSearch("gene", query, retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const summaries = await eutilsSummary("gene", ids);
   const rows = summaries.map(r => ({
@@ -1485,6 +1518,14 @@ async function geneSearch(term, retmax = 12){
 }
 
 async function proteinSearch(term, retmax = 20){
+  if(isHostGeneQuery(term)){
+    const query='('+hostGeneAliases(term).map(v=>'"'+v.replace(/"/g,"")+'"[Title]').join(" OR ")+') AND Homo sapiens[Organism]';
+    const search=await eutilsSearch("protein",query,retmax);
+    if(!search.ids.length)return {rows:[],count:search.count,error:null};
+    const summaries=await eutilsSummary("protein",search.ids);
+    const rows=summaries.map(r=>({source:"NCBI Protein",id:r.accessionversion||r.uid,idUrl:"https://www.ncbi.nlm.nih.gov/protein/"+r.uid+"/",title:r.title||"—",org:(r.organism&&(r.organism.scientificName||r.organism.scientificname))||r.taxname||"—",orgLabel:"Organism",extra:[r.slen?r.slen+" aa":"",r.accessionversion||""].filter(Boolean).join(" · "),evidence:r.title||"Protein record from NCBI Protein",retrieved:new Date().toISOString()}));
+    return {rows,count:search.count,error:null};
+  }
   // Protein titles are the most useful field for beta-lactamase name lookups.
   let search = await eutilsSearch("protein", ncbiAmrQuery(term, "Title"), retmax);
   if (!search.ids.length) search = await eutilsSearch("protein", ncbiAmrQuery(term, "All Fields"), retmax);
@@ -1505,8 +1546,9 @@ async function proteinSearch(term, retmax = 20){
 }
 
 async function pubmedSearch(term, retmax = 12){
-  const aliases = amrAliases(term).map(v => '"' + v.replace(/"/g, "") + '"[Title/Abstract]');
-  const query = "(" + aliases.join(" OR ") + ') AND (carbapenemase OR beta-lactamase OR antimicrobial resistance OR antibiotic resistance OR resistant)';
+  const host=isHostGeneQuery(term);
+  const aliases=(host?hostGeneAliases(term):amrAliases(term)).map(v=>'"'+v.replace(/"/g,"")+'"[Title/Abstract]');
+  const query=host?"("+aliases.join(" OR ")+")":"("+aliases.join(" OR ")+') AND (carbapenemase OR beta-lactamase OR antimicrobial resistance OR antibiotic resistance OR resistant)';
   const { count, ids } = await eutilsSearch("pubmed", query, retmax);
   if (!ids.length) return { rows: [], count, error: null };
   const summaries = await eutilsSummary("pubmed", ids);
@@ -1573,8 +1615,9 @@ async function uniprotSearch(term, size = 12){
 }
 
 async function epmcSearch(term){
-  const aliases = amrAliases(term).map(v => 'TITLE_ABS:"' + v.replace(/"/g, " ") + '"');
-  const query = "(" + aliases.join(" OR ") + ') AND (carbapenemase OR beta-lactamase OR resistance OR resistant)';
+  const host=isHostGeneQuery(term);
+  const aliases=(host?hostGeneAliases(term):amrAliases(term)).map(v=>'TITLE_ABS:"'+v.replace(/"/g," ")+'"');
+  const query=host?"("+aliases.join(" OR ")+")":"("+aliases.join(" OR ")+') AND (carbapenemase OR beta-lactamase OR resistance OR resistant)';
   const url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + new URLSearchParams({
     query, format: "json", pageSize: "15", resultType: "core"
   });
@@ -1707,12 +1750,11 @@ function strictAmrGeneHit(text, term){
   return exactAlias && amrContext;
 }
 function filterSourceRows(k, rows, term){
-  const hostQuery = /^(TP53|P53|NFKB1|RELA|STAT3|TNF|IL6|EGFR|MYC)$/i.test(String(term || "").trim());
-  return rows.filter(r => {
-    const text = [r.title, r.evidence, r.extra].join(" ");
-    if (hostQuery && (k === "pubmed" || k === "epmc")) return geneAliasHit(text, term);
-    if (k === "gene" || k === "protein" || k === "uniprot" || k === "pubmed" || k === "epmc")
-      return strictAmrGeneHit(text, term);
+  const hostQuery=isHostGeneQuery(term);
+  return rows.filter(r=>{
+    const text=[r.title,r.evidence,r.extra].join(" ");
+    if(hostQuery && ["gene","protein","uniprot","pubmed","epmc"].includes(k)) return exactHostGeneHit(text,term);
+    if(k==="gene"||k==="protein"||k==="uniprot"||k==="pubmed"||k==="epmc") return strictAmrGeneHit(text,term);
     return true;
   });
 }
