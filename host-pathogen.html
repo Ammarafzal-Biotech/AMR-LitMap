@@ -120,24 +120,55 @@ function render(records){
       '<p class="small">'+doi+' <a href="'+articleUrl(r)+'" target="_blank" rel="noopener">Open Europe PMC record</a></p></article>';
   }).join("");
 }
+async function resolveGeneTerms(raw){
+  const terms=new Set([raw.trim()]);
+  const key=canonical(raw);
+  if($("aliases").checked && aliases[key]) aliases[key].forEach(x=>terms.add(x));
+  // Resolve symbols and aliases from NCBI Gene so this works beyond the starter examples.
+  try{
+    const q=raw.trim().replace(/["\\[\\]]/g," ");
+    const url="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?"+new URLSearchParams({
+      db:"gene",term:'"'+q+'"[Gene Name] AND Homo sapiens[Organism]',retmode:"json",retmax:"3"
+    });
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(response.ok){
+      const data=await response.json();
+      const ids=data.esearchresult?.idlist||[];
+      if(ids.length){
+        const sumUrl="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?"+new URLSearchParams({db:"gene",id:ids.join(","),retmode:"json"});
+        const sr=await fetch(sumUrl,{headers:{Accept:"application/json"}});
+        if(sr.ok){
+          const summary=await sr.json();
+          ids.forEach(id=>{
+            const g=summary.result?.[id];
+            if(!g)return;
+            [g.name,g.description,...(g.otheraliases||"").split(",")].filter(Boolean).forEach(x=>terms.add(x.trim()));
+          });
+        }
+      }
+    }
+  }catch(e){console.warn("NCBI alias lookup unavailable; continuing with entered symbol and Europe PMC synonyms.",e);}
+  return [...terms].filter(Boolean).slice(0,12);
+}
 async function search(){
   const raw=$("gene").value.trim();
-  if(!raw){$("status").textContent="Enter a gene symbol or protein name.";return;}
-  $("search").disabled=true;$("status").textContent="Searching Europe PMC…";$("results").innerHTML="";
-  const terms=makeTerms(raw,$("aliases").checked);
-  $("aliasInfo").textContent="Search terms: "+terms.join(" · ");
-  let q="("+terms.map(queryPhrase).join(" OR ")+")";
-  if($("context").checked) q+=" AND (bacteria OR bacterial OR pathogen OR infection OR antimicrobial OR antibacterial OR \"host-pathogen\")";
-  if($("newest").checked) q+=" sort_date:y";
-  const url="https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+new URLSearchParams({query:q,format:"json",resultType:"core",pageSize:"25",synonym:"true"});
+  if(!raw){$("status").textContent="Enter a gene symbol, gene name or protein name.";return;}
+  $("search").disabled=true;$("status").textContent="Resolving gene aliases and searching Europe PMC…";$("results").innerHTML="";
   try{
+    const terms=await resolveGeneTerms(raw);
+    $("aliasInfo").textContent="Search terms: "+terms.join(" · ");
+    // Search title and abstract fields to avoid huge, irrelevant full-text keyword counts.
+    let q="("+terms.map(t=>'TITLE_ABS:"'+t.replace(/["()]/g," ")+'"').join(" OR ")+")";
+    if($("context").checked) q+=" AND (bacteria OR bacterial OR pathogen OR infection OR antimicrobial OR antibacterial OR \"host-pathogen\")";
+    if($("newest").checked) q+=" AND FIRST_PDATE:[1900-01-01 TO 3000-12-31]";
+    const url="https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+new URLSearchParams({query:q,format:"json",resultType:"core",pageSize:"25",synonym:"true",sort:"FIRST_PDATE_D desc"});
     const response=await fetch(url,{headers:{Accept:"application/json"}});
     if(!response.ok) throw new Error("Europe PMC returned HTTP "+response.status);
     const data=await response.json();
     const records=(data.resultList&&data.resultList.result)||[];
     $("hitCount").textContent="Total matches: "+(data.hitCount??records.length);
     $("shownCount").textContent="Displayed: "+records.length;
-    $("status").textContent="Search complete. Query sent to Europe PMC; inspect each abstract and full text before interpreting biological evidence.";
+    $("status").textContent="Search complete. Retrieved "+records.length+" records from Europe PMC. Check abstracts and full texts before interpreting biological evidence.";
     render(records);
   }catch(error){
     $("status").textContent="Search failed: "+error.message+". Check your internet connection and retry.";
