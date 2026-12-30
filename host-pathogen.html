@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host–Pathogen Literature Evidence | AMR-LitMap</title>
+<meta name="description" content="Alias-aware literature search for host genes and host–pathogen research using Europe PMC.">
+<style>
+:root{--bg:#0a1420;--panel:#111f2e;--panel2:#0d1a26;--line:#24384b;--text:#e9eff5;--muted:#a8b7c4;--cyan:#22d3ee;--blue:#38bdf8;--green:#4ade80;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:22px 18px}header{background:linear-gradient(180deg,#0c1a27,#0a1420);border-bottom:1px solid var(--line)}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+h1{font-size:27px;margin:6px 0}h2{font-size:18px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search]{flex:1;min-width:220px;background:#0f1d2b;color:var(--text);border:1px solid #2b6b7d;border-radius:9px;padding:12px;font-size:16px}
+button{background:#123c4b;color:var(--text);border:1px solid #2b6b7d;border-radius:9px;padding:11px 15px;cursor:pointer;font-size:14px}
+button:hover{background:#17526a}button:disabled{opacity:.55;cursor:wait}
+label{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin:10px 16px 0 0}
+.stat{display:inline-block;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted);margin:4px 5px 4px 0}
+.article{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:16px;margin:12px 0}
+.article h3{font-size:16px;line-height:1.4;margin:0 0 7px}
+.meta{color:var(--muted);font-size:12px;margin:6px 0 10px}
+.abstract{color:#d3dee7;font-size:13.5px;white-space:pre-wrap}
+.tag{display:inline-block;border:1px solid #155e75;color:#a5f3fc;background:#0b2b36;border-radius:99px;padding:2px 8px;font-size:11px;margin:3px 4px 3px 0}
+.status{padding:12px;border-radius:10px;background:#0d1a26;border:1px solid var(--line);color:var(--muted);margin:12px 0}
+.warn{border-color:#713f12;background:#241c0e;color:#fde68a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;margin-top:35px}
+@media(max-width:600px){h1{font-size:22px}.wrap{padding:17px 13px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">AMR-LitMap · additional research module</div>
+<h1>Host–Pathogen Interaction & Literature Evidence</h1>
+<p class="muted">Alias-aware literature discovery for host genes, infection biology and antimicrobial response.</p>
+<div class="row"><a href="./">← Back to AMR-LitMap main dashboard</a><span class="stat">Source: Europe PMC</span><span class="stat">No API key required</span></div>
+</div></header>
+<main class="wrap">
+<section class="panel">
+<h2>Search scientific literature</h2>
+<p class="muted small">Search gene symbols and known aliases together. Start with TP53 / p53 or enter another host gene.</p>
+<div class="row"><input id="gene" type="search" value="TP53" placeholder="Gene symbol or protein (e.g. TP53, NFKB1, STAT3)" aria-label="Gene or protein"><button id="search">Search literature</button></div>
+<label><input id="aliases" type="checkbox" checked> Expand known aliases</label>
+<label><input id="context" type="checkbox"> Restrict to infection / pathogen context</label>
+<label><input id="newest" type="checkbox" checked> Newest first</label>
+<div id="aliasInfo" class="small muted" style="margin-top:10px"></div>
+<div id="status" class="status" aria-live="polite">Ready. Search a gene to retrieve publications.</div>
+<div class="grid"><div><span class="stat" id="hitCount">Total matches: —</span><span class="stat" id="shownCount">Displayed: —</span></div><div class="small muted">Results include records indexed by Europe PMC; counts depend on database indexing and query terms.</div></div>
+</section>
+<section class="panel">
+<h2>How to interpret the results</h2>
+<div class="grid">
+<div><span class="tag">Review</span><p class="small muted">A review publication summarises existing studies; it is not primary experimental proof.</p></div>
+<div><span class="tag">Primary research</span><p class="small muted">A research article may contain experiments, but the abstract must be checked before assigning evidence strength.</p></div>
+<div><span class="tag">Keyword signal</span><p class="small muted">A term appearing in a title or abstract is a retrieval clue, not proof of a molecular interaction.</p></div>
+</div>
+<div class="status warn"><b>Scientific boundary:</b> TP53/p53 is a human host tumour-suppressor gene, not a conventional bacterial AMR gene. This module keeps host-response literature separate from the existing AMR candidate list. No interaction or resistance association is inferred from co-mention alone.</div>
+</section>
+<section>
+<div class="row" style="justify-content:space-between"><h2>Retrieved publications</h2><span class="small muted">Up to 25 records per search</span></div>
+<div id="results"></div>
+</section>
+<footer><div class="wrap"><p>Literature source: <a href="https://europepmc.org/" target="_blank" rel="noopener">Europe PMC</a> RESTful Web Service. <a href="https://dev.europepmc.org/RestfulWebService" target="_blank" rel="noopener">API documentation</a>.</p>
+<p>AMR-LitMap displays retrieved bibliographic metadata and abstracts for research discovery. Verify full texts, experimental methods and biological context before citing or assigning evidence grades.</p></div></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const aliases = {
+  TP53:["TP53","p53","tumor protein p53","tumour protein p53","cellular tumor antigen p53","phosphoprotein p53"],
+  NFKB1:["NFKB1","NF-kappa-B p105 subunit","NF-kappaB1"],
+  RELA:["RELA","p65","NF-kappa-B p65 subunit"],
+  STAT3:["STAT3","signal transducer and activator of transcription 3"],
+  TNF:["TNF","tumor necrosis factor","tumour necrosis factor"],
+  IL6:["IL6","interleukin 6"],
+  EGFR:["EGFR","epidermal growth factor receptor"],
+  MYC:["MYC","c-Myc","c-myc"]
+};
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function canonical(value){return value.trim().toUpperCase().replace(/\s+/g,"");}
+function makeTerms(raw, expand){
+  const key=canonical(raw);
+  let terms=expand && aliases[key] ? aliases[key] : [raw.trim()];
+  if(!terms.some(t=>t.toLowerCase()===raw.trim().toLowerCase())) terms=[raw.trim(),...terms];
+  return [...new Set(terms.filter(Boolean))];
+}
+function queryPhrase(term){return '"' + term.replace(/"/g,"") + '"';}
+function classify(record){
+  const types=(record.pubTypeList && record.pubTypeList.pubType || []).map(x=>typeof x==="string"?x:x.value||"");
+  if(types.some(x=>/review/i.test(x))) return "Review";
+  if(types.some(x=>/journal article|clinical trial|research/i.test(x))) return "Primary research / journal article";
+  return types[0] || "Publication type not specified";
+}
+function signals(text){
+  const t=(text||"").toLowerCase();
+  const terms=["bacterial","bacteria","pathogen","infection","antimicrobial","antibacterial","host response","immune response","sepsis"];
+  return terms.filter(x=>t.includes(x));
+}
+function articleUrl(r){
+  if(r.pmid) return "https://europepmc.org/article/MED/"+encodeURIComponent(r.pmid);
+  if(r.pmcid) return "https://europepmc.org/article/PMC/"+encodeURIComponent(r.pmcid);
+  return "https://europepmc.org/search?query="+encodeURIComponent(r.title||"");
+}
+function render(records){
+  if(!records.length){$("results").innerHTML='<div class="status">No records returned for this query. Try disabling the infection-context filter or searching a synonym.</div>';return;}
+  $("results").innerHTML=records.map(r=>{
+    const title=r.title||"Untitled publication";
+    const abstract=r.abstractText||"Abstract not available in this record.";
+    const pub=classify(r), tags=signals(title+" "+abstract);
+    const ids=[r.pmid?"PMID: "+r.pmid:"",r.pmcid?"PMCID: "+r.pmcid:"",r.doi?"DOI: "+r.doi:""].filter(Boolean).join(" · ");
+    const doi=r.doi?'<a href="https://doi.org/'+encodeURIComponent(r.doi)+'" target="_blank" rel="noopener">DOI</a>':"";
+    return '<article class="article"><h3><a href="'+articleUrl(r)+'" target="_blank" rel="noopener">'+esc(title)+'</a></h3>'+
+      '<div class="meta">'+esc([r.authorString,r.journalTitle,r.pubYear].filter(Boolean).join(" · "))+'</div>'+
+      '<span class="tag">'+esc(pub)+'</span>'+tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+
+      '<p class="small muted">'+esc(ids)+'</p><p class="abstract">'+esc(abstract.slice(0,2600))+(abstract.length>2600?"…":"")+'</p>'+
+      '<p class="small">'+doi+' <a href="'+articleUrl(r)+'" target="_blank" rel="noopener">Open Europe PMC record</a></p></article>';
+  }).join("");
+}
+async function search(){
+  const raw=$("gene").value.trim();
+  if(!raw){$("status").textContent="Enter a gene symbol or protein name.";return;}
+  $("search").disabled=true;$("status").textContent="Searching Europe PMC…";$("results").innerHTML="";
+  const terms=makeTerms(raw,$("aliases").checked);
+  $("aliasInfo").textContent="Search terms: "+terms.join(" · ");
+  let q="("+terms.map(queryPhrase).join(" OR ")+")";
+  if($("context").checked) q+=" AND (bacteria OR bacterial OR pathogen OR infection OR antimicrobial OR antibacterial OR \"host-pathogen\")";
+  if($("newest").checked) q+=" sort_date:y";
+  const url="https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+new URLSearchParams({query:q,format:"json",resultType:"core",pageSize:"25",synonym:"true"});
+  try{
+    const response=await fetch(url,{headers:{Accept:"application/json"}});
+    if(!response.ok) throw new Error("Europe PMC returned HTTP "+response.status);
+    const data=await response.json();
+    const records=(data.resultList&&data.resultList.result)||[];
+    $("hitCount").textContent="Total matches: "+(data.hitCount??records.length);
+    $("shownCount").textContent="Displayed: "+records.length;
+    $("status").textContent="Search complete. Query sent to Europe PMC; inspect each abstract and full text before interpreting biological evidence.";
+    render(records);
+  }catch(error){
+    $("status").textContent="Search failed: "+error.message+". Check your internet connection and retry.";
+    $("results").innerHTML='<div class="status warn">The external literature service could not be reached. Your existing AMR-LitMap records are unaffected.</div>';
+  }finally{$("search").disabled=false;}
+}
+$("search").addEventListener("click",search);
+$("gene").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+$("aliases").addEventListener("change",()=>{const key=canonical($("gene").value);$("aliasInfo").textContent=$("aliases").checked&&aliases[key]?"Known aliases: "+aliases[key].join(" · "):"Alias expansion uses a small built-in starter dictionary; Europe PMC synonym expansion is also requested.";});
+$("aliasInfo").textContent="TP53 aliases: "+aliases.TP53.join(" · ");
+})();
+</script>
+</body></html>
