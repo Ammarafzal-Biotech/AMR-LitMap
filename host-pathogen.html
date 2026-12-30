@@ -22,7 +22,7 @@ label{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-siz
 .article{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:16px;margin:12px 0}
 .article h3{font-size:16px;line-height:1.4;margin:0 0 7px}
 .meta{color:var(--muted);font-size:12px;margin:6px 0 10px}
-.abstract{color:#d3dee7;font-size:13.5px;white-space:pre-wrap}
+.abstract{color:#d3dee7;font-size:13.5px;white-space:normal}.abstract h4{font-size:14px;margin:12px 0 4px;color:#e9eff5}.abstract p{margin:5px 0}.abstract sub,.abstract sup{font-size:.8em}
 .tag{display:inline-block;border:1px solid #155e75;color:#a5f3fc;background:#0b2b36;border-radius:99px;padding:2px 8px;font-size:11px;margin:3px 4px 3px 0}
 .status{padding:12px;border-radius:10px;background:#0d1a26;border:1px solid var(--line);color:var(--muted);margin:12px 0}
 .warn{border-color:#713f12;background:#241c0e;color:#fde68a}
@@ -105,6 +105,18 @@ function articleUrl(r){
   if(r.pmcid) return "https://europepmc.org/article/PMC/"+encodeURIComponent(r.pmcid);
   return "https://europepmc.org/search?query="+encodeURIComponent(r.title||"");
 }
+function safeAbstractHtml(raw){
+  const doc=new DOMParser().parseFromString(String(raw||""),"text/html");
+  const allowed=new Set(["H4","P","BR","SUB","SUP","I","EM","B","STRONG","UL","OL","LI"]);
+  function clean(node){
+    if(node.nodeType===3)return esc(node.nodeValue||"");
+    if(node.nodeType!==1)return "";
+    const inner=Array.from(node.childNodes).map(clean).join("");
+    const tag=node.tagName;
+    return allowed.has(tag)?(tag==="BR"?"<br>":"<"+tag.toLowerCase()+">"+inner+"</"+tag.toLowerCase()+">"):inner;
+  }
+  return Array.from(doc.body.childNodes).map(clean).join("");
+}
 function render(records){
   if(!records.length){$("results").innerHTML='<div class="status">No records returned for this query. Try disabling the infection-context filter or searching a synonym.</div>';return;}
   $("results").innerHTML=records.map(r=>{
@@ -116,7 +128,7 @@ function render(records){
     return '<article class="article"><h3><a href="'+articleUrl(r)+'" target="_blank" rel="noopener">'+esc(title)+'</a></h3>'+
       '<div class="meta">'+esc([r.authorString,r.journalTitle,r.pubYear].filter(Boolean).join(" · "))+'</div>'+
       '<span class="tag">'+esc(pub)+'</span>'+tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+
-      '<p class="small muted">'+esc(ids)+'</p><p class="abstract">'+esc(abstract.slice(0,2600))+(abstract.length>2600?"…":"")+'</p>'+
+      '<p class="small muted">'+esc(ids)+'</p><div class="abstract">'+safeAbstractHtml(abstract.slice(0,2600))+(abstract.length>2600?"…":"")+'</div>'+
       '<p class="small">'+doi+' <a href="'+articleUrl(r)+'" target="_blank" rel="noopener">Open Europe PMC record</a></p></article>';
   }).join("");
 }
