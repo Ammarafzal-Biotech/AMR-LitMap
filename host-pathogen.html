@@ -128,7 +128,7 @@ async function resolveGeneTerms(raw){
   try{
     const q=raw.trim().replace(/["\\[\\]]/g," ");
     const url="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?"+new URLSearchParams({
-      db:"gene",term:'"'+q+'"[Gene Name] AND Homo sapiens[Organism]',retmode:"json",retmax:"3"
+      db:"gene",term:'"'+q+'"[Gene Name]',retmode:"json",retmax:"5"
     });
     const response=await fetch(url,{headers:{Accept:"application/json"}});
     if(response.ok){
