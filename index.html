@@ -801,6 +801,30 @@ function candHaystack(c){
   return [c.ProteinID, c.LocusTag, c.Product, c.Category, c.Grade, c.BestNonSelfHit,
           c.ConfirmationStatus, c.ReferenceDB, c.GradingBasis, genomeAccession(c)].join(" | ");
 }
+const MECHANISM_PATTERNS = [
+  ["biofilm formation", /biofilm/i],
+  ["antibiotic inactivation / enzymatic degradation", /beta.?lactamase|carbapenemase|aminoglycoside.?modifying|antibiotic.?inactivat|enzymatic degradation/i],
+  ["target alteration / modification", /target (alteration|modification)|altered target|target protection|PBP2a|penicillin.?binding protein/i],
+  ["target replacement / bypass", /target replacement|metabolic bypass|pathway bypass|alternative enzyme/i],
+  ["reduced permeability / porin loss", /porin|reduced permeability|outer membrane permeability/i],
+  ["active efflux", /efflux|multidrug transporter|drug export/i],
+  ["target overproduction", /target overexpression|target overproduction|over.?expression/i],
+  ["mutation-mediated resistance", /mutation.?mediated|point mutation|mutational resistance/i],
+  ["horizontal gene transfer", /horizontal gene transfer|conjugation|transformation|transduction|mobile genetic element|plasmid.?mediated/i],
+  ["integron / transposon-mediated resistance", /integron|transposon|insertion sequence/i],
+  ["stress response / persistence", /stress response|persister|persistence|tolerance/i],
+  ["quorum sensing / virulence-associated", /quorum sensing|virulence.?associated/i],
+  ["membrane modification", /membrane (modification|remodell)|lipid.?A modification|cell envelope modification/i],
+  ["ribosomal protection", /ribosomal protection|ribosome protection/i],
+  ["enzymatic target modification", /target methylation|rRNA methylation|drug target methylation/i],
+  ["DNA gyrase / topoisomerase alteration", /DNA gyrase|topoisomerase|gyrA|parC/i]
+];
+function mechanismMatches(record, selected){
+  if(record.mechanisms === selected) return true;
+  const rule=MECHANISM_PATTERNS.find(x=>x[0]===selected);
+  if(!rule) return false;
+  return rule[1].test([record.mechanisms,record.title,record.abstract,record.genes].join(" "));
+}
 function litHaystack(l){
   return [l.pmid, l.title, l.journal, l.year, l.doi, l.species, l.genes,
           l.mechanisms, l.antibiotics, l.abstract, l.authors || ""].join(" | ");
@@ -824,7 +848,7 @@ function results(){
   };
   const lOk = (l) => {
     if (state.species !== "all" && l.species !== state.species) return false;
-    if (state.mechanism !== "all" && l.mechanisms !== state.mechanism) return false;
+    if (state.mechanism !== "all" && !mechanismMatches(l, state.mechanism)) return false;
     if (state.antibiotic !== "all" && l.antibiotics !== state.antibiotic) return false;
     if (!q) return true;
     return norm(litHaystack(l)).includes(q);
@@ -1996,9 +2020,31 @@ function renderFilters(){
   const species = [...new Set(DATA.literature.map(l => l.species).filter(v => !isNA(v)))].sort();
   $("#fSpecies").innerHTML = '<option value="all">Any organism</option>' +
     species.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-  const mech = [...new Set(DATA.literature.map(l => l.mechanisms).filter(v => !isNA(v)))].sort();
+  const mechanismTerms = [
+    ["biofilm formation", /biofilm/i],
+    ["antibiotic inactivation / enzymatic degradation", /beta.?lactamase|carbapenemase|aminoglycoside.?modifying|antibiotic.?inactivat|enzymatic degradation/i],
+    ["target alteration / modification", /target (alteration|modification)|altered target|target protection|PBP2a|penicillin.?binding protein/i],
+    ["target replacement / bypass", /target replacement|metabolic bypass|pathway bypass|alternative enzyme/i],
+    ["reduced permeability / porin loss", /porin|reduced permeability|outer membrane permeability/i],
+    ["active efflux", /efflux|multidrug transporter|drug export/i],
+    ["target overproduction", /target overexpression|target overproduction|over.?expression/i],
+    ["mutation-mediated resistance", /mutation.?mediated|point mutation|mutational resistance/i],
+    ["horizontal gene transfer", /horizontal gene transfer|conjugation|transformation|transduction|mobile genetic element|plasmid.?mediated/i],
+    ["integron / transposon-mediated resistance", /integron|transposon|insertion sequence/i],
+    ["stress response / persistence", /stress response|persister|persistence|tolerance/i],
+    ["quorum sensing / virulence-associated", /quorum sensing|virulence.?associated/i],
+    ["membrane modification", /membrane (modification|remodell)|lipid.?A modification|cell envelope modification/i],
+    ["ribosomal protection", /ribosomal protection|ribosome protection/i],
+    ["enzymatic target modification", /target methylation|rRNA methylation|drug target methylation/i],
+    ["DNA gyrase / topoisomerase alteration", /DNA gyrase|topoisomerase|gyrA|parC/i]
+  ];
+  const observed = [...new Set(DATA.literature.map(l => l.mechanisms).filter(v => !isNA(v)))].sort();
+  const options = [...observed, ...mechanismTerms.map(x => x[0]).filter(x => !observed.includes(x))];
   $("#fMech").innerHTML = '<option value="all">Any mechanism</option>' +
-    mech.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    options.map(x => {
+      const count = DATA.literature.filter(l => mechanismMatches(l, x)).length;
+      return `<option value="${esc(x)}">${esc(x)} · ${count} records</option>`;
+    }).join("");
   const ab = [...new Set(DATA.literature.map(l => l.antibiotics).filter(v => !isNA(v)))].sort();
   $("#fAb").innerHTML = '<option value="all">Any antibiotic</option>' +
     ab.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
