@@ -832,6 +832,17 @@ function mechanismMatches(record, selected){
   if(!rule) return false;
   return rule[1].test([record.mechanisms,record.title,record.abstract,record.genes].join(" "));
 }
+function safeAbstractHtml(raw){
+  const doc=new DOMParser().parseFromString(String(raw||""),"text/html");
+  const allowed=new Set(["H4","P","BR","SUB","SUP","I","EM","B","STRONG","UL","OL","LI"]);
+  function clean(node){
+    if(node.nodeType===3)return esc(node.nodeValue||"");
+    if(node.nodeType!==1)return "";
+    const inner=Array.from(node.childNodes).map(clean).join("");
+    return allowed.has(node.tagName)?(node.tagName==="BR"?"<br>":"<"+node.tagName.toLowerCase()+">"+inner+"</"+node.tagName.toLowerCase()+">"):inner;
+  }
+  return Array.from(doc.body.childNodes).map(clean).join("");
+}
 const MECHANISM_SEARCH_TERMS = {
   "biofilm formation": '"biofilm formation" OR biofilm',
   "antibiotic inactivation / enzymatic degradation": '"antibiotic inactivation" OR beta-lactamase OR carbapenemase OR "aminoglycoside modifying enzyme"',
@@ -870,7 +881,7 @@ async function searchExternalMechanism(){
     box.innerHTML=records.length?records.map(r=>{
       const id=r.pmid?"PMID "+r.pmid:(r.pmcid||r.doi||"Europe PMC record");
       const link=r.pmid?"https://pubmed.ncbi.nlm.nih.gov/"+encodeURIComponent(r.pmid)+"/":r.doi?"https://doi.org/"+encodeURIComponent(r.doi):"https://europepmc.org/search?query="+encodeURIComponent(r.title||selected);
-      return '<div class="extcard"><div class="src">Europe PMC · external literature</div><b>'+esc(r.title||"Untitled")+'</b><div class="meta">'+esc([r.authorString,r.journalTitle,r.pubYear,id].filter(Boolean).join(" · "))+'</div><div class="tiny muted">'+esc((r.abstractText||"Abstract not available.").slice(0,1400))+'</div><div class="link"><a href="'+link+'" target="_blank" rel="noopener noreferrer">Open publication</a></div></div>';
+      return '<div class="extcard"><div class="src">Europe PMC · external literature</div><b>'+esc(r.title||"Untitled")+'</b><div class="meta">'+esc([r.authorString,r.journalTitle,r.pubYear,id].filter(Boolean).join(" · "))+'</div><div class="tiny muted">'+safeAbstractHtml((r.abstractText||"Abstract not available.").slice(0,1400))+'</div><div class="link"><a href="'+link+'" target="_blank" rel="noopener noreferrer">Open publication</a></div></div>';
     }).join(""):'<div class="note">No records returned for this query. Try another mechanism or broader terms.</div>';
   }catch(error){
     status.textContent="External search failed: "+error.message;
