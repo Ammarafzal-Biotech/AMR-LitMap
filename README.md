@@ -350,3 +350,14 @@ Deployment status at 2026-12-27: committed locally but not pushed or verified. T
 - Tests: mecA, blaZ, vanA, tetM and Staphylococcus aureus each returned 8 records per live source (5 cards per page, HTTP 200). Validator passes with 0 errors.
 - The internal UNRES-001..012 register is not shown publicly; it is in reports/internal_qa_register.md.
 - Deployment: not verified. Push requires gh authentication or a credential; after pushing, check the live URL.
+
+
+## Project creator
+
+**Ammar Afzal** — MSc Biotechnology; interested in bioinformatics, computational biology and AI-assisted life-sciences research.
+
+- GitHub: https://github.com/Ammarafzal-Biotech
+- LinkedIn: https://www.linkedin.com/in/ammar-afzal-854934215/
+- Live platform: https://ammarafzal-biotech.github.io/AMR-LitMap/
+
+AMR-LitMap is an exploratory research platform. Candidate annotations are not confirmed AMR determinants and require independent validation.
